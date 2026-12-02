@@ -16,6 +16,7 @@ SETTING_VARS = [
     "MAX_UPLOAD_BYTES",
     "UPLOAD_DIR",
     "MAX_MANIFEST_ROWS",
+    "API_BASE_URL",
 ]
 
 
@@ -41,6 +42,7 @@ def test_defaults() -> None:
     assert settings.max_upload_bytes == 5 * 1024 * 1024
     assert settings.upload_dir == Path.home() / ".lifesciences-platform" / "uploads"
     assert settings.max_manifest_rows == 1000
+    assert str(settings.api_base_url) == "http://127.0.0.1:8000/"
 
 
 def test_upload_dir_expands_home(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -90,6 +92,7 @@ def test_secrets_are_not_printed(monkeypatch: pytest.MonkeyPatch) -> None:
         ("MAX_UPLOAD_BYTES", "0"),
         ("MAX_MANIFEST_ROWS", "0"),
         ("UPLOAD_DIR", "uploads"),
+        ("API_BASE_URL", "127.0.0.1:8000"),
     ],
 )
 def test_invalid_values_are_rejected(

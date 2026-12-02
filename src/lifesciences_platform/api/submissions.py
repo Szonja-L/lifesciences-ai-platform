@@ -5,7 +5,7 @@ The HTTP side only. The rules live in `workflows.intake` and `workflows.validate
 
 import logging
 import uuid
-from datetime import date, datetime
+from datetime import date
 from http import HTTPStatus
 from typing import Annotated, Any
 
@@ -22,7 +22,7 @@ from fastapi import (
 )
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, selectinload
@@ -30,9 +30,18 @@ from sqlalchemy.orm import Session, selectinload
 from lifesciences_platform.api.dependencies import get_session, get_validation_date
 from lifesciences_platform.common.config import Settings, get_settings
 from lifesciences_platform.common.db import DatabaseNotConfiguredError
+from lifesciences_platform.common.schemas import (
+    ErrorDetail,
+    ErrorResponse,
+    Issue,
+    RequestedAnalysis,
+    SubmissionDetail,
+    SubmissionPage,
+    SubmissionSummary,
+)
 from lifesciences_platform.common.validation import Severity
 from lifesciences_platform.workflows import intake
-from lifesciences_platform.workflows.models import Submission, SubmissionStatus, ValidationResult
+from lifesciences_platform.workflows.models import Submission, ValidationResult
 from lifesciences_platform.workflows.validate_submission import validate_submission
 
 logger = logging.getLogger(__name__)
@@ -42,53 +51,6 @@ router = APIRouter(tags=["submissions"])
 DEFAULT_PAGE_SIZE = 20
 MAX_PAGE_SIZE = 100
 MAX_PAGE_OFFSET = 2**31 - 1  # refuse numbers the database cannot take
-
-
-class SubmissionSummary(BaseModel):
-    """A submission without its metadata and issues."""
-
-    model_config = ConfigDict(from_attributes=True)
-
-    id: uuid.UUID
-    status: SubmissionStatus
-    filename: str
-    content_hash: str
-    size_bytes: int
-    created_at: datetime
-    rule_set_version: str | None  # null when the file has not been validated
-
-
-class SubmissionPage(BaseModel):
-    items: list[SubmissionSummary]
-    total: int  # all submissions, not only this page
-    limit: int
-    offset: int
-
-
-class Issue(BaseModel):
-    severity: Severity
-    code: str
-    message: str
-    row: int | None  # file line number; the header is line 1
-    column: str | None
-    rule_set_version: str
-
-
-class SubmissionDetail(SubmissionSummary):
-    updated_at: datetime
-    # Returned as stored: tightening an upload rule must not make old records unreadable.
-    metadata: dict[str, Any]
-    issues: list[Issue]
-
-
-class ErrorDetail(BaseModel):
-    code: str
-    message: str
-    existing_submission_id: uuid.UUID | None = None
-
-
-class ErrorResponse(BaseModel):
-    detail: ErrorDetail
 
 
 STATUS_BY_ERROR: dict[type[intake.IntakeError], HTTPStatus] = {
@@ -107,7 +69,7 @@ def _documented_errors(*codes: HTTPStatus) -> dict[int | str, dict[str, Any]]:
 def metadata_from_form(
     client_id: Annotated[str, Form(description="C- followed by 3 digits, e.g. C-001")],
     project_name: Annotated[str, Form(description="1 to 100 characters")],
-    requested_analysis: Annotated[intake.RequestedAnalysis, Form()],
+    requested_analysis: Annotated[RequestedAnalysis, Form()],
     contact_email: Annotated[str, Form()],
 ) -> intake.SubmissionMetadata:
     """Validate the form fields together and answer failures with FastAPI's usual 422."""
@@ -190,7 +152,7 @@ def list_submissions(
     limit: Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)] = DEFAULT_PAGE_SIZE,
     offset: Annotated[int, Query(ge=0, le=MAX_PAGE_OFFSET)] = 0,
 ) -> SubmissionPage:
-    """One page of submissions. Metadata and issues are in the detail endpoint."""
+    """One page of submissions. Full metadata and issues are in the detail endpoint."""
     total = session.scalar(select(func.count()).select_from(Submission)) or 0
     rows = session.scalars(
         select(Submission)

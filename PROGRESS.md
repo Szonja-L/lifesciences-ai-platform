@@ -8,7 +8,7 @@ Phase 1: submission-intake MVP (plan weeks 3-4). Task blocks: `prompts/phase-1.m
 
 ## Current task
 
-1.5 Streamlit screen. Not started.
+1.6 End-to-end tests and failure catalogue. Not started.
 
 ## Done
 
@@ -24,17 +24,18 @@ Phase 1: submission-intake MVP (plan weeks 3-4). Task blocks: `prompts/phase-1.m
 | 1.2 `POST /submissions`, upload storage, ADR 0005 | 2026-11-27 | b1c17c1 | |
 | 1.3 Validation engine, rule set v1, ADR 0006 | 2026-11-27 | cec510c | |
 | 1.4 Validation on upload, `GET /submissions` and `/{id}`, column cap, ADR 0007 | 2026-11-27 | 1904da8 | |
+| 1.5 Streamlit screen, CSV/HTML validation reports, ADR 0008 | 2026-11-27 | not committed yet | |
 
 ## Next task
 
-1.5 (Sonnet). Streamlit screen and validation report. To settle in its design:
-- Reports must escape client values in HTML and guard against spreadsheet formulas in CSV (ADR 0006).
-- `GET /submissions` returns no metadata (ADR 0007); decide whether the recent list needs `project_name`.
-- A `SUBMITTED` result means validation did not complete; the screen must say so, not show success.
+1.6 (Sonnet). End-to-end tests on all five fixtures and `docs/evaluation/intake-mvp.md`. Notes:
+- There is no report endpoint: "fetch the report" means GET the detail, then call `reporting/validation_report.py` (ADR 0008).
+- Known limitations to list are in ADR 0005, 0007 and 0008.
 
 ## Open questions for Szonja
 
 - Mentor conversation (plan section 3): date not yet booked.
+- 1.5 screen: click through it in a browser and take a screenshot (Claude had no browser).
 
 ## Blockers
 
@@ -52,9 +53,11 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - 1.2 ran on Sonnet 5.5 as the block says.
 - 1.3 ran on Sonnet 5.5 as the block says.
 - 1.4 ran on Sonnet 5.5 as the block says.
+- 1.5 ran on Sonnet 5.5 as the block says.
 - DATABASE_URL must use `127.0.0.1`, not `localhost`: on this machine `localhost` tries IPv6 first and stalls (container is IPv4-bound).
 - Python start-up on this machine is slow (~8 s per command, likely antivirus scanning `.venv`); not a code issue.
 - Docker Desktop stopped once mid-session on 2026-11-25; restart it if DB tests start skipping.
 - Fixtures are LF-only via `.gitattributes` (Windows has core.autocrlf=true); upload tests hash them.
 - Port 8765 on this machine is used by the Job Scout control server; use `--port 8011` (or 8000) for this API.
+- Installing the `app` extra (Streamlit) took over 10 minutes on this machine.
 - Environment: venv + pip (uv not installed); GNU Make 4.4.1 installed via winget on 2026-11-25. Open a new terminal before using `make`.

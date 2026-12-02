@@ -1,0 +1,11 @@
+# Read when Streamlit is started from the repository root (README, "The screen").
+
+[server]
+# This machine only: there is no authentication yet. Streamlit's default is every interface.
+address = "127.0.0.1"
+# In MB. A little above the API's 5 MB limit, so the API stays the one that decides.
+maxUploadSize = 10
+showEmailPrompt = false
+
+[browser]
+gatherUsageStats = false

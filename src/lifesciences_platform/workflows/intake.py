@@ -9,7 +9,6 @@ CSV is accepted here and rejected by validation (`workflows.validate_submission`
 import hashlib
 import tempfile
 import uuid
-from enum import StrEnum
 from pathlib import Path
 from typing import BinaryIO
 
@@ -19,6 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from lifesciences_platform.common.schemas import RequestedAnalysis as RequestedAnalysis
 from lifesciences_platform.workflows.models import Submission, SubmissionStatus
 
 STORED_EXTENSION = ".csv"
@@ -27,11 +27,6 @@ ALLOWED_CONTENT_TYPES = frozenset({"text/csv", "application/vnd.ms-excel"})
 MAX_FILENAME_LENGTH = 255  # length of submissions.filename
 READ_CHUNK_BYTES = 64 * 1024
 DUPLICATE_CONSTRAINT = "uq_submissions_content_hash"
-
-
-class RequestedAnalysis(StrEnum):
-    VARIANT_CALLING_QC = "variant_calling_qc"
-    VARIANT_ANNOTATION = "variant_annotation"
 
 
 class SubmissionMetadata(BaseModel):

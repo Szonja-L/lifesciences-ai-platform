@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validation report</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; color: #1a1a1a; background: #fff; }
+  table { border-collapse: collapse; margin-bottom: 1.5rem; }
+  th, td { border: 1px solid #ccc; padding: 0.35rem 0.6rem; text-align: left; vertical-align: top; }
+  th { background: #f2f2f2; }
+  td { overflow-wrap: anywhere; }
+  tr.error td { background: #fde8e8; }
+  tr.warning td { background: #fff4d6; }
+  .verdict { font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Validation report</h1>
+<p class="verdict">
+{% if passed %}
+  Passed validation: {{ error_count }} errors, {{ warning_count }} warnings.
+{% else %}
+  Failed validation: {{ error_count }} errors, {{ warning_count }} warnings.
+  Correct the file and submit it again.
+{% endif %}
+</p>
+
+<h2>Submission</h2>
+<table>
+{% for label, value in fields %}
+  <tr><th scope="row">{{ label }}</th><td>{{ value }}</td></tr>
+{% endfor %}
+</table>
+
+{% if issues %}
+<h2>Summary</h2>
+<table>
+  <tr><th>Severity</th><th>Code</th><th>Count</th></tr>
+  {% for item in counts %}
+  <tr class="{{ item.severity.value }}"><td>{{ item.severity.value }}</td><td>{{ item.code }}</td><td>{{ item.count }}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Issues</h2>
+<p>Row is the line number in the file; the header is line 1.</p>
+<table>
+  <tr><th>Severity</th><th>Code</th><th>Row</th><th>Column</th><th>Message</th></tr>
+  {% for issue in issues %}
+  <tr class="{{ issue.severity.value }}">
+    <td>{{ issue.severity.value }}</td>
+    <td>{{ issue.code }}</td>
+    <td>{{ "" if issue.row is none else issue.row }}</td>
+    <td>{{ "" if issue.column is none else issue.column }}</td>
+    <td>{{ issue.message }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>No issues were found.</p>
+{% endif %}
+
+<p><small>This report checks a file and its metadata against a rule set. It is not clinical decision support.</small></p>
+</body>
+</html>

@@ -67,7 +67,7 @@ Recorded by the system, never entered by the client: submission id, upload time,
 
 - **Submission record**: metadata, file hash, status, timestamps.
 - **Validation result list**: one entry per issue (`severity`, `code`, `message`, `row`, `column`, `rule_set_version`).
-- **Validation report** (downloadable): summary counts by code and severity, then the issue list, so the client can fix the file without contacting staff.
+- **Validation report** (downloadable): summary counts by code and severity, then the issue list, so the client can fix the file without contacting staff. As HTML it has both parts; as CSV it is the issue list only, each line naming the file and rule set (ADR 0008). There is no report when validation did not complete.
 - **Audit trail entry** for every status change (from Phase 4; Phase 1 stores the status and the timestamps only).
 - Later phases: QC summary, pipeline logs, draft and final report package.
 

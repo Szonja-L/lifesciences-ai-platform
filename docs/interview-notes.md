@@ -4,6 +4,14 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 
 ## Phase 1
 
+### 1.5 Streamlit screen and validation report (2026-11-27)
+
+- Built: a one-page screen over the HTTP API (upload, result, recent list), CSV and HTML validation reports, response models shared by API, screen and reports, ADR 0008.
+- Why: the screen uses the same API as any client, so there is one set of rules, and the report builder is pure, so it is tested without a server and can move behind an endpoint later.
+- Trade-off: Streamlit gave a usable screen with little code, but it controls the layout and its uploader cannot be driven by its own test tool.
+- Would break otherwise: client text written straight into a CSV or a Markdown message box could run as a spreadsheet formula or render as a link.
+- Interviewer question: "How did you handle untrusted input on the output side?" HTML is autoescaped, spreadsheet cells that look like formulas are prefixed with a quote, and the screen never passes client text to Markdown. A submission whose validation did not complete gets no report, because an empty one would look clean.
+
 ### 1.4 Persist results and read endpoints (2026-11-27)
 
 - Built: validation on upload with stored issues and rule set version, a paginated list and a detail endpoint, a 50-column input limit, ADR 0007.

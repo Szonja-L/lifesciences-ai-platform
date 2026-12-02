@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import AnyHttpUrl, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from lifesciences_platform.common.validation.engine import DEFAULT_MAX_MANIFEST_ROWS
@@ -48,6 +48,8 @@ class Settings(BaseSettings):
     upload_dir: Path = Field(default_factory=default_upload_dir)
     # Most data rows a manifest may have (track-a-spec.md section 7).
     max_manifest_rows: int = Field(default=DEFAULT_MAX_MANIFEST_ROWS, gt=0)
+    # Where the Streamlit screen finds the API. The API itself does not read this.
+    api_base_url: AnyHttpUrl = AnyHttpUrl("http://127.0.0.1:8000")
 
     @field_validator("upload_dir")
     @classmethod

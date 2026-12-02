@@ -22,7 +22,7 @@ Uploading (ADR 0005) and validating (ADR 0006) existed separately. They now have
 
 **Issues are not capped; the input is.** The header is limited to 50 columns (`TOO_MANY_COLUMNS`) and the rows to `MAX_MANIFEST_ROWS`, which bounds the issues at roughly 10,000 with the defaults. Truncating stored issues was rejected: a client must see everything there is to fix. The column limit is a file rule (spec section 7), like the row limit, so the rule set stays `v1`; no release had used `v1` yet.
 
-**Read API.** `GET /submissions` is paginated with `limit` (1 to 100, default 20) and `offset`, newest first with the id as tie-breaker. It leaves out metadata, so contact emails are not returned in bulk. `GET /submissions/{id}` returns the metadata and all issues. There are no update or delete endpoints: a correction is a new submission.
+**Read API.** `GET /submissions` is paginated with `limit` (1 to 100, default 20) and `offset`, newest first with the id as tie-breaker. It leaves out metadata, so contact emails are not returned in bulk (amended by ADR 0008: it now includes `project_name`, still no other metadata). `GET /submissions/{id}` returns the metadata and all issues. There are no update or delete endpoints: a correction is a new submission.
 
 ## Trade-offs and known limitations
 

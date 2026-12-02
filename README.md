@@ -14,7 +14,7 @@ The full plan and roadmap are in [PROJECT_PLAN.md](PROJECT_PLAN.md). The running
 
 ## Status
 
-Plan written and committed 2026-11-13. Prompt kit and Python skeleton in place; FastAPI app with `/health` and typed settings added in task 0.2. PostgreSQL, the submission data model and the first migration added in task 1.1. File upload (`POST /submissions`) added in task 1.2. Manifest validation engine added in task 1.3. Validation on upload, stored results and the two read endpoints added in task 1.4. Next: see PROGRESS.md.
+Plan written and committed 2026-11-13. Prompt kit and Python skeleton in place; FastAPI app with `/health` and typed settings added in task 0.2. PostgreSQL, the submission data model and the first migration added in task 1.1. File upload (`POST /submissions`) added in task 1.2. Manifest validation engine added in task 1.3. Validation on upload, stored results and the two read endpoints added in task 1.4. Streamlit screen and CSV/HTML validation reports added in task 1.5. Next: see PROGRESS.md.
 
 ## Running locally
 
@@ -25,7 +25,7 @@ Windows (PowerShell), as run on 2026-11-25:
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-make install   # editable install plus ruff, mypy, pytest
+make install   # editable install, the screen's packages, ruff, mypy, pytest
 make check     # lint, type-check, tests
 ```
 
@@ -63,6 +63,24 @@ python -m uvicorn lifesciences_platform.api.main:app --reload
 ```
 
 Open <http://127.0.0.1:8000/health>; it returns `{"status":"ok","version":"0.0.1"}`. Interactive docs are at <http://127.0.0.1:8000/docs>. If port 8000 is taken, add `--port 8011` (or any free port). Settings are described in `.env.example`; `.env` is git-ignored and must never be committed.
+
+## The screen
+
+A one-page Streamlit app for uploading a manifest, reading the result and downloading the validation report. It uses the API, so start the database and the API first (above). Then, in a second terminal, from the repository root with the virtual environment activated:
+
+```powershell
+make install                      # once, to get Streamlit
+python -m streamlit run apps/streamlit_app/Home.py
+```
+
+Open <http://127.0.0.1:8501>. To try it, upload a file from `tests/fixtures/manifests/` with client id `C-001`, any project name and an `@example.org` email.
+
+- If the API is not on port 8000, set `API_BASE_URL` in `.env` (for example `http://127.0.0.1:8011`).
+- Start it from the repository root: that is where `.env` and `.streamlit/config.toml` are read. The config keeps the app on this machine only; there is no authentication, so use synthetic or public data.
+- Reports can be downloaded as CSV (one line per issue) or HTML (record, counts and issues). A submission whose validation did not complete has no report.
+- "Recent submissions" shows the newest 20; pick one to see its result and reports again.
+
+Design: [docs/decisions/0008-streamlit-screen-and-reports.md](docs/decisions/0008-streamlit-screen-and-reports.md).
 
 ## Uploading a manifest
 
@@ -106,7 +124,7 @@ curl.exe "http://127.0.0.1:8000/submissions?limit=20&offset=0"
 curl.exe http://127.0.0.1:8000/submissions/<id>
 ```
 
-The list is newest first, with `limit` from 1 to 100 (default 20), and returns `items`, `total`, `limit` and `offset`. One submission by id adds its metadata and every issue (`severity`, `code`, `message`, `row`, `column`, `rule_set_version`); an unknown id gives 404. All three endpoints are described at <http://127.0.0.1:8000/docs>. Design: [docs/decisions/0007-validation-on-upload-and-read-api.md](docs/decisions/0007-validation-on-upload-and-read-api.md).
+The list is newest first, with `limit` from 1 to 100 (default 20), and returns `items`, `total`, `limit` and `offset`. Each item includes `project_name` but no other metadata. One submission by id adds its metadata and every issue (`severity`, `code`, `message`, `row`, `column`, `rule_set_version`); an unknown id gives 404. All three endpoints are described at <http://127.0.0.1:8000/docs>. Design: [docs/decisions/0007-validation-on-upload-and-read-api.md](docs/decisions/0007-validation-on-upload-and-read-api.md).
 
 ## Checks and CI
 

@@ -81,6 +81,7 @@ def test_valid_manifest_is_validated(client: TestClient, session: Session) -> No
     assert body["rule_set_version"] == "v1"
     assert body["metadata"] == FORM
     assert body["issues"] == []
+    assert created["project_name"] == body["project_name"] == FORM["project_name"]
 
 
 def test_missing_columns_fail_and_are_stored(client: TestClient, session: Session) -> None:
@@ -185,13 +186,15 @@ def test_failure_while_saving_results_stores_none_of_them(
 # ------------------------------------------------------------------ list
 
 
-def add_submission(session: Session, created_at: datetime) -> str:
+def add_submission(
+    session: Session, created_at: datetime, metadata: dict[str, str] | None = None
+) -> str:
     submission = Submission(
         created_at=created_at,
         filename="listed.csv",
         content_hash=hashlib.sha256(uuid.uuid4().bytes).hexdigest(),
         size_bytes=1,
-        submission_metadata=FORM,
+        submission_metadata=FORM if metadata is None else metadata,
     )
     session.add(submission)
     session.commit()
@@ -212,7 +215,18 @@ def test_list_is_paginated_newest_first(client: TestClient, session: Session) ->
     assert second["offset"] == 2
     assert second["items"][0]["id"] == oldest
     assert "metadata" not in first["items"][0]
+    assert first["items"][0]["project_name"] == FORM["project_name"]
     assert FORM["contact_email"] not in str(first)
+
+
+def test_record_without_a_project_name_is_still_listed(
+    client: TestClient, session: Session
+) -> None:
+    submission_id = add_submission(session, datetime(2999, 2, 1, tzinfo=UTC), metadata={})
+
+    first = client.get("/submissions", params={"limit": 1}).json()["items"][0]
+
+    assert (first["id"], first["project_name"]) == (submission_id, None)
 
 
 def test_list_past_the_end_is_empty(client: TestClient) -> None:

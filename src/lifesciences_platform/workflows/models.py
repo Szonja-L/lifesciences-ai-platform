@@ -13,7 +13,6 @@ Design notes (ADR 0004):
 
 import uuid
 from datetime import datetime
-from enum import StrEnum
 from typing import Any
 
 from sqlalchemy import (
@@ -32,17 +31,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from lifesciences_platform.common.db import Base
 
-# Defined with the validation engine, which must not depend on the database (ADR 0006).
-# The `as Severity` marks it as re-exported from here too.
+# Both are defined away from the database, so that code which only reads the API or the
+# engine does not depend on it (ADR 0006, 0008). `as` marks them as re-exported.
+from lifesciences_platform.common.schemas import SubmissionStatus as SubmissionStatus
 from lifesciences_platform.common.validation.models import Severity as Severity
-
-
-class SubmissionStatus(StrEnum):
-    """Phase 1 states (spec section 3). Later phases add states with a migration."""
-
-    SUBMITTED = "SUBMITTED"
-    VALIDATED = "VALIDATED"
-    VALIDATION_FAILED = "VALIDATION_FAILED"
 
 
 def _in_list_sql(column: str, values: list[str]) -> str:
@@ -83,6 +75,12 @@ class Submission(Base):
         passive_deletes=True,
         order_by="ValidationResult.id",
     )
+
+    @property
+    def project_name(self) -> str | None:
+        """From the metadata. None when the stored record has no usable name."""
+        value = self.submission_metadata.get("project_name")
+        return value if isinstance(value, str) else None
 
 
 class ValidationResult(Base):
