@@ -8,7 +8,7 @@ Phase 1: submission-intake MVP (plan weeks 3-4). Task blocks: `prompts/phase-1.m
 
 ## Current task
 
-1.7 Evidence package 1 and tag `v0.1`. Not started. First: push 1.6 and confirm CI is green, then put its hash in the 1.6 row.
+1.7 Evidence package 1 and tag `v0.1`. Not started.
 
 ## Done
 
@@ -25,12 +25,13 @@ Phase 1: submission-intake MVP (plan weeks 3-4). Task blocks: `prompts/phase-1.m
 | 1.3 Validation engine, rule set v1, ADR 0006 | 2026-11-27 | cec510c | |
 | 1.4 Validation on upload, `GET /submissions` and `/{id}`, column cap, ADR 0007 | 2026-11-27 | 1904da8 | |
 | 1.5 Streamlit screen, CSV/HTML validation reports, ADR 0008 | 2026-11-27 | e4c7539 | |
-| 1.6 End-to-end tests on all fixtures, `docs/evaluation/intake-mvp.md` | 2026-12-03 | awaiting push and CI | |
+| 1.6 End-to-end tests on all fixtures, `docs/evaluation/intake-mvp.md` | 2026-12-03 | d82a6e8 | |
 
 ## Next task
 
 1.7 (Sonnet). Evidence package 1 (`prompts/evidence-package.md`, N = 1), tag `v0.1`, then expand Phase 2 with `prompts/plan-phase.md`. Notes:
 - Fixture outcomes and known limitations are in `docs/evaluation/intake-mvp.md`.
+- Other sessions work on later-phase branches: create tag `v0.1` on `main` before any of them is merged, and check them before expanding `prompts/phase-2.md`.
 
 ## Open questions for Szonja
 
