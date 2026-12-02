@@ -4,6 +4,14 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 
 ## Phase 1
 
+### 1.6 End-to-end tests and failure catalogue (2026-12-03)
+
+- Built: all five fixtures tested from upload through the API to the CSV and HTML reports, and an evaluation document with outcomes, failure cases and known limitations.
+- Why: each layer already had tests, but nothing showed that a planted error keeps its code, line and column from the file through the database to the report.
+- Trade-off: the tests run each in a rolled-back transaction, which is fast and leaves local data alone, but cannot show anything about concurrent uploads, so those are listed as untested.
+- Would break otherwise: reusing the shared 1 KiB test upload limit would have refused the largest fixture, so these tests use the real default limits.
+- Interviewer question: "What does your MVP not handle?" Concurrency and large files are unmeasured, there is no authentication, and a semicolon-separated export fails without saying the separator is the problem. I wrote each one down with how I know it: tested, checked once, or untested.
+
 ### 1.5 Streamlit screen and validation report (2026-11-27)
 
 - Built: a one-page screen over the HTTP API (upload, result, recent list), CSV and HTML validation reports, response models shared by API, screen and reports, ADR 0008.

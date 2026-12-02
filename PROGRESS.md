@@ -8,7 +8,7 @@ Phase 1: submission-intake MVP (plan weeks 3-4). Task blocks: `prompts/phase-1.m
 
 ## Current task
 
-1.6 End-to-end tests and failure catalogue. Not started.
+1.7 Evidence package 1 and tag `v0.1`. Not started. First: push 1.6 and confirm CI is green, then put its hash in the 1.6 row.
 
 ## Done
 
@@ -25,17 +25,19 @@ Phase 1: submission-intake MVP (plan weeks 3-4). Task blocks: `prompts/phase-1.m
 | 1.3 Validation engine, rule set v1, ADR 0006 | 2026-11-27 | cec510c | |
 | 1.4 Validation on upload, `GET /submissions` and `/{id}`, column cap, ADR 0007 | 2026-11-27 | 1904da8 | |
 | 1.5 Streamlit screen, CSV/HTML validation reports, ADR 0008 | 2026-11-27 | e4c7539 | |
+| 1.6 End-to-end tests on all fixtures, `docs/evaluation/intake-mvp.md` | 2026-12-03 | awaiting push and CI | |
 
 ## Next task
 
-1.6 (Sonnet). End-to-end tests on all five fixtures and `docs/evaluation/intake-mvp.md`. Notes:
-- There is no report endpoint: "fetch the report" means GET the detail, then call `reporting/validation_report.py` (ADR 0008).
-- Known limitations to list are in ADR 0005, 0007 and 0008.
+1.7 (Sonnet). Evidence package 1 (`prompts/evidence-package.md`, N = 1), tag `v0.1`, then expand Phase 2 with `prompts/plan-phase.md`. Notes:
+- Fixture outcomes and known limitations are in `docs/evaluation/intake-mvp.md`.
 
 ## Open questions for Szonja
 
 - Mentor conversation (plan section 3): date not yet booked.
 - 1.5 screen: click through it in a browser and take a screenshot (Claude had no browser).
+- `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken: renumber when Phase 4 is planned.
+- A semicolon-separated file fails with `MISSING_COLUMN` errors that never mention the separator (`docs/evaluation/intake-mvp.md`). Worth a future task?
 
 ## Blockers
 
@@ -54,6 +56,9 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - 1.3 ran on Sonnet 5.5 as the block says.
 - 1.4 ran on Sonnet 5.5 as the block says.
 - 1.5 ran on Sonnet 5.5 as the block says.
+- 1.6 ran on Sonnet 5.5 as the block says.
+- `gh` is not installed; CI status was read from GitHub's public API on 2026-12-03.
+- The full test run took about 3.5 minutes on this machine (213 tests).
 - DATABASE_URL must use `127.0.0.1`, not `localhost`: on this machine `localhost` tries IPv6 first and stalls (container is IPv4-bound).
 - Python start-up on this machine is slow (~8 s per command, likely antivirus scanning `.venv`); not a code issue.
 - Docker Desktop stopped once mid-session on 2026-11-25; restart it if DB tests start skipping.
