@@ -4,6 +4,28 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-04
+
+Submission-intake MVP (Phase 1, tag `v0.1`).
+
+### Added
+
+- PostgreSQL 16 via `docker-compose.yml`; SQLAlchemy 2 models `Submission` and `ValidationResult` with named constraints (status check, unique content hash); `common/db.py`; Alembic with migration 0001; DB tests (rolled back, skipped when unreachable, required in CI via a Postgres service container); ADR 0004 (task 1.1).
+- `POST /submissions`: CSV upload with metadata, type and size checks, SHA-256 hash, duplicate refusal (409), files stored outside the repository (`UPLOAD_DIR`); settings `MAX_UPLOAD_BYTES`, `UPLOAD_DIR`; ADR 0005 (task 1.2).
+- Manifest validation engine (`common/validation/`): rule set `v1` as data, `validate_manifest` returning typed issues with stable codes, row and column; spec clarified for cases it did not cover; not yet called by the API; ADR 0006 (task 1.3).
+- Validation on upload (`VALIDATED` / `VALIDATION_FAILED`, issues stored with rule set version, `SUBMITTED` kept if validation cannot complete); `GET /submissions` (paginated) and `GET /submissions/{id}`; setting `MAX_MANIFEST_ROWS`; 50-column header limit (`TOO_MANY_COLUMNS`); ADR 0007 (task 1.4).
+- Streamlit screen (`apps/streamlit_app/`): upload, result, recent submissions and CSV/HTML validation reports; `project_name` added to submission summaries; shared response models in `common/schemas.py`; setting `API_BASE_URL`; ADR 0008 (task 1.5).
+- End-to-end tests taking all five manifest fixtures from upload to report (`tests/workflow/`) and `docs/evaluation/intake-mvp.md` with outcomes, failure catalogue and known limitations (task 1.6).
+- Month 1 evidence package (`docs/evidence/`), README status section, package version 0.1.0 (task 1.7).
+
+### Fixed
+
+- README: the "Starting the API" step no longer repeats the `.env` copy, which overwrote the database password set earlier (task 1.7).
+
+## [0.0.1] - 2026-11-25
+
+Tooling, CI, health endpoint and Track A spec (Phase 0, tag `v0.0.1`).
+
 ### Added
 
 - Python 3.12 project skeleton: `pyproject.toml` (hatchling build, `src` layout), package `lifesciences_platform` with `common` subpackage, smoke test.
@@ -12,9 +34,3 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 - FastAPI app (`lifesciences_platform.api.main`) with `GET /health`, typed `Settings` (pydantic-settings, secrets as `SecretStr`), `.env.example`, unit and integration tests, ADR 0003, README start instructions (task 0.2).
 - GitHub Actions CI (`.github/workflows/ci.yml`): `make check` (ruff, strict mypy, pytest) on Ubuntu, Python 3.12, pip cache, for pushes to `main` and pull requests; README badge (task 0.3).
 - Track A discovery spec (`docs/architecture/track-a-spec.md`, illustrative): persona, process, manifest schema v1, file rules, issue codes, KPIs, simulated baseline; five synthetic manifest fixtures with expected issues; `evaluation/README.md`; `.gitattributes` keeping fixtures LF (task 0.4).
-- PostgreSQL 16 via `docker-compose.yml`; SQLAlchemy 2 models `Submission` and `ValidationResult` with named constraints (status check, unique content hash); `common/db.py`; Alembic with migration 0001; DB tests (rolled back, skipped when unreachable, required in CI via a Postgres service container); ADR 0004 (task 1.1).
-- `POST /submissions`: CSV upload with metadata, type and size checks, SHA-256 hash, duplicate refusal (409), files stored outside the repository (`UPLOAD_DIR`); settings `MAX_UPLOAD_BYTES`, `UPLOAD_DIR`; ADR 0005 (task 1.2).
-- Manifest validation engine (`common/validation/`): rule set `v1` as data, `validate_manifest` returning typed issues with stable codes, row and column; spec clarified for cases it did not cover; not yet called by the API; ADR 0006 (task 1.3).
-- Validation on upload (`VALIDATED` / `VALIDATION_FAILED`, issues stored with rule set version, `SUBMITTED` kept if validation cannot complete); `GET /submissions` (paginated) and `GET /submissions/{id}`; setting `MAX_MANIFEST_ROWS`; 50-column header limit (`TOO_MANY_COLUMNS`); ADR 0007 (task 1.4).
-- Streamlit screen (`apps/streamlit_app/`): upload, result, recent submissions and CSV/HTML validation reports; `project_name` added to submission summaries; shared response models in `common/schemas.py`; setting `API_BASE_URL`; ADR 0008 (task 1.5).
-- End-to-end tests taking all five manifest fixtures from upload to report (`tests/workflow/`) and `docs/evaluation/intake-mvp.md` with outcomes, failure catalogue and known limitations (task 1.6).
