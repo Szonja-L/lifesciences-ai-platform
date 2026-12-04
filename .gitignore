@@ -35,3 +35,7 @@ uploads/
 .idea/
 .DS_Store
 Thumbs.db
+
+# The one committed VCF: a tiny cut of public 1000 Genomes data (ADR 0011).
+# Kept last so it overrides the *.vcf rule above.
+!tests/fixtures/variants/*.vcf

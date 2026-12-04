@@ -3,3 +3,5 @@ tests/fixtures/** text eol=lf
 tests/fixtures/**/*.csv text eol=lf
 # Prompt files are hashed into the LLM cache key and call log (ADR 0014): same bytes everywhere.
 src/lifesciences_platform/common/llm/prompts/** text eol=lf
+# The pipeline runs in Linux or WSL, and provenance records hash its config.
+pipelines/** text eol=lf
