@@ -4,6 +4,14 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 
 ## Phase 1
 
+### 1.7 Evidence package 1, version 0.1.0 (2026-12-04)
+
+- Built: release notes for `v0.1`, a current README, a month 1 evidence page where every number links to the test or tool behind it, demo steps, LinkedIn and CV drafts, version 0.1.0.
+- Why: evidence written while the work is fresh and tied to a run can be defended later; numbers recalled at week 25 cannot.
+- Trade-off: only measured numbers are quoted, so there is no figure for speed, coverage or time saved, which a reader might expect.
+- Would break otherwise: tagging without raising the package version would have shipped a `v0.1` whose `/health` still answered `0.0.1`.
+- Interviewer question: "What does your 13 out of 13 result prove?" That the rules behave as written on a file built to exercise them, from upload to report. It is not a detection rate on realistic submissions, which I have not measured yet.
+
 ### 1.6 End-to-end tests and failure catalogue (2026-12-03)
 
 - Built: all five fixtures tested from upload through the API to the CSV and HTML reports, and an evaluation document with outcomes, failure cases and known limitations.
