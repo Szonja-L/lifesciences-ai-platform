@@ -3,3 +3,5 @@ tests/fixtures/** text eol=lf
 tests/fixtures/**/*.csv text eol=lf
 # The pipeline runs in Linux or WSL, and provenance records hash its config.
 pipelines/** text eol=lf
+# The committed batch index and labels are compared byte for byte with a regeneration.
+evaluation/batches/** text eol=lf

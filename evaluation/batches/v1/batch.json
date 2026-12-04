@@ -1,0 +1,42 @@
+{
+  "generator_version": "1",
+  "seed": 20261203,
+  "reference_date": "2026-11-30",
+  "spec": "docs/architecture/track-a-spec.md, rule set v1",
+  "limits_assumed": {
+    "max_data_rows": 1000,
+    "max_header_columns": 50
+  },
+  "rates": "assumed for evaluation; not taken from any source or real service",
+  "submissions": 200,
+  "submissions_by_category": {
+    "cell_errors": 70,
+    "clean": 90,
+    "file_error": 16,
+    "header_errors": 12,
+    "warning_only": 12
+  },
+  "data_rows": 7464,
+  "labels": 294,
+  "labels_by_code": {
+    "DUPLICATE_SAMPLE_ID": 18,
+    "EMPTY_FILE": 3,
+    "INCONSISTENT_REFERENCE": 18,
+    "INVALID_TYPE": 36,
+    "INVALID_VALUE": 72,
+    "MALFORMED_CSV": 5,
+    "MISSING_COLUMN": 15,
+    "MISSING_VALUE": 60,
+    "NO_DATA_ROWS": 4,
+    "OUT_OF_RANGE": 36,
+    "TOO_MANY_COLUMNS": 2,
+    "TOO_MANY_ROWS": 2,
+    "UNKNOWN_COLUMN": 23
+  },
+  "uncatchable_labels": 30,
+  "uncatchable_by_mutation": {
+    "duplicate_client_sample_label": 10,
+    "duplicate_variant_file": 10,
+    "implausible_collection_year": 10
+  }
+}
