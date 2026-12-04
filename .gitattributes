@@ -3,3 +3,5 @@ tests/fixtures/** text eol=lf
 tests/fixtures/**/*.csv text eol=lf
 # The committed batch index and labels are compared byte for byte with a regeneration.
 evaluation/batches/** text eol=lf
+# The committed simulated baseline results are compared byte for byte with a fresh run.
+evaluation/baseline/** text eol=lf
