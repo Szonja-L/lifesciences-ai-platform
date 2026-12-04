@@ -2,6 +2,24 @@
 
 One block per task, appended by Claude at the end of each session (prompts/session-end.md step 5) and edited by Szonja. Format: task id and title, what was built, why this design, one trade-off, one thing that would break if done differently, one likely interviewer question with a two-sentence answer. Week 26 CV bullets and the LinkedIn write-up are drafted from this file.
 
+## Phase 3
+
+### 3.2 Region download, config schema and fixture (2026-12-04)
+
+- Built: a script that pulls 10,789 records of chr22 out of a 425 MB file by its tabix index, verifies what can be verified and writes a provenance record; a Pydantic-validated YAML config; a 282-record, 7-sample fixture.
+- Why: the region (30.0-30.5 Mb) has 13 coding genes and no segmental duplication, and the fixture keeps a trio, all five superpopulations and structural variants so later filters have something to act on.
+- Trade-off: the provider's MD5 covers the whole file, so a slice cannot be checked against it; the record says `parent_md5_verified: false` and instead pins the manifest, the verified index, the file size and the record count.
+- Would break otherwise: the README says records were filtered to FILTER=PASS before phasing, but the released FILTER column is `.`, so a pipeline that kept only PASS would silently produce nothing.
+- Interviewer question: "How do you know you downloaded the right data if you only took a slice?" I cannot prove the bytes match the published MD5 without reading the whole file, so the provenance states that, and a flag does the full stream when needed. Two runs on the same machine gave identical hashes.
+
+### 3.1 Variant dataset and workflow engine (2026-12-03)
+
+- Built: two ADRs. 0009 compares 1000 Genomes, GIAB HG001 and Arabidopsis 1001 Genomes from the providers' own files and terms; 0010 picks Snakemake and a WSL2 route on Windows. Every fact has a URL and date; gaps are marked unverified.
+- Why: the 1000 Genomes high-coverage GRCh38 panel is open, has tabix indexes so one region can be pulled without a bulk download, and has a sample table that matches the VCF one to one, which gives the metadata validation step something real to check.
+- Trade-off: the files sit in a `working/` folder, not `release/`, and include structural variants; the MD5 in the provenance manifest and an SV filter handle that, at the cost of extra config.
+- Would break otherwise: Arabidopsis 1001 Genomes asks users not to redistribute the data during its waiting period, so a fixture cut from it could not safely be committed; and with no tabix index every CI run would start with an 18 GB download.
+- Interviewer question: "Why not Nextflow, which most genomics teams use?" Both engines need WSL on Windows and both need Linux-only Bioconda tools, so the platform gave no reason to switch. Snakemake keeps the whole repository in one language and one test setup, and I can explain Nextflow's model because I compared them.
+
 ## Phase 1
 
 ### 1.7 Evidence package 1, version 0.1.0 (2026-12-04)

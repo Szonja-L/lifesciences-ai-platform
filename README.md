@@ -28,6 +28,8 @@ It runs locally only and has no authentication. Other limits are listed in [docs
 
 **How to run it:** [set up](#running-locally), start the [database](#database), the [API](#starting-the-api) and the [screen](#the-screen).
 
+**Added since 0.1.0, not yet released:** the Track C input step (region download with provenance, and a small public-genotype fixture), see [pipelines/variant_annotation/README.md](pipelines/variant_annotation/README.md).
+
 **What is next:** Phase 2, document intelligence for Track B: a corpus of open-access papers, typed extraction with page references, search, and answers with citations, measured against hand labels. Running state: [PROGRESS.md](PROGRESS.md). Month 1 evidence: [docs/evidence/month-1.md](docs/evidence/month-1.md).
 
 ## Running locally
