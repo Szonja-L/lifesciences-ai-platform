@@ -2,6 +2,16 @@
 
 One block per task, appended by Claude at the end of each session (prompts/session-end.md step 5) and edited by Szonja. Format: task id and title, what was built, why this design, one trade-off, one thing that would break if done differently, one likely interviewer question with a two-sentence answer. Week 26 CV bullets and the LinkedIn write-up are drafted from this file.
 
+## Phase 2
+
+### Phase 2 planning (2026-12-04)
+
+- Built: twelve task blocks for document intelligence, ordered by dependency, with numbering rules for migrations and ADRs, a spend ceiling per API task and the points where the work waits on my own labelling and judging.
+- Why: five branches were developed in parallel, so the plan fixes who owns which migration and ADR number before any merge, and checks model prices and PDF token costs against the current documentation rather than the original plan.
+- Trade-off: the corpus is split into 15 development and 30 test papers, so fewer papers are measured, in exchange for prompts that are never tuned on the papers that score them.
+- Would break otherwise: asking the API for citations and a structured schema in one request returns a 400, so extraction checks its page evidence in code and native citations are kept for question answering.
+- Interviewer question: "How did you keep LLM costs under control?" Every call goes through one client that refuses to run without a monthly cap and logs tokens and cost per call, and each task has a ceiling estimated from measured page counts. The cache makes re-runs free, and bulk runs use the Batch API at half price.
+
 ## Phase 1
 
 ### 1.7 Evidence package 1, version 0.1.0 (2026-12-04)

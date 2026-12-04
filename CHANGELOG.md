@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- `prompts/phase-2.md` expanded into task blocks 2.2-2.13 with run order, migration and ADR numbering rules, per-task API spend ceilings and the changes from the plan (Phase 2 planning).
+
 ## [0.1.0] - 2026-12-04
 
 Submission-intake MVP (Phase 1, tag `v0.1`).
