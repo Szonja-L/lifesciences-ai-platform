@@ -4,6 +4,11 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- ADR 0009 (Track C dataset: 1000 Genomes high-coverage GRCh38, chr22 region) and ADR 0010 (Snakemake, run through WSL2 on Windows), each with dated official sources (task 3.1).
+- Track C input step: `pipelines/variant_annotation/` with a validated YAML config, a download script that extracts a chr22 region of the 1000 Genomes panel by tabix index and writes a provenance record, a 282-record public-genotype fixture VCF, and ADR 0011 (task 3.2). New dev dependencies: pyyaml, types-pyyaml.
+
 ### Changed
 
 - `prompts/phase-2.md` expanded into task blocks 2.2-2.13 with run order, migration and ADR numbering rules, per-task API spend ceilings and the changes from the plan (Phase 2 planning).

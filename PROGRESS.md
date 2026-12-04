@@ -27,7 +27,9 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 | 1.5 Streamlit screen, CSV/HTML validation reports, ADR 0008 | 2026-11-27 | e4c7539 | |
 | 1.6 End-to-end tests on all fixtures, `docs/evaluation/intake-mvp.md` | 2026-12-03 | d82a6e8 | |
 | 1.7 Evidence package 1, version 0.1.0, README setup fix (CI green) | 2026-12-04 | 848a6d9 | v0.1 |
-| Phase 2 planning: `prompts/phase-2.md` task blocks 2.2-2.13 | 2026-12-04 | this commit | |
+| Phase 2 planning: `prompts/phase-2.md` task blocks 2.2-2.13 | 2026-12-04 | aee1379 | |
+| 3.1 Variant dataset (ADR 0009) and workflow engine (ADR 0010), run ahead of Phase 1 | 2026-12-03 | cad5d1e | |
+| 3.2 Variant region download, config schema, pipeline layout, fixture VCF (ADR 0011), run ahead of Phase 1 | 2026-12-04 | 0ae664d | |
 
 ## Next task
 
@@ -37,13 +39,12 @@ After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the
 |---|---|---|---|
 | `task/2.1-corpus` (57035d5) | 2 / 1 | yes | none |
 | `task/2.3-llmclient` (e4c7539) | 0 / 4 | no | 5 modified; migration 0002, `common/llm/`, 6 test files; no ADR file, no handoff note |
-| `task/3.1-dataset` (cad5d1e) | 1 / 1 | yes | none |
-| `task/3.2-download` (0df2e1f) | 3 / 1, contains 3.1 | yes | none |
 | `task/5.1-batch` (49aec3b) | 2 / 1 | yes | none |
 
-- Proposed merge order (Szonja merges, each through a pull request so CI runs, with a merge commit so the recorded hashes stay valid): 2.1, then 3.1, then 3.2, then 5.1 (`.gitattributes` conflict with 3.2: keep both lines), then 2.3 once committed and brought up to date with `main`. Paste each `docs/handoff/*.md` into the shared files, then delete it.
+- Proposed merge order (Szonja merges, each through a pull request so CI runs, with a merge commit so the recorded hashes stay valid): 3.1 and 3.2 went first, together, through pull request #2; then 2.1, then 5.1 (pull request #1; `.gitattributes` conflict with 3.2: keep both lines), then 2.3 once committed and brought up to date with `main`. Paste each `docs/handoff/*.md` into the shared files, then delete it.
 - ADR numbers: 0009-0013 used on branches; 0014-0018 reserved for Phase 2 (see `prompts/phase-2.md`); other sessions start at 0019.
 - Migrations: 2.3 owns 0002, 2.2 takes 0003, then each task takes the next number from `main`. The 2.3 worktree uses its own database `lifesciences_llm` (at 0002); the shared `lifesciences` is at 0001 and is upgraded only from `main`.
+- The 3.1 and 3.2 handoff notes are already in the shared files. `docs/handoff/3.2.md` stays until task 3.3 (Sonnet) has read it.
 
 ## Open questions for Szonja
 
@@ -55,6 +56,9 @@ After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the
 - `prompts/phase-3.md` calls the Track C records "ADR 0005" and "ADR 0006"; they are 0009 and 0010. `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken. Renumber when those phases are planned (next free: 0019).
 - A semicolon-separated file fails with `MISSING_COLUMN` errors that never mention the separator (`docs/evaluation/intake-mvp.md`). Worth a future task?
 - PROJECT_PLAN.md section 19 (status tracker) is out of date.
+- ADR 0009 and 0010 are "proposed": accept them, or say what to change.
+- Should one run with `--verify-parent-md5` (streams the 425 MB chr22 file, saves nothing) be recorded before Phase 3 closes? It has not been run.
+- WSL runs as root by default. Create a normal user before 3.3 installs more there?
 
 ## Blockers
 
@@ -75,6 +79,9 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - 1.5 ran on Sonnet 5.5 as the block says.
 - 1.6 ran on Sonnet 5.5 as the block says.
 - 1.7 ran on Sonnet 5.5 as the block says.
+- 3.1 ran on Opus 5.5: the block names Opus because the dataset and engine choices fix the shape of Track C.
+- 3.2 ran on Sonnet 5.5 as the task table says.
+- WSL2 (Ubuntu 24.04, user root): Miniforge in /root/miniforge3, installed without `conda init`, so call /root/miniforge3/bin/conda. Environment lsp-variant-download holds bcftools 1.25.
 - Phase 2 planning ran on Opus 5.5, as `prompts/plan-phase.md` says. Prices checked on the pricing page on 2026-12-04; corpus averages about 16 pages per paper (rough count, 36 of 45 PDFs).
 - `gh` is not installed; CI status can be read from GitHub's public API.
 - `pytest` for 213 tests took 53 s on 2026-12-04 and 105 s on 12-03 (about 3.5 minutes in an earlier run). ruff and mypy without caches add several minutes.
