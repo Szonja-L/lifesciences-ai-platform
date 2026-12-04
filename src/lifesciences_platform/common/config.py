@@ -15,6 +15,8 @@ from lifesciences_platform.common.validation.engine import DEFAULT_MAX_MANIFEST_
 
 AppEnv = Literal["dev", "test", "prod"]
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+# Values of the Messages API `output_config.effort` (checked 2026-12-03, ADR 0014).
+LLMEffort = Literal["low", "medium", "high", "xhigh", "max"]
 
 DEFAULT_MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # track-a-spec.md section 7
 
@@ -38,11 +40,22 @@ class Settings(BaseSettings):
     app_env: AppEnv = "dev"
     log_level: LogLevel = "INFO"
 
-    # Placeholders: nothing uses these until the tasks that need them.
     database_url: SecretStr | None = None  # may contain a password, so SecretStr
+
+    # ---- LLMClient (ADR 0014) ----
     anthropic_api_key: SecretStr | None = None
-    # None means "not configured". What the LLMClient does then is decided in its own task.
+    # Fail closed: while either of these two is None, the LLMClient refuses every live call
+    # (cache hits still work). Anthropic bills in USD; the cap is in EUR, and no exchange
+    # rate is ever invented, so the rate must be set explicitly (for example from the ECB).
     llm_monthly_budget_eur: float | None = Field(default=None, ge=0)
+    llm_eur_per_usd: float | None = Field(default=None, gt=0)
+    # Model ids live here, never in code (plan section 5.4).
+    llm_default_model: str = "claude-opus-5-5"
+    llm_comparison_model: str = "claude-haiku-5-5"
+    # Upper bound on output tokens per call, thinking included. Also bounds the budget
+    # reservation, so lowering it lets more calls fit under the cap.
+    llm_max_tokens: int = Field(default=16000, gt=0)
+    llm_effort: LLMEffort = "medium"
 
     max_upload_bytes: int = Field(default=DEFAULT_MAX_UPLOAD_BYTES, gt=0)
     upload_dir: Path = Field(default_factory=default_upload_dir)

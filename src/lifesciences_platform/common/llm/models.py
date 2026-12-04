@@ -1,0 +1,106 @@
+"""ORM models for the LLM cost log and response cache (migration 0002, ADR 0014).
+
+Neither table ever holds the API key, prompt text or document text: only hashes, token
+counts, costs, ids and (in the cache) the validated structured output.
+
+`llm_calls.cost_eur` is the amount counted against the monthly budget: the worst-case
+reservation while a call is in flight (status `reserved`), the real cost once known.
+"""
+
+from datetime import datetime
+from decimal import Decimal
+from enum import StrEnum
+from typing import Any
+
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Identity,
+    Integer,
+    Numeric,
+    String,
+    func,
+)
+from sqlalchemy.dialects.postgresql import CHAR, JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from lifesciences_platform.common.db import Base
+
+# 6 decimal places: a single small call can cost well under a cent.
+MONEY = Numeric(14, 6)
+
+
+class LLMCallStatus(StrEnum):
+    RESERVED = "reserved"  # budget reserved, call in flight (or crashed: still counted)
+    SUCCEEDED = "succeeded"  # end_turn and the output validated; result cached
+    CACHE_HIT = "cache_hit"  # answered from llm_cache; no API call, cost 0
+    REFUSED = "refused"  # stop_reason refusal
+    TRUNCATED = "truncated"  # stop_reason max_tokens
+    CONTEXT_EXCEEDED = "context_exceeded"  # stop_reason model_context_window_exceeded
+    INVALID_OUTPUT = "invalid_output"  # end_turn, but the output failed validation
+    UNEXPECTED_STOP = "unexpected_stop"  # any stop_reason this client never asks for
+    FAILED = "failed"  # the API could not be reached or returned an error
+
+
+_STATUS_SQL = "status IN ({})".format(", ".join(f"'{s.value}'" for s in LLMCallStatus))
+
+
+class LLMCall(Base):
+    """One attempt to get a structured answer: the cost log row."""
+
+    __tablename__ = "llm_calls"
+    __table_args__ = (
+        CheckConstraint(_STATUS_SQL, name="status_allowed"),
+        CheckConstraint("cost_eur >= 0", name="cost_eur_non_negative"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+    status: Mapped[str] = mapped_column(String(32))
+
+    # What was asked (provenance). Hashes only, never the text itself.
+    model: Mapped[str] = mapped_column(String(64))
+    prompt_name: Mapped[str] = mapped_column(String(64))
+    prompt_version: Mapped[str] = mapped_column(String(16))
+    prompt_sha256: Mapped[str] = mapped_column(CHAR(64))
+    output_schema_name: Mapped[str] = mapped_column(String(128))
+    input_sha256: Mapped[str] = mapped_column(CHAR(64))
+    cache_key: Mapped[str] = mapped_column(CHAR(64), index=True)
+    max_tokens: Mapped[int] = mapped_column(Integer)
+    effort: Mapped[str] = mapped_column(String(16))
+
+    # What came back. Null when there was no response (cache hit, service failure).
+    request_id: Mapped[str | None] = mapped_column(String(128))
+    stop_reason: Mapped[str | None] = mapped_column(String(64))
+    refusal_category: Mapped[str | None] = mapped_column(String(64))
+    error_type: Mapped[str | None] = mapped_column(String(64))  # exception class name only
+    input_tokens: Mapped[int | None] = mapped_column(Integer)
+    output_tokens: Mapped[int | None] = mapped_column(Integer)  # thinking included
+    thinking_tokens: Mapped[int | None] = mapped_column(Integer)
+    cache_read_input_tokens: Mapped[int | None] = mapped_column(Integer)
+    cache_write_input_tokens: Mapped[int | None] = mapped_column(Integer)
+
+    # Money. USD is what Anthropic bills; EUR is what the budget counts.
+    reserved_eur: Mapped[Decimal] = mapped_column(MONEY)  # worst case booked before the call
+    cost_usd: Mapped[Decimal | None] = mapped_column(MONEY)  # real cost, once known
+    eur_per_usd: Mapped[Decimal | None] = mapped_column(MONEY)  # rate used for this row
+    cost_eur: Mapped[Decimal] = mapped_column(MONEY)  # counted against the budget
+
+
+class LLMCacheEntry(Base):
+    """A validated structured output, reusable for identical requests (ADR 0014)."""
+
+    __tablename__ = "llm_cache"
+
+    cache_key: Mapped[str] = mapped_column(CHAR(64), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # The call that produced it, for provenance (model, prompt version, request id, cost).
+    llm_call_id: Mapped[int] = mapped_column(ForeignKey("llm_calls.id", ondelete="RESTRICT"))
+    output: Mapped[dict[str, Any]] = mapped_column(JSONB)

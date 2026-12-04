@@ -1,0 +1,142 @@
+"""The only module that imports the anthropic SDK (plan section 5.4, ADR 0014).
+
+It turns a `StructuredRequest` into one Messages API call and the SDK's response into
+a plain `RawResponse`, so the rest of the codebase never touches SDK types.
+
+Why `messages.create()` and not `messages.parse()`: in anthropic 2.16 `parse()` validates
+every text block against the schema inside the HTTP call, whatever the stop_reason. A
+refusal or a `max_tokens` cut-off then raises a ValidationError and the response is lost,
+including its `usage`, so the call could neither be costed nor handled by stop_reason.
+We send exactly what `parse()` sends (the SDK's public `transform_schema`, which moves
+unsupported constraints into descriptions) and validate with the same Pydantic model
+afterwards, once the stop_reason says there is a complete answer to validate.
+"""
+
+import json
+import logging
+from dataclasses import dataclass
+from typing import Any
+
+import anthropic
+import httpx2
+from anthropic.types import Message, MessageParam, OutputConfigParam
+from pydantic import BaseModel, SecretStr
+
+from lifesciences_platform.common.config import LLMEffort
+from lifesciences_platform.common.llm.pricing import TokenUsage
+
+# At DEBUG the SDK logs every request's options, which include the prompt and the
+# document text. Pinned to INFO (retry notices still appear) so that a global DEBUG
+# setting, or ANTHROPIC_LOG=debug, can never write document contents to a log.
+SDK_LOGGER_NAME = "anthropic"
+SDK_LOG_LEVEL = logging.INFO
+
+
+@dataclass(frozen=True)
+class StructuredRequest:
+    model: str
+    max_tokens: int
+    effort: LLMEffort
+    system: str
+    user_text: str
+    output_format: dict[str, Any]  # the `output_config.format` value
+
+
+@dataclass(frozen=True)
+class RawResponse:
+    request_id: str | None
+    stop_reason: str | None
+    refusal_category: str | None
+    text_blocks: list[str]  # the text blocks, in order (thinking blocks are left out)
+    usage: TokenUsage
+
+
+class TransportFailure(Exception):
+    """The call failed without a usable response. Carries no request or response content."""
+
+    def __init__(self, error_type: str, *, may_have_been_billed: bool):
+        self.error_type = error_type
+        # A dropped connection or timeout may have happened after the API did the work,
+        # so its reservation is kept. An error status from the API is not billed.
+        self.may_have_been_billed = may_have_been_billed
+        super().__init__(error_type)
+
+
+def structured_output_format(output_model: type[BaseModel]) -> dict[str, Any]:
+    """The `output_config.format` that `messages.parse(output_format=...)` would send."""
+    schema = anthropic.transform_schema(output_model.model_json_schema())
+    return {"type": "json_schema", "schema": schema}
+
+
+def canonical_json(value: Any) -> str:
+    """Stable serialisation, so equal values always hash equally."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+class AnthropicTransport:
+    """Wraps one SDK client. `http_client` is for tests (a mock transport, no network)."""
+
+    def __init__(self, api_key: SecretStr, *, http_client: httpx2.Client | None = None):
+        logging.getLogger(SDK_LOGGER_NAME).setLevel(SDK_LOG_LEVEL)
+        # The key is unwrapped only here, at the moment the SDK needs it.
+        self._client = anthropic.Anthropic(
+            api_key=api_key.get_secret_value(),
+            http_client=http_client,
+        )
+
+    def send(self, request: StructuredRequest) -> RawResponse:
+        output_config: OutputConfigParam = {
+            "effort": request.effort,
+            "format": {"type": "json_schema", "schema": request.output_format["schema"]},
+        }
+        user_message: MessageParam = {"role": "user", "content": request.user_text}
+        try:
+            message = self._client.messages.create(
+                model=request.model,
+                max_tokens=request.max_tokens,
+                system=request.system,
+                messages=[user_message],
+                output_config=output_config,
+            )
+        except anthropic.APIConnectionError as error:  # includes APITimeoutError
+            raise TransportFailure(type(error).__name__, may_have_been_billed=True) from None
+        except anthropic.APIStatusError as error:
+            raise TransportFailure(
+                f"{type(error).__name__} (HTTP {error.status_code})", may_have_been_billed=False
+            ) from None
+        return _to_raw_response(message)
+
+
+def _to_raw_response(message: Message) -> RawResponse:
+    category = None
+    if message.stop_details is not None:
+        category = message.stop_details.category
+    return RawResponse(
+        request_id=message._request_id,
+        stop_reason=message.stop_reason,
+        refusal_category=category,
+        text_blocks=[block.text for block in message.content if block.type == "text"],
+        usage=_to_token_usage(message),
+    )
+
+
+def _to_token_usage(message: Message) -> TokenUsage:
+    usage = message.usage
+    write_5m = write_1h = 0
+    if usage.cache_creation is not None:
+        write_5m = usage.cache_creation.ephemeral_5m_input_tokens
+        write_1h = usage.cache_creation.ephemeral_1h_input_tokens
+    elif usage.cache_creation_input_tokens:
+        # No breakdown given: price every write at the dearer 1-hour rate.
+        write_1h = usage.cache_creation_input_tokens
+    thinking = 0
+    if usage.output_tokens_details is not None:
+        thinking = usage.output_tokens_details.thinking_tokens
+    return TokenUsage(
+        input_tokens=usage.input_tokens,
+        output_tokens=usage.output_tokens,
+        cache_read_input_tokens=usage.cache_read_input_tokens or 0,
+        cache_write_5m_input_tokens=write_5m,
+        cache_write_1h_input_tokens=write_1h,
+        thinking_tokens=thinking,
+    )
