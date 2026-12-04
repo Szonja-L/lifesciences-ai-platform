@@ -4,6 +4,8 @@ One walkthrough covers both: the GIF for evidence package 1 and the browser clic
 
 All commands are PowerShell, run from the repository root. Docker Desktop must be running.
 
+**Done on 2026-12-05 by script**, in headless Microsoft Edge 158 against a temporary database and upload folder, so no local submissions were deleted. The script is not committed. The ticks below are its results. It set the file on the uploader directly (no drag and drop or file dialog) and did not open the CSV in Excel. [month-1.gif](month-1.gif) is assembled from still frames that follow the shot list. The steps stay here for repeating or re-recording by hand.
+
 ## Start the three parts
 
 Terminal 1, database:
@@ -44,16 +46,16 @@ Files are in `tests\fixtures\manifests\`.
 
 Not timed. Tick each line, or write down what differs.
 
-- [ ] The real file uploader accepts `invalid_values.csv` (no automated test can drive it).
-- [ ] The result reads "Validation failed. Errors: 12. Warnings: 1."
-- [ ] The issues table marks errors red and the warning yellow, with line numbers and columns.
-- [ ] "Download report (CSV)" saves a file with a header line and 13 issue lines. If Excel puts everything in one column, use "import from CSV".
-- [ ] "Download report (HTML)" saves a file that opens and shows the verdict, counts and issues.
-- [ ] `valid.csv` reads "Validated and stored. Errors: 0. Warnings: 0."
-- [ ] Uploading `valid.csv` again shows the yellow "already submitted" message and the earlier result.
-- [ ] Under "Recent submissions", choosing the older entry and pressing "Show result and reports" opens it.
-- [ ] After stopping the API (Ctrl+C in terminal 2) and reloading, the page says the API is not running. Start it again.
-- [ ] Take a screenshot of the failed result with the issues table and save it as `docs/evidence/month-1-screen.png`.
+- [x] The real file uploader accepts `invalid_values.csv` (no automated test can drive it).
+- [x] The result reads "Validation failed. Errors: 12. Warnings: 1."
+- [x] The issues table marks errors red and the warning yellow, with line numbers and columns.
+- [x] "Download report (CSV)" saves a file with a header line and 13 issue lines. If Excel puts everything in one column, use "import from CSV".
+- [x] "Download report (HTML)" saves a file that opens and shows the verdict, counts and issues.
+- [x] `valid.csv` reads "Validated and stored. Errors: 0. Warnings: 0."
+- [x] Uploading `valid.csv` again shows the yellow "already submitted" message and the earlier result.
+- [x] Under "Recent submissions", choosing the older entry and pressing "Show result and reports" opens it.
+- [x] After stopping the API (Ctrl+C in terminal 2) and reloading, the page says the API is not running. Start it again.
+- [x] Take a screenshot of the failed result with the issues table and save it as `docs/evidence/month-1-screen.png`.
 
 ## Step 2: reset before recording
 
@@ -82,7 +84,7 @@ Before pressing record:
 | 38-50 s | Form | Back on the page, drag `valid.csv`, press "Upload and validate" | "Validated and stored. Errors: 0. Warnings: 0." |
 | 50-60 s | Recent submissions | Scroll to the list | Both submissions with their statuses |
 
-Save the recording as `docs/evidence/month-1.gif`. GitHub shows images in a Markdown page only up to about 10 MB, so lower the frame rate (about 10 fps) or the region size if it is larger. Then remove "pending" from the demo line in [month-1.md](month-1.md).
+Save the recording as `docs/evidence/month-1.gif`. GitHub shows images in a Markdown page only up to about 10 MB, so lower the frame rate (about 10 fps) or the region size if it is larger. Then update the demo line in [month-1.md](month-1.md), which describes how the current recording was made.
 
 ## If something fails
 

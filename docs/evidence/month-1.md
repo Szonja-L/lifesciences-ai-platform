@@ -2,7 +2,7 @@
 
 Written 2026-12-04. Covers Phase 0 (setup) and Phase 1 (the first slice of Track A). All data is synthetic. The service checks files and metadata; it is not clinical decision support.
 
-Demo, 60 seconds: [month-1.gif](month-1.gif) (**pending**, not recorded yet). Steps: [month-1-demo.md](month-1-demo.md).
+Demo, 60 seconds: [month-1.gif](month-1.gif). Screenshot of a failed submission: [month-1-screen.png](month-1-screen.png). Both were captured on 2026-12-05, after the `v0.1` tag and with unchanged application code, by a script driving the running screen in headless Microsoft Edge. The GIF is assembled from still frames, so it shows no cursor, typing or waiting time. Steps and check results: [month-1-demo.md](month-1-demo.md).
 
 ## What was built
 
@@ -37,6 +37,7 @@ Local runs were on Windows 11 with Python 3.12.10 and PostgreSQL 16 in Docker. "
 | Semicolon or tab separated copy of `valid.csv` | 8 `MISSING_COLUMN` errors and 1 `UNKNOWN_COLUMN` warning; no message names the separator | re-run on 2026-12-04 with a throwaway script, not committed; first recorded in [intake-mvp.md](../evaluation/intake-mvp.md) |
 | Semicolon separated with decimal commas | 1 `MALFORMED_CSV` error | same |
 | ASCII-only file saved as Windows-1252 | accepted, no issues | same |
+| Browser check of the screen (2026-12-05) | 10 of 10 checklist lines passed | script in headless Microsoft Edge 158, not committed; lines in [month-1-demo.md](month-1-demo.md) |
 
 The fixture results show that the rules behave as written on files made to exercise them. They are not a detection rate on realistic submissions.
 
@@ -63,12 +64,13 @@ The full list, with how each is known, is in [intake-mvp.md](../evaluation/intak
 - Files are stored on local disk, with no retention rule, deletion or virus scanning.
 - No report endpoint: reports are built by the screen from the API response.
 - The track A process, persona and baseline are illustrative and have not been checked with a real service provider.
+- The first upload after starting the API is not reliable on the development machine. Of three observed on 2026-12-05, one succeeded, one showed "The request did not succeed" on the screen with no completed request in the API log, and one returned 503 (database `OperationalError`) after 99 s. The uploads that followed the 503 succeeded. The machine was very slow at the time and the cause is not established.
+- The HTML report says "1 warnings".
 
 Not done in month 1:
 
 - No task from the Phase 1 list was cut.
-- The screen has not yet been clicked through in a real browser; automated tests cannot drive the file uploader.
-- The demo GIF and screenshot are pending.
+- Nobody has clicked through the screen by hand. The browser check was scripted: it set the file on the uploader directly, so drag and drop and the file dialog were not exercised, and the CSV report was not opened in Excel.
 - The mentor conversation (plan section 3) is not yet booked.
 - Nothing is deployed.
 

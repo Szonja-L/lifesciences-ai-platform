@@ -8,7 +8,7 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 
 ## Current task
 
-2.3 LLMClient (Opus 5.5): continue the uncommitted work in `../lsp-task-2.3` on `task/2.3-llmclient`. The live smoke call waits on Szonja's three actions (key, console spend limit, key in `.env` only).
+2.3 LLMClient (Opus 5.5): continue in `../lsp-task-2.3` on `task/2.3-llmclient`, work in progress pushed as c2790b1 on 2026-12-05 (not merged). The live smoke call waits on Szonja's three actions (key, console spend limit, key in `.env` only).
 
 ## Done
 
@@ -30,6 +30,7 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 | Phase 2 planning: `prompts/phase-2.md` task blocks 2.2-2.13 | 2026-12-04 | aee1379 | |
 | 3.1 Variant dataset (ADR 0009) and workflow engine (ADR 0010), run ahead of Phase 1 | 2026-12-03 | cad5d1e | |
 | 3.2 Variant region download, config schema, pipeline layout, fixture VCF (ADR 0011), run ahead of Phase 1 | 2026-12-04 | 0ae664d | |
+| Evidence 1 follow-up: scripted browser check (closes the open 1.5 item), screenshot, demo GIF | 2026-12-05 | this commit | |
 
 ## Next task
 
@@ -38,7 +39,7 @@ After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the
 | Branch (worktree `../lsp-task-*`) | Ahead / behind `main` | On GitHub | Uncommitted in its worktree |
 |---|---|---|---|
 | `task/2.1-corpus` (57035d5) | 2 / 1 | yes | none |
-| `task/2.3-llmclient` (e4c7539) | 0 / 4 | no | 5 modified; migration 0002, `common/llm/`, 6 test files; no ADR file, no handoff note |
+| `task/2.3-llmclient` (c2790b1, updated 2026-12-05) | not recounted; based on v0.1-era `main` | yes | none on 2026-12-05; work in progress |
 | `task/5.1-batch` (49aec3b) | 2 / 1 | yes | none |
 
 - Proposed merge order (Szonja merges, each through a pull request so CI runs, with a merge commit so the recorded hashes stay valid): 3.1 and 3.2 went first, together, through pull request #2; then 2.1, then 5.1 (pull request #1; `.gitattributes` conflict with 3.2: keep both lines), then 2.3 once committed and brought up to date with `main`. Paste each `docs/handoff/*.md` into the shared files, then delete it.
@@ -48,8 +49,9 @@ After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the
 
 ## Open questions for Szonja
 
-- Evidence 1: browser click-through and screenshot (open since 1.5) and the GIF, steps in `docs/evidence/month-1-demo.md`; then remove "pending" in `month-1.md`.
-- README and the plan publicly name Clementine as mentor and reviewer; no agreement on naming them is recorded. Keep as is?
+- The first upload after an API start failed in two of three observations on 2026-12-05 (`docs/evidence/month-1.md`, known limitations). Worth a task to find the cause?
+- The HTML report says "1 warnings". Fix in a later task?
+- Evidence 1 drafts: finish the CV bullets in the Job Scout workspace; read the LinkedIn post before posting it.
 - Mentor conversation (plan section 3): date not yet booked. Until it happens, corpus topic, document language (English) and sample documents stay provisional. Mentor review 1 (task 2.12) also needs a date.
 - Before the 2.3 live call: API key, spend limit in the Anthropic console, key in `.env` only; also `LLM_MONTHLY_BUDGET_EUR` (suggested 20) and `LLM_EUR_PER_USD` from a source you choose.
 - Phase 2 time: skim the 2.1 corpus titles; about 10 hours of labelling after 2.5; 50 questions after 2.9; judging 100 answers after 2.10.
@@ -81,6 +83,8 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - 1.7 ran on Sonnet 5.5 as the block says.
 - 3.1 ran on Opus 5.5: the block names Opus because the dataset and engine choices fix the shape of Track C.
 - 3.2 ran on Sonnet 5.5 as the task table says.
+- Naming Clementine: on 2026-12-05 Szonja confirmed that the README keeps naming them.
+- The evidence 1 browser check used Playwright with the installed Edge, in a throwaway environment outside the repository (not a project dependency), against a temporary database that was dropped afterwards.
 - WSL2 (Ubuntu 24.04, user root): Miniforge in /root/miniforge3, installed without `conda init`, so call /root/miniforge3/bin/conda. Environment lsp-variant-download holds bcftools 1.25.
 - Phase 2 planning ran on Opus 5.5, as `prompts/plan-phase.md` says. Prices checked on the pricing page on 2026-12-04; corpus averages about 16 pages per paper (rough count, 36 of 45 PDFs).
 - `gh` is not installed; CI status can be read from GitHub's public API.

@@ -12,6 +12,7 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 ### Changed
 
 - `prompts/phase-2.md` expanded into task blocks 2.2-2.13 with run order, migration and ADR numbering rules, per-task API spend ceilings and the changes from the plan (Phase 2 planning).
+- Month 1 evidence completed with a demo GIF and screenshot from a scripted browser check of the screen; two observed limitations added.
 
 ## [0.1.0] - 2026-12-04
 
