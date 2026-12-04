@@ -67,7 +67,8 @@ def test_request_body_has_schema_effort_and_nothing_unrequested() -> None:
     # Deliberately absent: fallbacks (ADR 0014), tools, thinking config, fast mode, US-only geo.
     for absent in ("fallbacks", "tools", "thinking", "speed", "inference_geo", "stop_sequences"):
         assert absent not in body
-    assert api.request_headers[0]["x-api-key"] == FAKE_KEY
+    # SDK 2.x sends the API key as a bearer token (anthropic/_client.py, _api_key_auth).
+    assert api.request_headers[0]["authorization"] == f"Bearer {FAKE_KEY}"
 
 
 def test_response_maps_text_usage_and_request_id() -> None:
