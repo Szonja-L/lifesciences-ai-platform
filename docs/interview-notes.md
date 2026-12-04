@@ -20,6 +20,16 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 - Would break otherwise: Arabidopsis 1001 Genomes asks users not to redistribute the data during its waiting period, so a fixture cut from it could not safely be committed; and with no tabix index every CI run would start with an 18 GB download.
 - Interviewer question: "Why not Nextflow, which most genomics teams use?" Both engines need WSL on Windows and both need Linux-only Bioconda tools, so the platform gave no reason to switch. Snakemake keeps the whole repository in one language and one test setup, and I can explain Nextflow's model because I compared them.
 
+## Phase 2
+
+### Phase 2 planning (2026-12-04)
+
+- Built: twelve task blocks for document intelligence, ordered by dependency, with numbering rules for migrations and ADRs, a spend ceiling per API task and the points where the work waits on my own labelling and judging.
+- Why: five branches were developed in parallel, so the plan fixes who owns which migration and ADR number before any merge, and checks model prices and PDF token costs against the current documentation rather than the original plan.
+- Trade-off: the corpus is split into 15 development and 30 test papers, so fewer papers are measured, in exchange for prompts that are never tuned on the papers that score them.
+- Would break otherwise: asking the API for citations and a structured schema in one request returns a 400, so extraction checks its page evidence in code and native citations are kept for question answering.
+- Interviewer question: "How did you keep LLM costs under control?" Every call goes through one client that refuses to run without a monthly cap and logs tokens and cost per call, and each task has a ceiling estimated from measured page counts. The cache makes re-runs free, and bulk runs use the Batch API at half price.
+
 ## Phase 1
 
 ### 1.7 Evidence package 1, version 0.1.0 (2026-12-04)

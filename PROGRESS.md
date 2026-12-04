@@ -4,11 +4,11 @@ Claude reads this file first in every session and updates it at the end of every
 
 ## Current phase
 
-Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.md`, not yet expanded. Phase 1 closes with tag `v0.1` on the task 1.7 commit, created only after its CI run is green. Phase 0 closed with tag `v0.0.1` on 2026-11-25.
+Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.md`, expanded 2026-12-04; tasks run in the order of its table, not in id order. Phase 1 closed with tag `v0.1` on 848a6d9 (CI green). Phase 0 closed with tag `v0.0.1` on 2026-11-25.
 
 ## Current task
 
-Phase 2 planning session (`prompts/plan-phase.md`, Opus 5.5). Not started. It needs tag `v0.1` on `main`.
+2.3 LLMClient (Opus 5.5): continue the uncommitted work in `../lsp-task-2.3` on `task/2.3-llmclient`. The live smoke call waits on Szonja's three actions (key, console spend limit, key in `.env` only).
 
 ## Done
 
@@ -26,34 +26,34 @@ Phase 2 planning session (`prompts/plan-phase.md`, Opus 5.5). Not started. It ne
 | 1.4 Validation on upload, `GET /submissions` and `/{id}`, column cap, ADR 0007 | 2026-11-27 | 1904da8 | |
 | 1.5 Streamlit screen, CSV/HTML validation reports, ADR 0008 | 2026-11-27 | e4c7539 | |
 | 1.6 End-to-end tests on all fixtures, `docs/evaluation/intake-mvp.md` | 2026-12-03 | d82a6e8 | |
-| 1.7 Evidence package 1, version 0.1.0, README setup fix | 2026-12-04 | not yet recorded | v0.1 |
+| 1.7 Evidence package 1, version 0.1.0, README setup fix (CI green) | 2026-12-04 | 848a6d9 | v0.1 |
+| Phase 2 planning: `prompts/phase-2.md` task blocks 2.2-2.13 | 2026-12-04 | aee1379 | |
 | 3.1 Variant dataset (ADR 0009) and workflow engine (ADR 0010), run ahead of Phase 1 | 2026-12-03 | cad5d1e | |
 | 3.2 Variant region download, config schema, pipeline layout, fixture VCF (ADR 0011), run ahead of Phase 1 | 2026-12-04 | 0ae664d | |
 
 ## Next task
 
-Phase 2 planning session, after `v0.1` exists. Before expanding `prompts/phase-2.md`, check the later-phase branches. State on 2026-12-04, with `main` at 9cebbaa (each branch falls one further behind after the 1.7 commit). Other sessions may have moved on since.
+After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the branches on 2026-12-04, `main` at 848a6d9 (read again before relying on it):
 
 | Branch (worktree `../lsp-task-*`) | Ahead / behind `main` | On GitHub | Uncommitted in its worktree |
 |---|---|---|---|
-| `task/2.1-corpus` (57035d5) | 2 / 0 | yes | none |
-| `task/2.3-llmclient` (e4c7539) | 0 / 3 | no | 5 modified; new migration 0002, `common/llm/`, 6 test files |
-| `task/5.1-batch` (49aec3b) | 2 / 0 | yes | none |
+| `task/2.1-corpus` (57035d5) | 2 / 1 | yes | none |
+| `task/2.3-llmclient` (e4c7539) | 0 / 4 | no | 5 modified; migration 0002, `common/llm/`, 6 test files; no ADR file, no handoff note |
+| `task/5.1-batch` (49aec3b) | 2 / 1 | yes | none |
 
-- Tasks 3.1 and 3.2 are no longer in this table: `task/3.2-download` holds both and was brought up to date with `main` at 848a6d9 (`v0.1`) for one pull request. Next Phase 3 task: 3.3 (Sonnet), notes in `docs/handoff/3.2.md`.
-- `task/5.1-batch` has open pull request #1.
-- Merge none of them before `v0.1` is on `main`.
-- Branches hold their notes for the shared files in `docs/handoff/`.
-- ADR numbers 0009 to 0011 come with 3.1 and 3.2; 0012 (2.1) and 0013 (5.1) are committed on their branches.
-- The 2.1 handoff note says `prompts/phase-2.md` calls the LLMClient record "ADR 0004", which is taken.
-- All worktrees can reach the same local database; if migration 0002 is applied there, `alembic` on `main` will fail.
+- Proposed merge order (Szonja merges, each through a pull request so CI runs, with a merge commit so the recorded hashes stay valid): 3.1 and 3.2 went first, together, through pull request #2; then 2.1, then 5.1 (pull request #1; `.gitattributes` conflict with 3.2: keep both lines), then 2.3 once committed and brought up to date with `main`. Paste each `docs/handoff/*.md` into the shared files, then delete it.
+- ADR numbers: 0009-0013 used on branches; 0014-0018 reserved for Phase 2 (see `prompts/phase-2.md`); other sessions start at 0019.
+- Migrations: 2.3 owns 0002, 2.2 takes 0003, then each task takes the next number from `main`. The 2.3 worktree uses its own database `lifesciences_llm` (at 0002); the shared `lifesciences` is at 0001 and is upgraded only from `main`.
+- The 3.1 and 3.2 handoff notes are already in the shared files. `docs/handoff/3.2.md` stays until task 3.3 (Sonnet) has read it.
 
 ## Open questions for Szonja
 
 - Evidence 1: browser click-through and screenshot (open since 1.5) and the GIF, steps in `docs/evidence/month-1-demo.md`; then remove "pending" in `month-1.md`.
 - README and the plan publicly name Clementine as mentor and reviewer; no agreement on naming them is recorded. Keep as is?
-- Mentor conversation (plan section 3): date not yet booked.
-- `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken: renumber when Phase 4 is planned.
+- Mentor conversation (plan section 3): date not yet booked. Until it happens, corpus topic, document language (English) and sample documents stay provisional. Mentor review 1 (task 2.12) also needs a date.
+- Before the 2.3 live call: API key, spend limit in the Anthropic console, key in `.env` only; also `LLM_MONTHLY_BUDGET_EUR` (suggested 20) and `LLM_EUR_PER_USD` from a source you choose.
+- Phase 2 time: skim the 2.1 corpus titles; about 10 hours of labelling after 2.5; 50 questions after 2.9; judging 100 answers after 2.10.
+- `prompts/phase-3.md` calls the Track C records "ADR 0005" and "ADR 0006"; they are 0009 and 0010. `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken. Renumber when those phases are planned (next free: 0019).
 - A semicolon-separated file fails with `MISSING_COLUMN` errors that never mention the separator (`docs/evaluation/intake-mvp.md`). Worth a future task?
 - PROJECT_PLAN.md section 19 (status tracker) is out of date.
 - ADR 0009 and 0010 are "proposed": accept them, or say what to change.
@@ -82,6 +82,7 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - 3.1 ran on Opus 5.5: the block names Opus because the dataset and engine choices fix the shape of Track C.
 - 3.2 ran on Sonnet 5.5 as the task table says.
 - WSL2 (Ubuntu 24.04, user root): Miniforge in /root/miniforge3, installed without `conda init`, so call /root/miniforge3/bin/conda. Environment lsp-variant-download holds bcftools 1.25.
+- Phase 2 planning ran on Opus 5.5, as `prompts/plan-phase.md` says. Prices checked on the pricing page on 2026-12-04; corpus averages about 16 pages per paper (rough count, 36 of 45 PDFs).
 - `gh` is not installed; CI status can be read from GitHub's public API.
 - `pytest` for 213 tests took 53 s on 2026-12-04 and 105 s on 12-03 (about 3.5 minutes in an earlier run). ruff and mypy without caches add several minutes.
 - DATABASE_URL must use `127.0.0.1`, not `localhost`: on this machine `localhost` tries IPv6 first and stalls (container is IPv4-bound).
