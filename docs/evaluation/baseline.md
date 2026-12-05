@@ -1,6 +1,6 @@
 # Simulated manual baseline (Track A intake)
 
-Date: 2026-12-05. Task 5.2. Design: [ADR 0014](../decisions/0014-simulated-manual-baseline.md). Results: [`evaluation/baseline/v1/simulated_baseline.csv`](../../evaluation/baseline/v1/simulated_baseline.csv).
+Date: 2026-12-05. Task 5.2. Design: [ADR 0020](../decisions/0020-simulated-manual-baseline.md). Results: [`evaluation/baseline/v1/simulated_baseline.csv`](../../evaluation/baseline/v1/simulated_baseline.csv).
 
 > **Simulated baseline.** This is a model of manual manifest checking built from stated assumptions. Nothing in it was observed or measured: no lab was timed, no person checked these files. Every figure below is a simulated baseline figure for the synthetic batch `v1` and describes that batch only. A difference between it and the automated workflow is a modelled difference, never an observed saving.
 

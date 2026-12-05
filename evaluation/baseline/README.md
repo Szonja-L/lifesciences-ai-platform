@@ -1,6 +1,6 @@
 # Simulated manual baseline
 
-Output of the simulated manual baseline for Track A intake. **Simulated baseline: a model built from stated assumptions, not a measurement.** No result here was observed. Assumptions, sources and how to read the results: [docs/evaluation/baseline.md](../../docs/evaluation/baseline.md). Design: [ADR 0014](../../docs/decisions/0014-simulated-manual-baseline.md).
+Output of the simulated manual baseline for Track A intake. **Simulated baseline: a model built from stated assumptions, not a measurement.** No result here was observed. Assumptions, sources and how to read the results: [docs/evaluation/baseline.md](../../docs/evaluation/baseline.md). Design: [ADR 0020](../../docs/decisions/0020-simulated-manual-baseline.md).
 
 ## Regenerate
 

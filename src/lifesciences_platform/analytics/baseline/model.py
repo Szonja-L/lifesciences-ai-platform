@@ -1,6 +1,6 @@
 """The simulated manual baseline: expected minutes and expected misses per submission.
 
-Deterministic expected values, no random sampling (ADR 0014). For one submission:
+Deterministic expected values, no random sampling (ADR 0020). For one submission:
 
     rows_read = data_rows, except in a file whose file-level fault shows on opening:
                 data_rows x [(1 - miss_file_header) x faulty_file_rows_read + miss_file_header]

@@ -1,4 +1,4 @@
-# ADR 0014: Simulated manual baseline as an expected-value model
+# ADR 0020: Simulated manual baseline as an expected-value model
 
 - Status: accepted
 - Date: 2026-12-05
