@@ -5,3 +5,5 @@ tests/fixtures/**/*.csv text eol=lf
 evaluation/batches/** text eol=lf
 # The committed simulated baseline results are compared byte for byte with a fresh run.
 evaluation/baseline/** text eol=lf
+# The pipeline runs in Linux or WSL, and provenance records hash its config.
+pipelines/** text eol=lf

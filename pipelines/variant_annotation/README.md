@@ -1,0 +1,89 @@
+# Variant annotation pipeline (Track C)
+
+**Research and educational prototype. Not clinical decision support: no diagnoses, no
+treatment recommendations, no controlled-access data.**
+
+So far this holds the first step only: fetching the input. The Snakemake rules come in
+task 3.3.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `config/config.yaml` | Versioned settings: source file, pinned checksums, region, output folder |
+| `workflow/envs/download.yaml` | Conda environment of the download step |
+| `workflow/scripts/variant_config.py` | Schema of the config |
+| `workflow/scripts/provenance.py` | Checksums, MD5 manifest, provenance record |
+| `workflow/scripts/download_region.py` | Command-line download of one region |
+
+Downloaded data goes below `data/raw/`, which git ignores. A tiny committed cut of it
+is in [tests/fixtures/variants/](../../tests/fixtures/variants/).
+
+## Input
+
+One region of chr22 from the 1000 Genomes 30x high-coverage phased panel on GRCh38
+([ADR 0009](../../docs/decisions/0009-variant-dataset.md)): `chr22:30000000-30500000`,
+3202 samples. Cite Byrska-Bishop et al., *Cell*, 2022 (PMID 36055201).
+
+What the provider's `README_1kGP_phased_panel_110722.pdf` and the data itself mean for
+later steps:
+
+- Applied before phasing: FILTER=PASS, genotype missingness < 5%, Hardy-Weinberg,
+  Mendelian error rate <= 5%, minor allele count >= 2. There are no singletons.
+- The FILTER column of the released file is `.`, **not** `PASS`. Selecting only `PASS`
+  records would remove everything.
+- The only genotype field is `GT`. There is no depth or genotype quality to filter on.
+- Multiallelic sites are split into one row per ALT allele, so positions repeat. A
+  variant is identified by CHROM, POS, REF and ALT.
+- Structural variants are mixed in. They carry `INFO/SVTYPE` and a symbolic ALT such as
+  `<DEL>`. Some ordinary indels are also longer than 50 bp, so select by `SVTYPE`, not
+  by length.
+
+## Run (Linux or WSL2)
+
+Bioconda has no Windows packages, so this does not run on native Windows
+([ADR 0010](../../docs/decisions/0010-workflow-engine.md)).
+
+```bash
+# once, from the repository root (conda from Miniforge)
+conda env create -f pipelines/variant_annotation/workflow/envs/download.yaml
+
+conda run --no-capture-output -n lsp-variant-download \
+  python pipelines/variant_annotation/workflow/scripts/download_region.py
+```
+
+If `conda` is not on PATH (Miniforge installed without `conda init`), call it as
+`~/miniforge3/bin/conda`.
+
+Confirmed on 2026-12-04 on Windows 11 with WSL2 (Ubuntu 24.04), Miniforge and bcftools
+1.25, run from the repository on the Windows drive (`/mnt/c/...`): 10,789 records,
+4.3 MB compressed, 114 seconds including all checks. A second run produced the same
+SHA-256 for both the compressed and the decompressed VCF. Memory use was not measured.
+
+Output in `data/raw/variants/chr22_30000000_30500000/`:
+
+| File | Contents |
+|---|---|
+| `chr22_30000000_30500000.vcf.gz` and `.tbi` | The extracted region and its index |
+| `provenance.json` | Source, checksums, region, command, tool versions, retrieval time |
+| `...vcf.gz.tbi` (long name) | The provider's index of the whole file, as verified |
+| `20220804_manifest.txt` | The provider's MD5 list, as retrieved |
+| `20130606_g1k_3202_samples_ped_population.txt` | Sex, family and population per sample |
+
+Options: `--force` replaces an earlier download. `--verify-parent-md5` also streams the
+whole 425 MB chromosome file through MD5 without saving it.
+
+## What the checksums do and do not prove
+
+| Check | Proves |
+|---|---|
+| Manifest MD5 values equal the ones pinned in the config | The provider has not re-listed the files |
+| MD5 of the downloaded index equals the manifest | The index used for the query is the published one |
+| Server size equals the config, and is unchanged after extraction | The file was not obviously replaced |
+| Record count equals the config, every record inside the region | The extraction is complete and bounded |
+| `--verify-parent-md5` | The bytes on the server match the manifest at that moment |
+
+Without the last option, the extracted records are **not** checked against the
+manifest's MD5 of the parent file, and `provenance.json` says so
+(`parent_md5_verified: false`). Even with it, the check and the extraction are separate
+requests. See [ADR 0011](../../docs/decisions/0011-pipeline-config-and-download-verification.md).

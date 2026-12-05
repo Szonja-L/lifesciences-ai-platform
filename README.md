@@ -14,7 +14,23 @@ The full plan and roadmap are in [PROJECT_PLAN.md](PROJECT_PLAN.md). The running
 
 ## Status
 
-Plan written and committed 2026-11-13. Prompt kit and Python skeleton in place; FastAPI app with `/health` and typed settings added in task 0.2. PostgreSQL, the submission data model and the first migration added in task 1.1. File upload (`POST /submissions`) added in task 1.2. Manifest validation engine added in task 1.3. Validation on upload, stored results and the two read endpoints added in task 1.4. Streamlit screen and CSV/HTML validation reports added in task 1.5. Next: see PROGRESS.md.
+Version 0.1.0: the Track A submission-intake MVP, the first month of the plan. Tracks B and C are not part of this version.
+
+**What works now**
+
+- Upload a sample manifest (CSV) with four metadata fields, through the API or a one-page screen.
+- The file is checked against a versioned rule set. Each issue has a severity, a stable code, a message and, where it applies, a line number and column.
+- The submission, its SHA-256 hash and its issues are stored in PostgreSQL. Uploading the same bytes again is refused.
+- A validation report can be downloaded from the screen as CSV or HTML.
+- CI runs lint, type checks and tests against a PostgreSQL service container.
+
+It runs locally only and has no authentication. Other limits are listed in [docs/evaluation/intake-mvp.md](docs/evaluation/intake-mvp.md).
+
+**How to run it:** [set up](#running-locally), start the [database](#database), the [API](#starting-the-api) and the [screen](#the-screen).
+
+**Added since 0.1.0, not yet released:** the Track C input step (region download with provenance, and a small public-genotype fixture), see [pipelines/variant_annotation/README.md](pipelines/variant_annotation/README.md).
+
+**What is next:** Phase 2, document intelligence for Track B: a corpus of open-access papers, typed extraction with page references, search, and answers with citations, measured against hand labels. Running state: [PROGRESS.md](PROGRESS.md). Month 1 evidence: [docs/evidence/month-1.md](docs/evidence/month-1.md).
 
 ## Running locally
 
@@ -55,14 +71,13 @@ The database tests (`pytest -m db`) run inside a rolled-back transaction, so the
 
 ## Starting the API
 
-Copy the settings template once (see Database above), then start the server from the activated virtual environment:
+With `.env` and the database set up (see Database above), start the server from the activated virtual environment:
 
 ```powershell
-Copy-Item .env.example .env
 python -m uvicorn lifesciences_platform.api.main:app --reload
 ```
 
-Open <http://127.0.0.1:8000/health>; it returns `{"status":"ok","version":"0.0.1"}`. Interactive docs are at <http://127.0.0.1:8000/docs>. If port 8000 is taken, add `--port 8011` (or any free port). Settings are described in `.env.example`; `.env` is git-ignored and must never be committed.
+Open <http://127.0.0.1:8000/health>; it returns `{"status":"ok","version":"0.1.0"}`. Interactive docs are at <http://127.0.0.1:8000/docs>. If port 8000 is taken, add `--port 8011` (or any free port). Settings are described in `.env.example`; `.env` is git-ignored and must never be committed.
 
 ## The screen
 

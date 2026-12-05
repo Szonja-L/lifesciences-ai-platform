@@ -1,0 +1,14 @@
+# Environment for workflow/scripts/download_region.py. Linux or WSL2 only: Bioconda
+# publishes no Windows packages (docs/decisions/0010). Kept apart from the application's
+# pyproject.toml, as that ADR asks.
+name: lsp-variant-download
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - python=3.12
+  - bcftools=1.25 # region extraction from a remote tabix-indexed VCF, and indexing
+  - htslib=1.25 # HTTPS access and index handling used by bcftools
+  - pydantic=2.* # config schema and provenance record
+  - pyyaml=6.* # reads config/config.yaml

@@ -1,0 +1,41 @@
+# Variant annotation pipeline configuration (Track C).
+# Validated by workflow/scripts/variant_config.py; unknown keys are rejected.
+#
+# schema_version: layout of this file. Changes only when the schema changes.
+# config_version: the values. Bump it whenever a value below changes, because the
+#                 provenance record carries it together with this file's SHA-256.
+schema_version: 1
+config_version: "1.0.0"
+
+# The call set chosen in docs/decisions/0009-variant-dataset.md.
+dataset:
+  collection: 1000G_2504_high_coverage
+  collection_url: https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage
+  folder: working/20220422_3202_phased_SNV_INDEL_SV
+  genome_build: GRCh38
+  manifest: 20220804_manifest.txt
+  citation: "Byrska-Bishop et al., Cell, 2022 (PMID 36055201)"
+  vcf:
+    name: 1kGP_high_coverage_Illumina.chr22.filtered.SNV_INDEL_SV_phased_panel.vcf.gz
+    # Both MD5 values as listed in the manifest, read on 2026-12-03.
+    md5: a2653cc7a1c8d03a96ca4f14d0fabdd2
+    index_md5: 33a3d517ba4d93fe40fd6db4b78329a7
+    # Content-Length reported by the server on 2026-12-03.
+    size_bytes: 445701977
+  sample_metadata:
+    # Path below collection_url. The manifest does not cover this file, so its SHA-256
+    # is pinned here (computed from the file downloaded on 2026-12-03).
+    file: 20130606_g1k_3202_samples_ped_population.txt
+    sha256: 4e164b717433fc9bfc16e29b20e5b4659b4216185b3275322d421fe3d323c132
+
+# 13 coding genes and no UCSC genomicSuperDups overlap (docs/decisions/0011).
+# 1-based, both ends included. A record belongs to the region when its POS is inside it.
+region:
+  contig: chr22
+  start: 30000000
+  end: 30500000
+  # Records in the region; the download fails if it extracts a different number.
+  expected_records: 10789
+
+# Relative to the repository root. Must stay below data/raw/, which git ignores.
+output_dir: data/raw/variants
