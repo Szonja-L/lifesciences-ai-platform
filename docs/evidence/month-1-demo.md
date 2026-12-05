@@ -29,7 +29,7 @@ $env:API_BASE_URL = "http://127.0.0.1:8011"
 .\.venv\Scripts\python.exe -m streamlit run apps/streamlit_app/Home.py
 ```
 
-Check <http://127.0.0.1:8011/health> (expect version `0.1.0`), then open <http://127.0.0.1:8501>. Starting is slow on this machine, so have the page fully loaded before recording.
+Check <http://127.0.0.1:8011/health> (expect the version in `pyproject.toml`: `0.1.0` at tag `v0.1`, `0.1.1` at `v0.1.1`), then open <http://127.0.0.1:8501>. Starting is slow on this machine, so have the page fully loaded before recording.
 
 Form values used throughout:
 

@@ -32,6 +32,14 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 
 ## Phase 1
 
+### 1.7 follow-up: dependency break and release 0.1.1 (2026-12-05)
+
+- Built: a temporary ceiling on `opentelemetry-api`, which FastAPI installs, and release `v0.1.1` so the tagged version works from a fresh install.
+- Why: 1.46.0 came out after `v0.1` and broke every API request in my tests; CI, which installs the newest allowed versions, turned red on a commit that changed only documentation.
+- Trade-off: version ranges without a lock file show upstream breaks early, but the same commit can pass one day and fail the next.
+- Would break otherwise: moving the `v0.1` tag to include the fix would silently change what anyone who already fetched it believes they have, so the fix got a new tag.
+- Interviewer question: "CI broke and you had changed no code. What did you do?" I compared installed versions with a fresh resolution, reproduced the failure by adding only the new release on top (39 tests failed with `TypeError`), limited that one package, and released a patch version with a note to remove the limit.
+
 ### 1.7 Evidence package 1, version 0.1.0 (2026-12-04)
 
 - Built: release notes for `v0.1`, a current README, a month 1 evidence page where every number links to the test or tool behind it, demo steps, LinkedIn and CV drafts, version 0.1.0.

@@ -4,7 +4,7 @@ Claude reads this file first in every session and updates it at the end of every
 
 ## Current phase
 
-Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.md`, expanded 2026-12-04; tasks run in the order of its table, not in id order. Phase 1 closed with tag `v0.1` on 848a6d9 (CI green). Phase 0 closed with tag `v0.0.1` on 2026-11-25.
+Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.md`, expanded 2026-12-04; tasks run in the order of its table, not in id order. Phase 1 closed with tag `v0.1` on 848a6d9 (CI green); patch release `v0.1.1` (2026-12-05) is the one to install. Phase 0 closed with tag `v0.0.1` on 2026-11-25.
 
 ## Current task
 
@@ -30,7 +30,8 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 | Phase 2 planning: `prompts/phase-2.md` task blocks 2.2-2.13 | 2026-12-04 | aee1379 | |
 | 3.1 Variant dataset (ADR 0009) and workflow engine (ADR 0010), run ahead of Phase 1 | 2026-12-03 | cad5d1e | |
 | 3.2 Variant region download, config schema, pipeline layout, fixture VCF (ADR 0011), run ahead of Phase 1 | 2026-12-04 | 0ae664d | |
-| Evidence 1 follow-up: scripted browser check (closes the open 1.5 item), screenshot, demo GIF | 2026-12-05 | this commit | |
+| Evidence 1 follow-up: scripted browser check (closes the open 1.5 item), screenshot, demo GIF | 2026-12-05 | 48ce828 | |
+| Release 0.1.1: dependency limit, version bump, changelog (tag after green CI) | 2026-12-05 | the commit tagged `v0.1.1` | v0.1.1 |
 
 ## Next task
 
@@ -51,7 +52,7 @@ After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the
 
 - The first upload after an API start failed in two of three observations on 2026-12-05 (`docs/evidence/month-1.md`, known limitations). Worth a task to find the cause?
 - The HTML report says "1 warnings". Fix in a later task?
-- `pyproject.toml` limits `opentelemetry-api` to below 1.46 (2026-12-05): with 1.46.0, FastAPI 0.165 raised `TypeError` on requests and CI failed. Remove the limit once a FastAPI release works with it. Branches need `main` merged in to get the fix. A fresh install of tag `v0.1` does not have the limit: add `"opentelemetry-api<1.46"` to the install command, or cut a `v0.1.1`?
+- `pyproject.toml` limits `opentelemetry-api` to below 1.46 (2026-12-05): with 1.46.0, FastAPI 0.165 raised `TypeError` on requests and CI failed. Remove the limit once a FastAPI release works with it. Branches need `main` merged in to get the fix. Tag `v0.1` does not have it; `v0.1.1` does.
 - Evidence 1 drafts: finish the CV bullets in the Job Scout workspace; read the LinkedIn post before posting it.
 - Mentor conversation (plan section 3): date not yet booked. Until it happens, corpus topic, document language (English) and sample documents stay provisional. Mentor review 1 (task 2.12) also needs a date.
 - Before the 2.3 live call: API key, spend limit in the Anthropic console, key in `.env` only; also `LLM_MONTHLY_BUDGET_EUR` (suggested 20) and `LLM_EUR_PER_USD` from a source you choose.

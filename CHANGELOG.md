@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-05
+
+Fixes a fresh install of the intake MVP (tag `v0.1.1`). Also contains the work merged to `main` since `v0.1`.
+
 ### Added
 
 - ADR 0009 (Track C dataset: 1000 Genomes high-coverage GRCh38, chr22 region) and ADR 0010 (Snakemake, run through WSL2 on Windows), each with dated official sources (task 3.1).
