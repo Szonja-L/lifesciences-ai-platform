@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- Final wording of the month 1 CV bullets noted next to the drafts; branch state updated in PROGRESS.md.
+
 ## [0.1.1] - 2026-12-05
 
 Fixes a fresh install of the intake MVP (tag `v0.1.1`). Also contains the work merged to `main` since `v0.1`.

@@ -8,7 +8,7 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 
 ## Current task
 
-2.3 LLMClient (Opus 5.5): continue in `../lsp-task-2.3` on `task/2.3-llmclient`, work in progress pushed as c2790b1 on 2026-12-05 (not merged). The live smoke call waits on Szonja's three actions (key, console spend limit, key in `.env` only).
+2.3 LLMClient (Opus 5.5): code and ADR 0014 are on `task/2.3-llmclient` (4fea9ae, pushed, not merged); state in `docs/handoff/2.3.md` on that branch. Left: the live smoke call, which waits on Szonja's three actions (key, console spend limit, key in `.env` only). Other sessions had uncommitted work in the 3.3 and 5.3 worktrees on 2026-12-06.
 
 ## Done
 
@@ -31,20 +31,22 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 | 3.1 Variant dataset (ADR 0009) and workflow engine (ADR 0010), run ahead of Phase 1 | 2026-12-03 | cad5d1e | |
 | 3.2 Variant region download, config schema, pipeline layout, fixture VCF (ADR 0011), run ahead of Phase 1 | 2026-12-04 | 0ae664d | |
 | Evidence 1 follow-up: scripted browser check (closes the open 1.5 item), screenshot, demo GIF | 2026-12-05 | 48ce828 | |
-| Release 0.1.1: dependency limit, version bump, changelog (tag after green CI) | 2026-12-05 | the commit tagged `v0.1.1` | v0.1.1 |
+| Release 0.1.1: dependency limit, version bump, changelog (tag after green CI) | 2026-12-05 | 4edcbd6 | v0.1.1 |
+| `main` (v0.1.1) merged into branches 2.1, 5.1, 5.2; 2.3 by its own session; month 1 CV bullets stored in Job Scout | 2026-12-06 | this commit | |
 
 ## Next task
 
-After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the branches on 2026-12-04, `main` at 848a6d9 (read again before relying on it):
+After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the branches on 2026-12-06, against `main` at 4edcbd6 (read again before relying on it):
 
-| Branch (worktree `../lsp-task-*`) | Ahead / behind `main` | On GitHub | Uncommitted in its worktree |
+| Branch (worktree `../lsp-task-*`) | Head | Behind / ahead | Checks after the merge |
 |---|---|---|---|
-| `task/2.1-corpus` (57035d5) | 2 / 1 | yes | none |
-| `task/2.3-llmclient` (c2790b1, updated 2026-12-05) | not recounted; based on v0.1-era `main` | yes | none on 2026-12-05; work in progress |
-| `task/5.1-batch` (49aec3b) | 2 / 1 | yes | none |
+| `task/2.1-corpus` | b2bc31f, pushed | 0 / 3 | ruff, mypy clean; 391 tests passed locally |
+| `task/2.3-llmclient` | 4fea9ae, pushed | 0 / 4 | run by its own session; not rechecked here |
+| `task/5.1-batch` (pull request #1) | c464fd3, pushed | 0 / 4 | ruff, mypy clean; 323 passed locally; CI green |
+| `task/5.2-baseline` | e231fd7, pushed | 0 / 5 | ruff, mypy clean; 355 passed locally |
 
 - Proposed merge order (Szonja merges, each through a pull request so CI runs, with a merge commit so the recorded hashes stay valid): 3.1 and 3.2 went first, together, through pull request #2; then 2.1, then 5.1 (pull request #1; `.gitattributes` conflict with 3.2: keep both lines), then 2.3 once committed and brought up to date with `main`. Paste each `docs/handoff/*.md` into the shared files, then delete it.
-- ADR numbers: 0009-0013 used on branches; 0014-0018 reserved for Phase 2 (see `prompts/phase-2.md`); other sessions start at 0019.
+- ADR numbers: 0009-0013 used on branches; 0014-0018 reserved for Phase 2 (see `prompts/phase-2.md`); other sessions start at 0019 (5.2 uses 0020).
 - Migrations: 2.3 owns 0002, 2.2 takes 0003, then each task takes the next number from `main`. The 2.3 worktree uses its own database `lifesciences_llm` (at 0002); the shared `lifesciences` is at 0001 and is upgraded only from `main`.
 - The 3.1 and 3.2 handoff notes are already in the shared files. `docs/handoff/3.2.md` stays until task 3.3 (Sonnet) has read it.
 
@@ -53,7 +55,8 @@ After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the
 - The first upload after an API start failed in two of three observations on 2026-12-05 (`docs/evidence/month-1.md`, known limitations). Worth a task to find the cause?
 - The HTML report says "1 warnings". Fix in a later task?
 - `pyproject.toml` limits `opentelemetry-api` to below 1.46 (2026-12-05): with 1.46.0, FastAPI 0.165 raised `TypeError` on requests and CI failed. Remove the limit once a FastAPI release works with it. Branches need `main` merged in to get the fix. Tag `v0.1` does not have it; `v0.1.1` does.
-- Evidence 1 drafts: finish the CV bullets in the Job Scout workspace; read the LinkedIn post before posting it.
+- LinkedIn post for month 1: Szonja posts it herself (text in `docs/evidence/month-1-linkedin.md`, GIF `month-1.gif`). Not posted as far as this file knows.
+- Job Scout records the new tools at `touched` depth, so the two stored CV bullets are flagged for a check before first use. Raise the depth once the service and CI can be explained in an interview.
 - Mentor conversation (plan section 3): date not yet booked. Until it happens, corpus topic, document language (English) and sample documents stay provisional. Mentor review 1 (task 2.12) also needs a date.
 - Before the 2.3 live call: API key, spend limit in the Anthropic console, key in `.env` only; also `LLM_MONTHLY_BUDGET_EUR` (suggested 20) and `LLM_EUR_PER_USD` from a source you choose.
 - Phase 2 time: skim the 2.1 corpus titles; about 10 hours of labelling after 2.5; 50 questions after 2.9; judging 100 answers after 2.10.
@@ -85,6 +88,7 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - 1.7 ran on Sonnet 5.5 as the block says.
 - 3.1 ran on Opus 5.5: the block names Opus because the dataset and engine choices fix the shape of Track C.
 - 3.2 ran on Sonnet 5.5 as the task table says.
+- On 2026-12-05 the first full test run on the merged 2.1 branch had 7 errors in `tests/integration/test_db.py`; they did not recur alone or in a full rerun (391 passed). Cause not established.
 - Naming Clementine: on 2026-12-05 Szonja confirmed that the README keeps naming them.
 - The evidence 1 browser check used Playwright with the installed Edge, in a throwaway environment outside the repository (not a project dependency), against a temporary database that was dropped afterwards.
 - WSL2 (Ubuntu 24.04, user root): Miniforge in /root/miniforge3, installed without `conda init`, so call /root/miniforge3/bin/conda. Environment lsp-variant-download holds bcftools 1.25.
