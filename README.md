@@ -14,7 +14,7 @@ The full plan and roadmap are in [PROJECT_PLAN.md](PROJECT_PLAN.md). The running
 
 ## Status
 
-Version 0.1.0: the Track A submission-intake MVP, the first month of the plan. Tracks B and C are not part of this version.
+Version 0.1.1: the Track A submission-intake MVP, the first month of the plan, plus the first input step of Track C (below). Track B is not part of this version, and Track C has no analysis yet. Use `v0.1.1` rather than `v0.1`: a fresh install of `v0.1` picks up a newer dependency release that breaks API requests (see [CHANGELOG.md](CHANGELOG.md)).
 
 **What works now**
 
@@ -28,7 +28,7 @@ It runs locally only and has no authentication. Other limits are listed in [docs
 
 **How to run it:** [set up](#running-locally), start the [database](#database), the [API](#starting-the-api) and the [screen](#the-screen).
 
-**Added since 0.1.0, not yet released:** the Track C input step (region download with provenance, and a small public-genotype fixture), see [pipelines/variant_annotation/README.md](pipelines/variant_annotation/README.md).
+**Also in 0.1.1:** the Track C input step (region download with provenance, and a small public-genotype fixture), see [pipelines/variant_annotation/README.md](pipelines/variant_annotation/README.md).
 
 **What is next:** Phase 2, document intelligence for Track B: a corpus of open-access papers, typed extraction with page references, search, and answers with citations, measured against hand labels. Running state: [PROGRESS.md](PROGRESS.md). Month 1 evidence: [docs/evidence/month-1.md](docs/evidence/month-1.md).
 
@@ -77,7 +77,7 @@ With `.env` and the database set up (see Database above), start the server from 
 python -m uvicorn lifesciences_platform.api.main:app --reload
 ```
 
-Open <http://127.0.0.1:8000/health>; it returns `{"status":"ok","version":"0.1.0"}`. Interactive docs are at <http://127.0.0.1:8000/docs>. If port 8000 is taken, add `--port 8011` (or any free port). Settings are described in `.env.example`; `.env` is git-ignored and must never be committed.
+Open <http://127.0.0.1:8000/health>; it returns `{"status":"ok","version":"0.1.1"}`. Interactive docs are at <http://127.0.0.1:8000/docs>. If port 8000 is taken, add `--port 8011` (or any free port). Settings are described in `.env.example`; `.env` is git-ignored and must never be committed.
 
 ## The screen
 

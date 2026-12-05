@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-05
+
+Fixes a fresh install of the intake MVP (tag `v0.1.1`). Also contains the work merged to `main` since `v0.1`.
+
 ### Added
 
 - ADR 0009 (Track C dataset: 1000 Genomes high-coverage GRCh38, chr22 region) and ADR 0010 (Snakemake, run through WSL2 on Windows), each with dated official sources (task 3.1).
@@ -12,6 +16,11 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 ### Changed
 
 - `prompts/phase-2.md` expanded into task blocks 2.2-2.13 with run order, migration and ADR numbering rules, per-task API spend ceilings and the changes from the plan (Phase 2 planning).
+- Month 1 evidence completed with a demo GIF and screenshot from a scripted browser check of the screen; two observed limitations added.
+
+### Fixed
+
+- API requests failing with `TypeError` on a fresh install, and CI red on `main`: `opentelemetry-api` (a FastAPI dependency) is limited to below 1.46 until FastAPI works with it. Tag `v0.1` does not include this limit.
 
 ## [0.1.0] - 2026-12-04
 
