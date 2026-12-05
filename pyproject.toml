@@ -15,6 +15,9 @@ dependencies = [
     "email-validator>=2.2",     # checks contact_email (used by pydantic's EmailStr)
     "fastapi>=0.115",           # web framework for the API
     "jinja2>=3.1",              # HTML validation report, with automatic escaping
+    # Temporary ceiling on a FastAPI dependency: with 1.46.0, FastAPI 0.165 raises TypeError
+    # on requests. Remove once a FastAPI release works with 1.46 or later.
+    "opentelemetry-api>=1.44,<1.46",
     "psycopg[binary]>=3.2",     # PostgreSQL driver (psycopg 3; binary wheels, no compiler on Windows)
     "pydantic-settings>=2.6",   # typed settings from the environment (pulls in pydantic)
     "python-multipart>=0.0.18", # lets FastAPI read file uploads and form fields
