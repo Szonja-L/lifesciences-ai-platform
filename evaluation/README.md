@@ -6,7 +6,7 @@ What will live here (plan section 5.3):
 
 | Subfolder (planned) | Contents | First used |
 |---|---|---|
-| `manifests/` | Synthetic batch of about 200 Track A submissions with planted, labelled errors, plus the label file saying which error sits in which cell | Month 5 (simulated baseline, plan section 8.5) |
+| [`batches/`](batches/README.md) | Synthetic batch of 200 Track A submissions with planted, labelled errors, plus the label files saying which error sits in which cell | Month 5 (simulated baseline, plan section 8.5) |
 | `papers/` | Hand-labelled Track B papers (`labels.jsonl`) | Weeks 6-7 |
 | `qa/` | Question and answer pairs with reference evidence for Track B | Track B evaluation |
 | `variants/` | Documented reference variant set for Track C annotation checks | Track C evaluation |

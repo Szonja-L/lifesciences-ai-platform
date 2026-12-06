@@ -29,6 +29,8 @@ uploads/
 *.vcf.gz
 *.pdf
 !tests/fixtures/**/*.pdf
+# Synthetic batch manifests are regenerated; the labels and checksums are committed (ADR 0013)
+evaluation/batches/*/manifests/
 
 # Editors and OS
 .vscode/
