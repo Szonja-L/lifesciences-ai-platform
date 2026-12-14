@@ -5,20 +5,14 @@ assumptions, recorded separately (processing time) or not measurable, with the r
 """
 
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from enum import StrEnum
-from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict
 
-from lifesciences_platform.analytics.baseline.assumptions import Level, scenarios
-from lifesciences_platform.analytics.baseline.model import (
-    BaselineInputError,
-    ScenarioResult,
-    load_batch,
-    simulate,
-)
-from lifesciences_platform.analytics.kpis.batch import EvaluationBatch, KpiInputError
+from lifesciences_platform.analytics.baseline.model import ScenarioResult
+from lifesciences_platform.analytics.kpis.baseline_link import BASELINE_SCENARIOS, BaselineModel
+from lifesciences_platform.analytics.kpis.batch import EvaluationBatch
 from lifesciences_platform.analytics.kpis.human_time import LEVELS, HumanInputs, human_minutes
 from lifesciences_platform.analytics.kpis.matching import FalsePositiveKind, Match
 from lifesciences_platform.analytics.kpis.measure import FINAL_STATES, FileResult
@@ -30,7 +24,6 @@ from lifesciences_platform.analytics.synthetic_batch.models import (
 )
 from lifesciences_platform.common.schemas import SubmissionStatus
 
-BASELINE_SCENARIOS = ("central", "all_low", "all_high")
 ALL = "all"
 
 REPORT_TIME_REASON = (
@@ -78,17 +71,20 @@ class KpiRow(BaseModel):
 
 
 class ComparisonRow(BaseModel):
-    """One KPI next to the simulated baseline. Field names become the CSV header."""
+    """One automated figure next to one scenario of the simulated baseline.
+
+    One row per KPI, basis and scenario, because the automated human minutes follow the
+    scenario they are compared with. Field names become the CSV header.
+    """
 
     model_config = ConfigDict(frozen=True)
 
     kpi: str
     unit: KpiUnit
     automated_basis: str
+    simulated_baseline_scenario: str
     automated: float
-    simulated_baseline_central: float
-    simulated_baseline_all_low: float
-    simulated_baseline_all_high: float
+    simulated_baseline: float
     note: str = ""
 
 
@@ -127,13 +123,13 @@ def level_of(label: Label) -> str:
 
 def human_inputs(results: Sequence[FileResult]) -> HumanInputs:
     final = [r for r in results if r.status in FINAL_STATES]
+    validated = [r for r in final if r.status is SubmissionStatus.VALIDATED]
     return HumanInputs(
         final_state=len(final),
-        failed=sum(r.status is SubmissionStatus.VALIDATION_FAILED for r in final),
-        validated_rows=sum(
-            r.record.data_rows for r in final if r.status is SubmissionStatus.VALIDATED
-        ),
-        no_final_state=len(results) - len(final),
+        failed=len(final) - len(validated),
+        validated_rows=sum(r.record.data_rows for r in validated),
+        warning_only=sum(bool(r.issues) for r in validated),  # a VALIDATED file has no errors
+        no_final_state_files=tuple(r.record.file for r in results if r.status not in FINAL_STATES),
     )
 
 
@@ -272,39 +268,50 @@ def _flow_rows(results: Sequence[FileResult]) -> list[KpiRow]:
     return rows
 
 
-def _human_rows(results: Sequence[FileResult]) -> list[KpiRow]:
+def _human_rows(results: Sequence[FileResult], baseline: BaselineModel) -> list[KpiRow]:
+    """Subset is `<simulated baseline scenario>:<level>:<part>`: the high level follows the
+    baseline's own email and transcription rates, so it differs by scenario."""
+    inputs = human_inputs(results)
     rows: list[KpiRow] = []
-    for level in LEVELS:
-        minutes = human_minutes(human_inputs(results), level)
-        parts = (
-            ("total", minutes.total, KpiUnit.MINUTES),
-            ("status_check", minutes.status_check, KpiUnit.MINUTES),
-            ("exception", minutes.exception, KpiUnit.MINUTES),
-            ("row_copy", minutes.row_copy, KpiUnit.MINUTES),
-            ("needs_staff", minutes.needs_staff, KpiUnit.MINUTES),
-            ("per_submission", minutes.per_submission, KpiUnit.MINUTES_PER_SUBMISSION),
-        )
-        rows += [
-            KpiRow(
-                kpi="human_minutes_automated_flow",
-                subset=f"{level.value}:{part}",
-                measure=Measure.MODELLED,
-                unit=unit,
-                value=value,
-                note=f"{level.value} human-time assumptions (all assumed)",
+    for scenario in BASELINE_SCENARIOS:
+        for level in LEVELS:
+            minutes = human_minutes(inputs, level, baseline, scenario)
+            parts = (
+                ("total", minutes.total, KpiUnit.MINUTES),
+                ("status_check", minutes.status_check, KpiUnit.MINUTES),
+                ("exception", minutes.exception, KpiUnit.MINUTES),
+                ("row_copy", minutes.row_copy, KpiUnit.MINUTES),
+                ("warning_decision", minutes.warning_decision, KpiUnit.MINUTES),
+                ("needs_staff", minutes.needs_staff, KpiUnit.MINUTES),
+                ("per_submission", minutes.per_submission, KpiUnit.MINUTES_PER_SUBMISSION),
             )
-            for part, value, unit in parts
-        ]
+            rows += [
+                KpiRow(
+                    kpi="human_minutes_automated_flow",
+                    subset=f"{scenario}:{level.value}:{part}",
+                    measure=Measure.MODELLED,
+                    unit=unit,
+                    value=value,
+                    note=f"{level.value} human-time assumptions (all assumed), rates of "
+                    f"simulated baseline {scenario} where they follow it",
+                )
+                for part, value, unit in parts
+            ]
     return rows
 
 
-def kpi_rows(batch: EvaluationBatch, results: Sequence[FileResult], match: Match) -> list[KpiRow]:
+def kpi_rows(
+    batch: EvaluationBatch,
+    results: Sequence[FileResult],
+    match: Match,
+    baseline: BaselineModel,
+) -> list[KpiRow]:
     return [
         *_pass_rate_rows(batch, results),
         *_recall_rows(batch, match),
         *_issue_rows(match),
         *_flow_rows(results),
-        *_human_rows(results),
+        *_human_rows(results, baseline),
     ]
 
 
@@ -317,103 +324,95 @@ def find(rows: Sequence[KpiRow], kpi: str, subset: str = ALL) -> KpiRow:
 
 # ------------------------------------------------------------------------------ comparison
 
-
-def simulated_baseline(batch_dir: Path) -> dict[str, ScenarioResult]:
-    """The task 5.2 model for the same batch, at the three scenarios every comparison shows."""
-    try:
-        submissions = load_batch(batch_dir)
-    except BaselineInputError as error:
-        raise KpiInputError(f"simulated baseline: {error}") from None
-    return {s.name: simulate(submissions, s) for s in scenarios() if s.name in BASELINE_SCENARIOS}
+MODELLED_NOTE = "both sides modelled; a modelled difference, not an observed saving"
 
 
 def comparison_rows(
-    results: Sequence[FileResult], match: Match, baseline: dict[str, ScenarioResult]
+    results: Sequence[FileResult], match: Match, baseline: BaselineModel
 ) -> list[ComparisonRow]:
-    """Only the pairs listed in baseline.md, "How task 5.3 compares against it"."""
+    """Only the pairs listed in baseline.md, "How task 5.3 compares against it".
+
+    Every pair is shown against all three scenarios of the simulated baseline. The measured
+    figures do not depend on the scenario; the modelled human minutes do.
+    """
     labels = len(match.matched) + len(match.missed)
     hidden = len(match.uncatchable_caught) + len(match.uncatchable_missed)
     inputs = human_inputs(results)
-    central, low, high = (baseline[name] for name in BASELINE_SCENARIOS)
+    scenario_results = baseline.scenarios
 
-    def row(
+    def measured(
         kpi: str,
         unit: KpiUnit,
-        basis: str,
         automated: float,
-        values: tuple[float, float, float],
+        baseline_value: Callable[[ScenarioResult], float],
         note: str,
-    ) -> ComparisonRow:
-        return ComparisonRow(
-            kpi=kpi,
-            unit=unit,
-            automated_basis=basis,
-            automated=automated,
-            simulated_baseline_central=values[0],
-            simulated_baseline_all_low=values[1],
-            simulated_baseline_all_high=values[2],
-            note=note,
-        )
+    ) -> list[ComparisonRow]:
+        return [
+            ComparisonRow(
+                kpi=kpi,
+                unit=unit,
+                automated_basis="measured",
+                simulated_baseline_scenario=name,
+                automated=automated,
+                simulated_baseline=baseline_value(scenario_results[name]),
+                note=note,
+            )
+            for name in BASELINE_SCENARIOS
+        ]
 
     rows = [
-        row(
+        *measured(
             "rule_recall",
             KpiUnit.SHARE,
-            "measured",
             len(match.matched) / labels,
-            (central.rule_recall, low.rule_recall, high.rule_recall),
+            lambda s: s.rule_recall,
             "labels.csv, warnings included; not a blind first result (compared once in 5.1)",
         ),
-        row(
+        *measured(
             "uncatchable_recall",
             KpiUnit.SHARE,
-            "measured",
             len(match.uncatchable_caught) / hidden,
-            (central.uncatchable_recall, low.uncatchable_recall, high.uncatchable_recall),
+            lambda s: s.uncatchable_recall,
             "uncatchable_labels.csv; rule set v1 has no rule for these",
         ),
-        row(
+        *measured(
             "exceptions",
             KpiUnit.SUBMISSIONS,
-            "measured",
             inputs.failed,
-            (central.expected_rejections, low.expected_rejections, high.expected_rejections),
+            lambda s: s.expected_rejections,
             "VALIDATION_FAILED against expected rejections, which include uncatchable mistakes",
         ),
-        row(
+        *measured(
             "manual_intervention_rate",
             KpiUnit.SHARE,
-            "measured",
             inputs.no_final_state / inputs.submissions,
-            (1.0, 1.0, 1.0),
+            lambda s: 1.0,
             "simulated baseline is 100% by definition, not a result",
         ),
     ]
-    for level in (Level.LOW, Level.HIGH):
-        minutes = human_minutes(inputs, level)
+    for level in LEVELS:
         basis = f"modelled, {level.value} human-time assumptions"
-        rows.append(
-            row(
-                "human_hours_total",
-                KpiUnit.HOURS,
-                basis,
-                minutes.total / 60,
-                (central.total_minutes / 60, low.total_minutes / 60, high.total_minutes / 60),
-                "both sides modelled; a modelled difference, not an observed saving",
-            )
-        )
-        rows.append(
-            row(
-                "human_minutes_per_submission",
-                KpiUnit.MINUTES_PER_SUBMISSION,
-                basis,
-                minutes.per_submission,
-                (
-                    central.minutes_per_submission,
-                    low.minutes_per_submission,
-                    high.minutes_per_submission,
-                ),
-                "both sides modelled; a modelled difference, not an observed saving",
-            )
-        )
+        for kpi, unit in (
+            ("human_hours_total", KpiUnit.HOURS),
+            ("human_minutes_per_submission", KpiUnit.MINUTES_PER_SUBMISSION),
+        ):
+            for name in BASELINE_SCENARIOS:
+                minutes = human_minutes(inputs, level, baseline, name)
+                scenario = scenario_results[name]
+                hours = kpi == "human_hours_total"
+                rows.append(
+                    ComparisonRow(
+                        kpi=kpi,
+                        unit=unit,
+                        automated_basis=basis,
+                        simulated_baseline_scenario=name,
+                        automated=minutes.total / 60 if hours else minutes.per_submission,
+                        simulated_baseline=(
+                            scenario.total_minutes / 60
+                            if hours
+                            else scenario.minutes_per_submission
+                        ),
+                        note=MODELLED_NOTE,
+                    )
+                )
     return rows

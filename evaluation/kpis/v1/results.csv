@@ -37,15 +37,45 @@ processing_time_per_submission,all,recorded separately,seconds,,,,Measured throu
 report_time_per_submission,all,not measurable,minutes,,,,The batch holds intake submissions only: no analysis result and no draft report exists (later phases). The validation report is a different thing and its time is not substituted.
 rework_rate,all,not measurable,share,,,,"The batch holds no corrected resubmissions, and the system does not link a new submission to the one it corrects."
 reviewer_time_per_report,all,not measurable,minutes,,,,"No report, review step or approval exists yet, and nobody was timed."
-human_minutes_automated_flow,low:total,modelled,minutes,0.0,,,low human-time assumptions (all assumed)
-human_minutes_automated_flow,low:status_check,modelled,minutes,0.0,,,low human-time assumptions (all assumed)
-human_minutes_automated_flow,low:exception,modelled,minutes,0.0,,,low human-time assumptions (all assumed)
-human_minutes_automated_flow,low:row_copy,modelled,minutes,0.0,,,low human-time assumptions (all assumed)
-human_minutes_automated_flow,low:needs_staff,modelled,minutes,0.0,,,low human-time assumptions (all assumed)
-human_minutes_automated_flow,low:per_submission,modelled,minutes per submission,0.00,,,low human-time assumptions (all assumed)
-human_minutes_automated_flow,high:total,modelled,minutes,2011.9,,,high human-time assumptions (all assumed)
-human_minutes_automated_flow,high:status_check,modelled,minutes,200.0,,,high human-time assumptions (all assumed)
-human_minutes_automated_flow,high:exception,modelled,minutes,980.0,,,high human-time assumptions (all assumed)
-human_minutes_automated_flow,high:row_copy,modelled,minutes,831.9,,,high human-time assumptions (all assumed)
-human_minutes_automated_flow,high:needs_staff,modelled,minutes,0.0,,,high human-time assumptions (all assumed)
-human_minutes_automated_flow,high:per_submission,modelled,minutes per submission,10.06,,,high human-time assumptions (all assumed)
+human_minutes_automated_flow,central:low:total,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline central where they follow it"
+human_minutes_automated_flow,central:low:status_check,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline central where they follow it"
+human_minutes_automated_flow,central:low:exception,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline central where they follow it"
+human_minutes_automated_flow,central:low:row_copy,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline central where they follow it"
+human_minutes_automated_flow,central:low:warning_decision,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline central where they follow it"
+human_minutes_automated_flow,central:low:needs_staff,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline central where they follow it"
+human_minutes_automated_flow,central:low:per_submission,modelled,minutes per submission,0.00,,,"low human-time assumptions (all assumed), rates of simulated baseline central where they follow it"
+human_minutes_automated_flow,central:high:total,modelled,minutes,2271.9,,,"high human-time assumptions (all assumed), rates of simulated baseline central where they follow it"
+human_minutes_automated_flow,central:high:status_check,modelled,minutes,400.0,,,"high human-time assumptions (all assumed), rates of simulated baseline central where they follow it"
+human_minutes_automated_flow,central:high:exception,modelled,minutes,980.0,,,"high human-time assumptions (all assumed), rates of simulated baseline central where they follow it"
+human_minutes_automated_flow,central:high:row_copy,modelled,minutes,831.9,,,"high human-time assumptions (all assumed), rates of simulated baseline central where they follow it"
+human_minutes_automated_flow,central:high:warning_decision,modelled,minutes,60.0,,,"high human-time assumptions (all assumed), rates of simulated baseline central where they follow it"
+human_minutes_automated_flow,central:high:needs_staff,modelled,minutes,0.0,,,"high human-time assumptions (all assumed), rates of simulated baseline central where they follow it"
+human_minutes_automated_flow,central:high:per_submission,modelled,minutes per submission,11.36,,,"high human-time assumptions (all assumed), rates of simulated baseline central where they follow it"
+human_minutes_automated_flow,all_low:low:total,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline all_low where they follow it"
+human_minutes_automated_flow,all_low:low:status_check,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline all_low where they follow it"
+human_minutes_automated_flow,all_low:low:exception,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline all_low where they follow it"
+human_minutes_automated_flow,all_low:low:row_copy,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline all_low where they follow it"
+human_minutes_automated_flow,all_low:low:warning_decision,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline all_low where they follow it"
+human_minutes_automated_flow,all_low:low:needs_staff,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline all_low where they follow it"
+human_minutes_automated_flow,all_low:low:per_submission,modelled,minutes per submission,0.00,,,"low human-time assumptions (all assumed), rates of simulated baseline all_low where they follow it"
+human_minutes_automated_flow,all_low:high:total,modelled,minutes,1227.3,,,"high human-time assumptions (all assumed), rates of simulated baseline all_low where they follow it"
+human_minutes_automated_flow,all_low:high:status_check,modelled,minutes,400.0,,,"high human-time assumptions (all assumed), rates of simulated baseline all_low where they follow it"
+human_minutes_automated_flow,all_low:high:exception,modelled,minutes,490.0,,,"high human-time assumptions (all assumed), rates of simulated baseline all_low where they follow it"
+human_minutes_automated_flow,all_low:high:row_copy,modelled,minutes,277.3,,,"high human-time assumptions (all assumed), rates of simulated baseline all_low where they follow it"
+human_minutes_automated_flow,all_low:high:warning_decision,modelled,minutes,60.0,,,"high human-time assumptions (all assumed), rates of simulated baseline all_low where they follow it"
+human_minutes_automated_flow,all_low:high:needs_staff,modelled,minutes,0.0,,,"high human-time assumptions (all assumed), rates of simulated baseline all_low where they follow it"
+human_minutes_automated_flow,all_low:high:per_submission,modelled,minutes per submission,6.14,,,"high human-time assumptions (all assumed), rates of simulated baseline all_low where they follow it"
+human_minutes_automated_flow,all_high:low:total,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline all_high where they follow it"
+human_minutes_automated_flow,all_high:low:status_check,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline all_high where they follow it"
+human_minutes_automated_flow,all_high:low:exception,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline all_high where they follow it"
+human_minutes_automated_flow,all_high:low:row_copy,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline all_high where they follow it"
+human_minutes_automated_flow,all_high:low:warning_decision,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline all_high where they follow it"
+human_minutes_automated_flow,all_high:low:needs_staff,modelled,minutes,0.0,,,"low human-time assumptions (all assumed), rates of simulated baseline all_high where they follow it"
+human_minutes_automated_flow,all_high:low:per_submission,modelled,minutes per submission,0.00,,,"low human-time assumptions (all assumed), rates of simulated baseline all_high where they follow it"
+human_minutes_automated_flow,all_high:high:total,modelled,minutes,4083.8,,,"high human-time assumptions (all assumed), rates of simulated baseline all_high where they follow it"
+human_minutes_automated_flow,all_high:high:status_check,modelled,minutes,400.0,,,"high human-time assumptions (all assumed), rates of simulated baseline all_high where they follow it"
+human_minutes_automated_flow,all_high:high:exception,modelled,minutes,1960.0,,,"high human-time assumptions (all assumed), rates of simulated baseline all_high where they follow it"
+human_minutes_automated_flow,all_high:high:row_copy,modelled,minutes,1663.8,,,"high human-time assumptions (all assumed), rates of simulated baseline all_high where they follow it"
+human_minutes_automated_flow,all_high:high:warning_decision,modelled,minutes,60.0,,,"high human-time assumptions (all assumed), rates of simulated baseline all_high where they follow it"
+human_minutes_automated_flow,all_high:high:needs_staff,modelled,minutes,0.0,,,"high human-time assumptions (all assumed), rates of simulated baseline all_high where they follow it"
+human_minutes_automated_flow,all_high:high:per_submission,modelled,minutes per submission,20.42,,,"high human-time assumptions (all assumed), rates of simulated baseline all_high where they follow it"

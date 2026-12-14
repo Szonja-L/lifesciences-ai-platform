@@ -18,6 +18,7 @@ from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 
+from lifesciences_platform.analytics.kpis.baseline_link import simulated_baseline
 from lifesciences_platform.analytics.kpis.batch import KpiInputError, load_evaluation_batch
 from lifesciences_platform.analytics.kpis.measure import match_batch, validate_batch
 from lifesciences_platform.analytics.kpis.output import (
@@ -29,11 +30,7 @@ from lifesciences_platform.analytics.kpis.output import (
     mismatches_csv,
     results_csv,
 )
-from lifesciences_platform.analytics.kpis.report import (
-    comparison_rows,
-    kpi_rows,
-    simulated_baseline,
-)
+from lifesciences_platform.analytics.kpis.report import comparison_rows, kpi_rows
 from lifesciences_platform.analytics.kpis.timing_record import (
     TIMING_FILE,
     load_record,
@@ -47,8 +44,9 @@ def _measure(args: argparse.Namespace) -> int:
     batch = load_evaluation_batch(args.batch)
     results = validate_batch(batch)
     match = match_batch(batch, results)
-    rows = kpi_rows(batch, results, match)
-    comparison = comparison_rows(results, match, simulated_baseline(args.batch))
+    baseline = simulated_baseline(args.batch)
+    rows = kpi_rows(batch, results, match, baseline)
+    comparison = comparison_rows(results, match, baseline)
     timing_path = args.out / TIMING_FILE
     timing = load_record(timing_path) if timing_path.exists() else None
 
@@ -63,7 +61,7 @@ def _measure(args: argparse.Namespace) -> int:
         f"{len(match.uncatchable_caught)} uncatchable mistakes caught."
     )
     if args.markdown:
-        print("\n" + "\n".join(markdown_tables(rows, comparison, results, timing)))
+        print("\n" + "\n".join(markdown_tables(rows, comparison, results, baseline, timing)))
     return 0
 
 

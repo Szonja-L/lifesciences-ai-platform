@@ -13,8 +13,17 @@ from pathlib import Path
 
 import pytest
 
-from lifesciences_platform.analytics.baseline.assumptions import Level
+from lifesciences_platform.analytics.baseline.assumptions import BY_KEY, Level, Unit, Value
+from lifesciences_platform.analytics.baseline.model import Label as BaselineLabel
+from lifesciences_platform.analytics.baseline.model import LabelClass
+from lifesciences_platform.analytics.baseline.model import Submission as BaselineSubmission
 from lifesciences_platform.analytics.kpis.__main__ import main
+from lifesciences_platform.analytics.kpis.baseline_link import (
+    BASELINE_SCENARIOS,
+    BaselineModel,
+    baseline_model,
+    simulated_baseline,
+)
 from lifesciences_platform.analytics.kpis.batch import (
     BatchInfo,
     EvaluationBatch,
@@ -43,7 +52,6 @@ from lifesciences_platform.analytics.kpis.report import (
     comparison_rows,
     find,
     kpi_rows,
-    simulated_baseline,
 )
 from lifesciences_platform.analytics.kpis.timing_record import (
     TIMING_FILE,
@@ -254,6 +262,35 @@ def fake_validator(path: Path) -> list[ValidationIssue]:
     raise RuntimeError("boom")
 
 
+def small_baseline() -> BaselineModel:
+    """The simulated baseline's view of the three hand-made files."""
+    return baseline_model(
+        [
+            BaselineSubmission(
+                file="a.csv",
+                data_rows=10,
+                fault_visible_on_opening=False,
+                labels=(
+                    BaselineLabel(label_class=LabelClass.FILE_HEADER, blocking=False),
+                    BaselineLabel(label_class=LabelClass.UNCATCHABLE, blocking=True),
+                ),
+            ),
+            BaselineSubmission(
+                file="b.csv",
+                data_rows=20,
+                fault_visible_on_opening=False,
+                labels=(BaselineLabel(label_class=LabelClass.CELL_ROW, blocking=True),),
+            ),
+            BaselineSubmission(
+                file="c.csv",
+                data_rows=40,
+                fault_visible_on_opening=False,
+                labels=(),
+            ),
+        ]
+    )
+
+
 def small_run() -> tuple[EvaluationBatch, list[FileResult], Match]:
     batch = small_batch()
     results = validate_batch(batch, fake_validator)
@@ -271,7 +308,7 @@ def test_warning_validates_error_fails_and_a_crash_stays_submitted() -> None:
 
 
 def test_kpi_rows_of_a_small_run() -> None:
-    rows = kpi_rows(*small_run())
+    rows = kpi_rows(*small_run(), small_baseline())
     assert find(rows, "validation_pass_rate").value == pytest.approx(1 / 3)
     assert find(rows, "validation_pass_rate", "validated_holding_an_uncatchable_mistake").value == 1
     assert find(rows, "manual_intervention_rate").value == pytest.approx(1 / 3)
@@ -289,7 +326,7 @@ def test_kpi_rows_of_a_small_run() -> None:
 def test_share_without_a_base_has_no_value() -> None:
     batch = small_batch().model_copy(update={"uncatchable": ()})
     results = validate_batch(batch, fake_validator)
-    rows = kpi_rows(batch, results, match_batch(batch, results))
+    rows = kpi_rows(batch, results, match_batch(batch, results), small_baseline())
     assert find(rows, "uncatchable_recall").value is None
     assert b"uncatchable_recall,all,measured,share,,0,0," in results_csv(rows)
 
@@ -306,31 +343,96 @@ def test_mismatches_list_crashes_and_status_differences() -> None:
 # ------------------------------------------------------------------------------ human time
 
 
-def test_human_minutes_multiply_counts_by_assumptions() -> None:
-    inputs = HumanInputs(final_state=10, failed=4, validated_rows=100, no_final_state=2)
-    low = human_minutes(inputs, Level.LOW)
-    high = human_minutes(inputs, Level.HIGH)
-    assert low.total == pytest.approx(2 * 5)
-    assert high.status_check == pytest.approx(10)
-    assert high.exception == pytest.approx(40)
-    assert high.row_copy == pytest.approx(30)
-    assert high.needs_staff == pytest.approx(30)
-    assert high.per_submission == pytest.approx(110 / 12)
+def test_failed_submissions_and_rows_cost_what_the_compared_scenario_charges() -> None:
+    """High level: email and copy minutes follow the simulated baseline scenario compared."""
+    inputs = HumanInputs(
+        final_state=10,
+        failed=4,
+        validated_rows=100,
+        warning_only=3,
+        no_final_state_files=("c.csv",),  # 40 rows, no labels: charged by the baseline model
+    )
+    baseline = small_baseline()
+    # (email minutes, minutes per copied row, baseline cost of checking c.csv by hand)
+    scenarios = {
+        "central": (10, 0.3, 5 + 0.5 * 40 + 0.3 * 40),
+        "all_low": (5, 0.1, 2 + 0.1 * 40 + 0.1 * 40),
+        "all_high": (20, 0.6, 15 + 1.0 * 40 + 0.6 * 40),
+    }
+    for name, (email, per_row, by_hand) in scenarios.items():
+        high = human_minutes(inputs, Level.HIGH, baseline, name)
+        assert high.status_check == pytest.approx(2 * 10)
+        assert high.exception == pytest.approx(email * 4)
+        assert high.row_copy == pytest.approx(per_row * 100)
+        assert high.warning_decision == pytest.approx(5 * 3)
+        assert high.needs_staff == pytest.approx(by_hand)
+        assert high.submissions == 11
+        assert high.per_submission == pytest.approx(high.total / 11)
+        # Low: the client reads the report and the stored file is the record. Only the file
+        # that reached no final state costs anything, and it costs the same at both levels.
+        low = human_minutes(inputs, Level.LOW, baseline, name)
+        assert low.total == pytest.approx(by_hand)
+        assert low.needs_staff == high.needs_staff
+
+
+def test_a_file_the_baseline_does_not_know_is_refused_not_charged_nothing() -> None:
+    inputs = HumanInputs(
+        final_state=1, failed=0, validated_rows=1, warning_only=0, no_final_state_files=("x.csv",)
+    )
+    with pytest.raises(ValueError, match=r"x\.csv"):
+        human_minutes(inputs, Level.HIGH, small_baseline(), "central")
 
 
 def test_human_time_has_only_low_and_high() -> None:
-    inputs = HumanInputs(final_state=1, failed=0, validated_rows=1, no_final_state=0)
+    inputs = HumanInputs(final_state=1, failed=0, validated_rows=1, warning_only=0)
     with pytest.raises(ValueError, match="only a low and a high"):
-        human_minutes(inputs, Level.CENTRAL)
+        human_minutes(inputs, Level.CENTRAL, small_baseline(), "central")
 
 
-def test_every_human_assumption_is_ordered_and_has_a_basis() -> None:
+def test_every_human_assumption_has_a_basis_and_a_valid_high() -> None:
     for assumption in HUMAN_ASSUMPTIONS:
-        assert assumption.low.amount <= assumption.high.amount
-        assert assumption.low.basis == assumption.high.basis == "assumed"
-    first = HUMAN_ASSUMPTIONS[0]
+        assert assumption.low.basis == "assumed"
+        if assumption.high is not None:
+            assert assumption.low.amount <= assumption.high.amount
+            assert assumption.high.basis == "assumed"
+        else:
+            assert assumption.high_follows in BY_KEY
+    follows = {a.key: a.high_follows for a in HUMAN_ASSUMPTIONS if a.high_follows}
+    assert follows == {
+        "exception_minutes": "rejection_email_minutes",
+        "accepted_row_copy_minutes": "transcribe_per_row_minutes",
+    }
+
+
+def test_a_human_assumption_needs_exactly_one_high() -> None:
+    low = Value(amount=0)
+    with pytest.raises(ValueError, match="either a high value or a baseline key"):
+        HumanAssumption(key="x", description="x", unit=Unit.MINUTES, low=low)
+    with pytest.raises(ValueError, match="either a high value or a baseline key"):
+        HumanAssumption(
+            key="x",
+            description="x",
+            unit=Unit.MINUTES,
+            low=low,
+            high=Value(amount=1),
+            high_follows="rejection_email_minutes",
+        )
+    with pytest.raises(ValueError, match="unknown baseline assumption"):
+        HumanAssumption(
+            key="x", description="x", unit=Unit.MINUTES, low=low, high_follows="nothing"
+        )
+    with pytest.raises(ValueError, match="unit differs"):
+        HumanAssumption(
+            key="x",
+            description="x",
+            unit=Unit.MINUTES,
+            low=low,
+            high_follows="transcribe_per_row_minutes",
+        )
     with pytest.raises(ValueError, match="low <= high"):
-        HumanAssumption(key="x", description="x", unit=first.unit, low=first.high, high=first.low)
+        HumanAssumption(
+            key="x", description="x", unit=Unit.MINUTES, low=Value(amount=2), high=Value(amount=1)
+        )
 
 
 # ------------------------------------------------------------------------------ loading
@@ -414,21 +516,52 @@ def test_every_label_and_issue_is_accounted_for(
     assert match.issues == sum(len(r.issues) for r in results)
 
 
-def test_comparison_shows_the_simulated_baseline_low_and_high(
+def test_comparison_shows_every_scenario_of_the_simulated_baseline_and_both_levels(
     v1: tuple[EvaluationBatch, list[FileResult], Match],
 ) -> None:
     _, results, match = v1
     rows = v1_comparison(results, match)
     baseline = simulated_baseline(BATCH)
-    by_kpi = {(r.kpi, r.automated_basis): r for r in rows}
-    recall = by_kpi["rule_recall", "measured"]
-    assert recall.simulated_baseline_all_low == baseline["all_low"].rule_recall
-    assert recall.simulated_baseline_all_high == baseline["all_high"].rule_recall
+    recall = {r.simulated_baseline_scenario: r for r in rows if r.kpi == "rule_recall"}
+    assert set(recall) == set(BASELINE_SCENARIOS)
+    for name in BASELINE_SCENARIOS:
+        assert recall[name].simulated_baseline == baseline.scenarios[name].rule_recall
+        # A measured figure does not depend on the scenario it is shown against.
+        assert recall[name].automated == recall["central"].automated
+    hours = {
+        (r.automated_basis, r.simulated_baseline_scenario): r
+        for r in rows
+        if r.kpi == "human_hours_total"
+    }
     for level in ("low", "high"):
-        assert ("human_hours_total", f"modelled, {level} human-time assumptions") in by_kpi
+        for name in BASELINE_SCENARIOS:
+            assert (f"modelled, {level} human-time assumptions", name) in hours
+    # The high level follows the scenario's own email and copy rates, so it moves with it.
+    high = "modelled, high human-time assumptions"
+    assert (
+        hours[high, "all_low"].automated
+        < hours[high, "central"].automated
+        < hours[high, "all_high"].automated
+    )
     header = (COMMITTED / COMPARISON_FILE).read_text(encoding="utf-8").splitlines()[0]
-    for name in ("central", "all_low", "all_high"):
-        assert f"simulated_baseline_{name}" in header.split(",")
+    assert header.split(",") == [
+        "kpi",
+        "unit",
+        "automated_basis",
+        "simulated_baseline_scenario",
+        "automated",
+        "simulated_baseline",
+        "note",
+    ]
+
+
+def test_results_hold_modelled_human_minutes_for_each_scenario_and_level() -> None:
+    lines = (COMMITTED / RESULTS_FILE).read_text(encoding="utf-8").splitlines()
+    subsets = {line.split(",")[1] for line in lines if line.startswith("human_minutes_")}
+    for name in BASELINE_SCENARIOS:
+        for level in ("low", "high"):
+            assert f"{name}:{level}:total" in subsets
+    assert all(",modelled," in line for line in lines if line.startswith("human_minutes_"))
 
 
 def test_committed_timing_record_is_consistent(
@@ -454,10 +587,12 @@ def test_doc_embeds_the_generated_tables(
 ) -> None:
     """kpis.md shows exactly what the code computes and what the timing record holds."""
     batch, results, match = v1
-    rows = kpi_rows(batch, results, match)
+    baseline = simulated_baseline(BATCH)
+    rows = kpi_rows(batch, results, match, baseline)
     timing = load_record(COMMITTED / TIMING_FILE)
     doc = DOC.read_text(encoding="utf-8")
-    for table in markdown_tables(rows, v1_comparison(results, match), results, timing):
+    comparison = v1_comparison(results, match)
+    for table in markdown_tables(rows, comparison, results, baseline, timing):
         assert table in doc
     assert results_csv(rows) == (COMMITTED / RESULTS_FILE).read_bytes()
 

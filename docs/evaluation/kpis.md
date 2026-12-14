@@ -1,10 +1,11 @@
 # KPIs of the automated intake workflow (synthetic batch v1)
 
-Date: 2026-12-06. Task 5.3. Design: [ADR 0021](../decisions/0021-kpi-measurement.md). Committed results: [`evaluation/kpis/v1/`](../../evaluation/kpis/README.md).
+Date: 2026-12-06, human-time model revised 2026-12-15 ([history](#history-of-the-human-time-model)). Task 5.3. Design: [ADR 0021](../decisions/0021-kpi-measurement.md). Committed results: [`evaluation/kpis/v1/`](../../evaluation/kpis/README.md).
 
 > **Read this first.**
 > - The batch is [synthetic](../../evaluation/batches/README.md), and its mix of mistakes is assumed. Every figure here describes that batch only.
 > - Every comparison is with a **simulated baseline**: a model of manual checking built from [stated assumptions](baseline.md#assumptions), not a measurement. No lab was timed. **No saving has been observed.**
+> - The modelled human minutes of the automated flow were **revised on 2026-12-15, after a first version had been computed**, to follow the design agreed before the work. [What changed and why](#history-of-the-human-time-model).
 > - Rule recall is **not a blind first result**. Task 5.1 compared validator output with the labels once (2026-12-03: no differences, no generator change afterwards; [handoff](../handoff/5.1.md)).
 > - The generator and the validator were written from the same specification by the same author ([ADR 0013](../decisions/0013-synthetic-batch-ground-truth.md)). High rule recall on planted rule mistakes is close to a conformance test. It says nothing about the mistakes real clients make.
 
@@ -28,7 +29,7 @@ Every KPI in [spec section 11](../architecture/track-a-spec.md).
 
 ## Comparison with the simulated baseline
 
-The pairs follow the table in [baseline.md](baseline.md#how-task-53-compares-against-it). The simulated baseline is shown at `central`, `all_low` (most favourable to manual checking) and `all_high` (least favourable). Its assumptions are in [baseline.md](baseline.md#assumptions); the assumptions behind the automated human time are [below](#human-minutes-left-in-the-automated-flow). Both are all open to change.
+The pairs follow the table in [baseline.md](baseline.md#how-task-53-compares-against-it). The simulated baseline is shown at `central`, `all_low` (most favourable to manual checking) and `all_high` (least favourable). Its assumptions are in [baseline.md](baseline.md#assumptions); the assumptions behind the automated human time are [below](#human-minutes-left-in-the-automated-flow). Both sets of assumptions are assumed and open to change.
 
 <!-- generated: comparison table -->
 | KPI | Automated | How the automated figure was obtained | Simulated baseline `central` | Simulated baseline `all_low` | Simulated baseline `all_high` |
@@ -37,10 +38,16 @@ The pairs follow the table in [baseline.md](baseline.md#how-task-53-compares-aga
 | `uncatchable_recall` (share) | 0.0% | measured | 50.0% | 80.0% | 10.0% |
 | `exceptions` (submissions) | 98 | measured | 105.9 | 112.1 | 93.8 |
 | `manual_intervention_rate` (share) | 0.0% | measured | 100.0% | 100.0% | 100.0% |
-| `human_hours_total` (hours) | 0.0 | modelled, low human-time assumptions | 91.5 | 28.8 | 236.5 |
-| `human_minutes_per_submission` (minutes per submission) | 0.00 | modelled, low human-time assumptions | 27.45 | 8.63 | 70.94 |
-| `human_hours_total` (hours) | 33.5 | modelled, high human-time assumptions | 91.5 | 28.8 | 236.5 |
-| `human_minutes_per_submission` (minutes per submission) | 10.06 | modelled, high human-time assumptions | 27.45 | 8.63 | 70.94 |
+<!-- end generated -->
+
+Modelled human time, in hours and minutes per submission. Each scenario of the simulated baseline is shown against the automated flow at both levels of its [human-time assumptions](#human-minutes-left-in-the-automated-flow). The high level costs an email and a copied row at that scenario's own rates, the two steps both flows share; looking at a status and deciding on a warning have no counterpart in the simulated baseline.
+
+<!-- generated: human time comparison -->
+| Simulated baseline scenario | Simulated baseline | Automated, low assumptions | Automated, high assumptions | Modelled difference in hours, low / high (simulated baseline minus automated) |
+|---|---|---|---|---|
+| `central` | 91.5 h (27.45 min per submission) | 0.0 h (0.00 min per submission) | 37.9 h (11.36 min per submission) | 91.5 h / 53.6 h |
+| `all_low` | 28.8 h (8.63 min per submission) | 0.0 h (0.00 min per submission) | 20.5 h (6.14 min per submission) | 28.8 h / 8.3 h |
+| `all_high` | 236.5 h (70.94 min per submission) | 0.0 h (0.00 min per submission) | 68.1 h (20.42 min per submission) | 236.5 h / 168.4 h |
 <!-- end generated -->
 
 No comparison is made for false positives, rework, report time or reviewer time: the simulated baseline does not model them. Processing time is machine time and is not set against human minutes.
@@ -51,10 +58,11 @@ Reading the table:
 - **Mistakes rule set v1 cannot catch.** Here the simulated baseline is higher at all three scenarios: 50.0% (80.0%, 10.0%) against 0.0%. The automated check has no rule for them, so it passes them: 18 of the 102 `VALIDATED` submissions hold one.
 - **Exceptions.** 98 submissions fail validation; the simulated baseline expects 105.9 rejections (112.1, 93.8). It includes rejections for mistakes a person notices and no rule covers, and loses rejections for mistakes a person misses.
 - **Manual intervention rate.** 0.0% rests on the definition: a submission needs a person only if the automated flow leaves it without a final state. The 98 failed submissions are exceptions that the flow hands back to the client. If every one of them needed staff, the rate would be 49.0% (98 of 200). The simulated baseline's 100% is true by definition (a person opens every file) and is not a finding.
-- **Human time: which side is lower depends on the assumptions.**
-  - With the low assumptions the automated flow needs 0.0 hours. That is what the low values say (nobody looks, the client reads the report, nothing is copied), not something observed.
-  - With the high assumptions it needs 33.5 hours. That is below the simulated baseline at `central` (91.5) and `all_high` (236.5), but **above it at `all_low` (28.8)**. That pair puts an optimistic manual process (5 minutes per rejection email, 0.1 per row copied) next to a pessimistic automated one (10 and 0.3).
-  - Under the high assumptions the checking itself is gone, but answering failed submissions (980 of 2,011.9 minutes) and copying accepted rows (831.9) remain. The Phase 1 system stores each file and a submission record, not a table of samples.
+- **Human time: the automated side is lower in every pair, and every figure is assumed.**
+  - With the low assumptions the automated flow needs 0.0 hours at every scenario. That is what the low values say (nobody looks, the client reads the report, nothing is copied), not something observed.
+  - With the high assumptions it needs 37.9 hours against the simulated baseline's 91.5 at `central`, 20.5 against 28.8 at `all_low` and 68.1 against 236.5 at `all_high`. The high level costs an email and a copied row at the rates of the scenario it is compared with, so for the steps both flows share no pair sets an optimistic manual process against a pessimistic automated one. The narrowest modelled difference is 8.3 hours, at `all_low`.
+  - What the high level still contains at `central`: looking at statuses (400.0 minutes), answering failed submissions (980.0), copying accepted rows (831.9) and deciding on warnings (60.0), 2,271.9 minutes in all. Only the checking by eye is gone. The Phase 1 system stores each file and a submission record, not a table of samples.
+  - Both sides are assumed. The difference is modelled, not an observed saving. A real service may spend more on the remaining steps than assumed, which would narrow it.
 
 ## How it was measured
 
@@ -77,15 +85,16 @@ Spec section 11 describes false positives as issues on cells with no planted err
 
 ### Human minutes left in the automated flow
 
-These values are **all assumed** and were fixed before the KPIs were first computed. "Spec placeholder" marks a value reused from spec section 12, which is itself assumed. No public source was looked for in this task. Not counted: the client's time, setting up and running the system, and the later cost of mistakes that pass.
+These values are **all assumed**. They follow the design agreed on 2026-12-05, before any KPI was computed ([history](#history-of-the-human-time-model)). Phase 1 sends no email and stores no sample rows, so in the **high** case staff still answer each failed submission and still copy each accepted row, **at the rates of the simulated baseline scenario they are compared with**: an email costs what the baseline charges for an email in that scenario, a copied row what it charges for a transcribed row. Only the checking by eye is gone. In the **low** case the client reads the report and the stored file is the record. Looking at a status (2 minutes) and deciding on a warning (5 minutes) are assumed here and have no counterpart in the baseline. A submission that reaches no final state is checked by hand at both levels, at the baseline's cost for that file; none did in this run. Not counted: the client's time, setting up and running the system, and the later cost of mistakes that pass.
 
 <!-- generated: human assumptions -->
 | Key | Assumption | Unit | Low | High |
 |---|---|---|---|---|
-| `status_check_minutes` | Minutes staff spend looking at the status of a submission that reached a final state | minutes | 0 (assumed; nobody looks at a submission that needs nothing) | 1 (assumed) |
-| `exception_minutes` | Minutes staff spend on a VALIDATION_FAILED submission: sending the report, answering the client | minutes | 0 (assumed; the client reads the validation report without help) | 10 (assumed; spec section 12 rejection email placeholder) |
-| `accepted_row_copy_minutes` | Minutes per data row of a VALIDATED submission to copy it into a tracking sheet or LIMS; the Phase 1 system stores the file but no per-sample table | minutes per row | 0 (assumed; the stored record is enough) | 0.3 (assumed; spec section 12 transcription placeholder) |
-| `needs_staff_minutes` | Minutes staff spend on a submission that reached no final state | minutes | 5 (assumed) | 15 (assumed) |
+| `status_check_minutes` | Minutes staff spend looking at the status of a submission that reached a final state | minutes | 0 (assumed; nobody looks at a submission that needs nothing) | 2 (assumed) |
+| `exception_minutes` | Minutes staff spend on a VALIDATION_FAILED submission: writing to the client (Phase 1 sends no email) | minutes | 0 (assumed; the client reads the validation report without help) | the simulated baseline's own `rejection_email_minutes` in the scenario compared: 5 / 10 / 20 for `all_low` / `central` / `all_high` (assumed there too) |
+| `accepted_row_copy_minutes` | Minutes per data row of a VALIDATED submission to copy it into a tracking sheet or LIMS (the Phase 1 system stores the file, not a table of samples) | minutes per row | 0 (assumed; the stored file is the record) | the simulated baseline's own `transcribe_per_row_minutes` in the scenario compared: 0.1 / 0.3 / 0.6 for `all_low` / `central` / `all_high` (assumed there too) |
+| `warning_decision_minutes` | Minutes staff spend deciding on a VALIDATED submission that has warnings (an approval point in spec section 10; Phase 1 accepts it automatically) | minutes | 0 (assumed; accepted automatically, as in Phase 1) | 5 (assumed) |
+| no final state | A submission that reaches no final state is checked by hand | minutes | the simulated baseline's cost of checking that file, in the scenario compared | the same |
 <!-- end generated -->
 
 <!-- generated: human minutes -->
@@ -94,18 +103,22 @@ These values are **all assumed** and were fixed before the KPIs were first compu
 | Submissions that reached a final state | 200 |
 | of which `VALIDATION_FAILED` | 98 |
 | Data rows in `VALIDATED` submissions | 2,773 |
+| `VALIDATED` submissions with a warning | 12 |
 | Submissions with no final state | 0 |
 
-| Modelled human minutes, automated flow | Low assumptions | High assumptions |
-|---|---|---|
-| Looking at statuses | 0.0 | 200.0 |
-| Handling failed submissions | 0.0 | 980.0 |
-| Copying accepted rows | 0.0 | 831.9 |
-| No final state | 0.0 | 0.0 |
-| **Total minutes** | 0.0 | 2,011.9 |
-| Total hours | 0.0 | 33.5 |
-| Minutes per submission | 0.00 | 10.06 |
+| Simulated baseline scenario compared | Automated assumptions | Looking at statuses | Answering failed submissions | Copying accepted rows | Deciding on warnings | No final state | Total minutes | Total hours | Minutes per submission |
+|---|---|---|---|---|---|---|---|---|---|
+| `central` | low | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.00 |
+| `central` | high | 400.0 | 980.0 | 831.9 | 60.0 | 0.0 | 2,271.9 | 37.9 | 11.36 |
+| `all_low` | low | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.00 |
+| `all_low` | high | 400.0 | 490.0 | 277.3 | 60.0 | 0.0 | 1,227.3 | 20.5 | 6.14 |
+| `all_high` | low | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.00 |
+| `all_high` | high | 400.0 | 1,960.0 | 1,663.8 | 60.0 | 0.0 | 4,083.8 | 68.1 | 20.42 |
 <!-- end generated -->
+
+### History of the human-time model
+
+A first version of this page (commit `6be25de`, 2026-12-06) used other values for the automated flow's high level: 1 minute per status, a fixed 10 minutes per failed submission and a fixed 0.3 minutes per copied row at every scenario, no decision on warnings, and 5 or 15 minutes for a submission with no final state. It gave 33.5 hours, which put the automated flow **above** the simulated baseline at `all_low` (28.8 hours), because an email assumed at 10 minutes was set against a baseline email assumed at 5. That did not follow the design agreed before the work: email and copy rates that follow the scenario compared, a 2-minute status look-up, a 5-minute decision on warnings, and a baseline-cost fallback for a file with no final state. On 2026-12-15 the model was changed to that design. Measured figures (pass rate, recall, false positives, exceptions) did not change, and `mismatches.csv` is unchanged. The change was made after the first figures had been seen; the earlier values remain in the git history of this branch.
 
 ## Detail
 

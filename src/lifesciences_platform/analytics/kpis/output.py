@@ -7,9 +7,12 @@ import csv
 import io
 from collections.abc import Iterable, Sequence
 
+from lifesciences_platform.analytics.baseline.assumptions import BY_KEY
+from lifesciences_platform.analytics.kpis.baseline_link import BASELINE_SCENARIOS, BaselineModel
 from lifesciences_platform.analytics.kpis.human_time import (
     HUMAN_ASSUMPTIONS,
     LEVELS,
+    HumanAssumption,
     human_minutes,
 )
 from lifesciences_platform.analytics.kpis.matching import FalsePositiveKind, Match
@@ -107,10 +110,9 @@ def comparison_csv(rows: Sequence[ComparisonRow]) -> bytes:
                 r.kpi,
                 r.unit,
                 r.automated_basis,
+                r.simulated_baseline_scenario,
                 _number(r.automated, r.unit),
-                _number(r.simulated_baseline_central, r.unit),
-                _number(r.simulated_baseline_all_low, r.unit),
-                _number(r.simulated_baseline_all_high, r.unit),
+                _number(r.simulated_baseline, r.unit),
                 r.note,
             )
             for r in rows
@@ -321,69 +323,169 @@ def human_assumptions_table() -> str:
     def cell(amount: float, basis: str, note: str) -> str:
         return f"{amount:g} ({basis}{'; ' + note if note else ''})"
 
-    return _table(
-        ("Key", "Assumption", "Unit", "Low", "High"),
+    def high(a: HumanAssumption) -> str:
+        if a.high is not None:
+            return cell(a.high.amount, a.high.basis, a.high.note)
+        assert a.high_follows is not None
+        base = BY_KEY[a.high_follows]
+        amounts = " / ".join(
+            f"{v:g}" for v in (base.low.amount, base.central.amount, base.high.amount)
+        )
+        return (
+            f"the simulated baseline's own `{a.high_follows}` in the scenario compared: "
+            f"{amounts} for `all_low` / `central` / `all_high` (assumed there too)"
+        )
+
+    rows = [
         (
-            (
-                f"`{a.key}`",
-                a.description,
-                a.unit.value,
-                cell(a.low.amount, a.low.basis, a.low.note),
-                cell(a.high.amount, a.high.basis, a.high.note),
-            )
-            for a in HUMAN_ASSUMPTIONS
-        ),
+            f"`{a.key}`",
+            a.description,
+            a.unit.value,
+            cell(a.low.amount, a.low.basis, a.low.note),
+            high(a),
+        )
+        for a in HUMAN_ASSUMPTIONS
+    ]
+    rows.append(
+        (
+            "no final state",
+            "A submission that reaches no final state is checked by hand",
+            "minutes",
+            "the simulated baseline's cost of checking that file, in the scenario compared",
+            "the same",
+        )
     )
+    return _table(("Key", "Assumption", "Unit", "Low", "High"), rows)
 
 
-def human_minutes_table(results: Sequence[FileResult]) -> str:
+def human_minutes_table(results: Sequence[FileResult], baseline: BaselineModel) -> str:
     inputs = human_inputs(results)
-    low, high = (human_minutes(inputs, level) for level in LEVELS)
     counts = _table(
         ("Counted in the automated run", "Count"),
         (
             ("Submissions that reached a final state", f"{inputs.final_state:,}"),
             ("of which `VALIDATION_FAILED`", f"{inputs.failed:,}"),
             ("Data rows in `VALIDATED` submissions", f"{inputs.validated_rows:,}"),
+            ("`VALIDATED` submissions with a warning", f"{inputs.warning_only:,}"),
             ("Submissions with no final state", f"{inputs.no_final_state:,}"),
         ),
     )
+    rows = []
+    for scenario in BASELINE_SCENARIOS:
+        for level in LEVELS:
+            m = human_minutes(inputs, level, baseline, scenario)
+            rows.append(
+                (
+                    f"`{scenario}`",
+                    level.value,
+                    f"{m.status_check:,.1f}",
+                    f"{m.exception:,.1f}",
+                    f"{m.row_copy:,.1f}",
+                    f"{m.warning_decision:,.1f}",
+                    f"{m.needs_staff:,.1f}",
+                    f"{m.total:,.1f}",
+                    f"{m.total / 60:.1f}",
+                    f"{m.per_submission:.2f}",
+                )
+            )
     minutes = _table(
-        ("Modelled human minutes, automated flow", "Low assumptions", "High assumptions"),
         (
-            ("Looking at statuses", f"{low.status_check:,.1f}", f"{high.status_check:,.1f}"),
-            ("Handling failed submissions", f"{low.exception:,.1f}", f"{high.exception:,.1f}"),
-            ("Copying accepted rows", f"{low.row_copy:,.1f}", f"{high.row_copy:,.1f}"),
-            ("No final state", f"{low.needs_staff:,.1f}", f"{high.needs_staff:,.1f}"),
-            ("**Total minutes**", f"{low.total:,.1f}", f"{high.total:,.1f}"),
-            ("Total hours", f"{low.total / 60:.1f}", f"{high.total / 60:.1f}"),
-            ("Minutes per submission", f"{low.per_submission:.2f}", f"{high.per_submission:.2f}"),
+            "Simulated baseline scenario compared",
+            "Automated assumptions",
+            "Looking at statuses",
+            "Answering failed submissions",
+            "Copying accepted rows",
+            "Deciding on warnings",
+            "No final state",
+            "Total minutes",
+            "Total hours",
+            "Minutes per submission",
         ),
+        rows,
     )
     return counts + "\n" + minutes
 
 
+def _scenario_columns(names: Sequence[str]) -> tuple[str, ...]:
+    return tuple(f"Simulated baseline `{name}`" for name in names)
+
+
 def comparison_table(rows: Sequence[ComparisonRow]) -> str:
+    """The measured pairs. The automated figure is the same against every scenario."""
+    measured = [r for r in rows if r.automated_basis == "measured"]
+    kpis = list(dict.fromkeys(r.kpi for r in measured))
+    body = []
+    for kpi in kpis:
+        mine = {r.simulated_baseline_scenario: r for r in measured if r.kpi == kpi}
+        automated = {r.automated for r in mine.values()}
+        if len(automated) != 1 or set(mine) != set(BASELINE_SCENARIOS):
+            raise ValueError(f"{kpi}: a measured figure must be the same against every scenario")
+        first = mine[BASELINE_SCENARIOS[0]]
+        body.append(
+            (
+                f"`{kpi}` ({first.unit})",
+                _shown(first.automated, first.unit),
+                first.automated_basis,
+                *(_shown(mine[n].simulated_baseline, first.unit) for n in BASELINE_SCENARIOS),
+            )
+        )
     return _table(
         (
             "KPI",
             "Automated",
             "How the automated figure was obtained",
-            "Simulated baseline `central`",
-            "Simulated baseline `all_low`",
-            "Simulated baseline `all_high`",
+            *_scenario_columns(BASELINE_SCENARIOS),
         ),
-        (
+        body,
+    )
+
+
+def human_time_table(rows: Sequence[ComparisonRow]) -> str:
+    """Modelled human time, each scenario of the simulated baseline against both levels."""
+    modelled = [r for r in rows if r.automated_basis.startswith("modelled")]
+
+    def pick(kpi: str, level: str, scenario: str) -> ComparisonRow:
+        for r in modelled:
+            if (
+                r.kpi == kpi
+                and r.simulated_baseline_scenario == scenario
+                and r.automated_basis.startswith(f"modelled, {level} ")
+            ):
+                return r
+        raise KeyError(f"no modelled row {kpi!r} {level!r} {scenario!r}")
+
+    def hours_and_minutes(level: str, scenario: str) -> tuple[str, float, str, float]:
+        hours = pick("human_hours_total", level, scenario)
+        per = pick("human_minutes_per_submission", level, scenario)
+        return (
+            f"{hours.automated:.1f} h ({per.automated:.2f} min per submission)",
+            hours.automated,
+            f"{hours.simulated_baseline:.1f} h ({per.simulated_baseline:.2f} min per submission)",
+            hours.simulated_baseline,
+        )
+
+    body = []
+    for scenario in BASELINE_SCENARIOS:
+        low_text, low_hours, baseline_text, baseline_hours = hours_and_minutes("low", scenario)
+        high_text, high_hours, _, _ = hours_and_minutes("high", scenario)
+        body.append(
             (
-                f"`{r.kpi}` ({r.unit})",
-                _shown(r.automated, r.unit),
-                r.automated_basis,
-                _shown(r.simulated_baseline_central, r.unit),
-                _shown(r.simulated_baseline_all_low, r.unit),
-                _shown(r.simulated_baseline_all_high, r.unit),
+                f"`{scenario}`",
+                baseline_text,
+                low_text,
+                high_text,
+                f"{baseline_hours - low_hours:.1f} h / {baseline_hours - high_hours:.1f} h",
             )
-            for r in rows
+        )
+    return _table(
+        (
+            "Simulated baseline scenario",
+            "Simulated baseline",
+            "Automated, low assumptions",
+            "Automated, high assumptions",
+            "Modelled difference in hours, low / high (simulated baseline minus automated)",
         ),
+        body,
     )
 
 
@@ -425,14 +527,16 @@ def markdown_tables(
     rows: Sequence[KpiRow],
     comparison: Sequence[ComparisonRow],
     results: Sequence[FileResult],
+    baseline: BaselineModel,
     timing: TimingRecord | None,
 ) -> list[str]:
     """Every generated block of docs/evaluation/kpis.md, in the order the page shows them."""
     tables = [
         kpi_table(rows, timing),
         comparison_table(comparison),
+        human_time_table(comparison),
         human_assumptions_table(),
-        human_minutes_table(results),
+        human_minutes_table(results, baseline),
         detail_table(rows, "validation_pass_rate"),
         detail_table(rows, "rule_recall"),
         detail_table(rows, "uncatchable_recall"),
