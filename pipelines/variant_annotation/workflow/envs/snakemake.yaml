@@ -1,0 +1,14 @@
+# Environment that runs Snakemake itself and the end-to-end pipeline tests. Not a rule
+# environment: each rule has its own file in this folder. Linux or WSL2 only
+# (docs/decisions/0010). Kept out of the application's pyproject.toml.
+name: lsp-variant-snakemake
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - python=3.12
+  - snakemake-minimal=9.27.2 # workflow engine; minimal leaves out report and plot extras
+  - pydantic=2.* # the Snakefile validates config/config.yaml before building any job
+  - pyyaml=6.* # reads config/config.yaml
+  - pytest=9.* # tests/workflow/test_variant_pipeline.py

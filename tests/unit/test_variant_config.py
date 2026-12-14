@@ -40,6 +40,11 @@ def test_committed_config_is_valid() -> None:
     assert config.dataset.index_url == f"{config.dataset.vcf_url}.tbi"
     assert config.dataset.sample_metadata.name == "20130606_g1k_3202_samples_ped_population.txt"
     assert config.output_dir == "data/raw/variants"
+    assert (config.schema_version, config.config_version) == (2, "2.0.0")
+    assert config.filters.structural_variants == "set_aside"
+    assert config.filters.allowed_filter_values == [".", "PASS"]
+    frequency = config.filters.panel_allele_frequency
+    assert (frequency.min, frequency.max) == (None, None)
 
 
 def setting(*keys: str, value: object) -> Change:
@@ -55,7 +60,7 @@ def setting(*keys: str, value: object) -> Change:
 @pytest.mark.parametrize(
     ("change", "message"),
     [
-        (setting("schema_version", value=2), "schema_version"),
+        (setting("schema_version", value=1), "schema_version"),
         (setting("config_version", value="latest"), "config_version"),
         (setting("surprise", value=True), "Extra inputs"),
         (setting("region", "regoin", value=1), "Extra inputs"),
@@ -78,6 +83,21 @@ def setting(*keys: str, value: object) -> Change:
         (setting("output_dir", value="data/raw/../../src"), "relative path"),
         (setting("output_dir", value="/tmp/data/raw"), "relative path"),
         (setting("output_dir", value="C:/data/raw"), "relative path"),
+        (setting("region", "contig_length", value=30_400_000), "beyond contig_length"),
+        (setting("filters", "structural_variants", value="drop"), "structural_variants"),
+        (setting("filters", "min_quality", value=30), "Extra inputs"),
+        (setting("filters", "allowed_filter_values", value=[]), "at least 1 item"),
+        (setting("filters", "allowed_filter_values", value=["PASS", "PASS"]), "twice"),
+        (setting("filters", "allowed_filter_values", value=["PASS,."]), "allowed_filter_values"),
+        (setting("filters", "allowed_filter_values", value=["-e"]), "allowed_filter_values"),
+        (setting("filters", "panel_allele_frequency", "min", value=-0.1), "greater than or equal"),
+        (setting("filters", "panel_allele_frequency", "max", value=1.5), "less than or equal"),
+        (setting("filters", "panel_allele_frequency", "max", value="0.5"), "valid number"),
+        (setting("filters", "panel_allele_frequency", value={"min": 0.01}), "max"),
+        (
+            setting("filters", "panel_allele_frequency", value={"min": 0.6, "max": 0.4}),
+            "greater than",
+        ),
     ],
 )
 def test_invalid_values_are_rejected(tmp_path: Path, change: Change, message: str) -> None:
@@ -87,10 +107,11 @@ def test_invalid_values_are_rejected(tmp_path: Path, change: Change, message: st
         load_config(write(tmp_path, data))
 
 
-def test_missing_section_is_rejected(tmp_path: Path) -> None:
+@pytest.mark.parametrize("section", ["region", "filters"])
+def test_missing_section_is_rejected(tmp_path: Path, section: str) -> None:
     data = committed()
-    del data["region"]
-    with pytest.raises(ConfigError, match="region"):
+    del data[section]
+    with pytest.raises(ConfigError, match=section):
         load_config(write(tmp_path, data))
 
 

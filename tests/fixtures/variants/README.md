@@ -11,6 +11,10 @@ clinical information about anyone.
 | `chr22_30300000_30399999.7samples.vcf` | 282 records, 7 samples, GRCh38 | `00bba610aa9ed44e7a23fc6ee88dfd92bfb5fd4068c91f291622373adbd2fba6` |
 | `7samples_ped_population.txt` | Family, parents, sex and population of the 7 samples | `9060c2056b56cedcce11ae67852961128cca6eac4e8553d9a4383630025b4c5f` |
 
+`expected_outputs.sha256` lists content hashes of the pipeline's outputs for these two
+files and the committed config; see
+[the pipeline README](../../../pipelines/variant_annotation/README.md).
+
 ## Source
 
 - Collection: `1000G_2504_high_coverage` (IGSR), folder
@@ -83,4 +87,5 @@ this file.
 ## Rules
 
 Do not edit these files by hand. To change them, rerun the commands, update the
-checksums above, and update `tests/unit/test_variant_fixture.py`.
+checksums above, update `tests/unit/test_variant_fixture.py`, and rewrite
+`expected_outputs.sha256` from a fresh pipeline run.

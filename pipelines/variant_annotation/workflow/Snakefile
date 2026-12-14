@@ -1,0 +1,151 @@
+# Variant QC pipeline (Track C): validate the input, QC statistics, config-driven filtering.
+# Research and educational prototype. Not clinical decision support.
+#
+#   snakemake --snakefile pipelines/variant_annotation/workflow/Snakefile \
+#             --directory pipelines/variant_annotation --sdm conda --cores 2
+#
+# Without --config the input is the downloaded region. See ../README.md.
+
+import os
+import sys
+from pathlib import Path
+
+from snakemake.exceptions import WorkflowError
+
+PIPELINE = Path(workflow.basedir).resolve().parent
+REPO = PIPELINE.parents[1]
+SCRIPTS = PIPELINE / "workflow" / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+from variant_config import ConfigError, load_config
+
+
+# Results and .snakemake/ stay in folders git ignores even without --directory. Only that
+# option also moves Snakemake's log file there, which it opens before reading this line.
+workdir: str(PIPELINE)
+
+
+RUN_KEYS = ("pipeline_config", "input_vcf", "sample_table", "results_dir")
+if unknown := sorted(set(config) - set(RUN_KEYS)):
+    # A misspelt key would otherwise leave the run on the default input without a word.
+    raise WorkflowError(
+        f"unknown --config key(s): {', '.join(unknown)}. Known: {', '.join(RUN_KEYS)}"
+    )
+
+
+def local(value):
+    """A path from --config (relative to the repository root), as seen from the workdir.
+
+    Relative paths keep home folder names out of commands and tool reports.
+    """
+    path = Path(value)
+    return os.path.relpath(path if path.is_absolute() else REPO / path)
+
+
+CONFIG = local(config.get("pipeline_config", PIPELINE / "config" / "config.yaml"))
+try:
+    SETTINGS = load_config(Path(CONFIG))  # bad settings stop even a dry run
+except ConfigError as error:
+    raise WorkflowError(str(error))
+
+if ("input_vcf" in config) != ("sample_table" in config):
+    raise WorkflowError("give input_vcf and sample_table together, or neither")
+
+DOWNLOAD = f"{SETTINGS.output_dir}/{SETTINGS.region.slug}"
+VCF = local(config.get("input_vcf", f"{DOWNLOAD}/{SETTINGS.region.slug}.vcf.gz"))
+SAMPLES = local(
+    config.get("sample_table", f"{DOWNLOAD}/{SETTINGS.dataset.sample_metadata.name}")
+)
+RUN_NAME = Path(VCF).name.removesuffix(".gz").removesuffix(".vcf")
+RESULTS = local(config.get("results_dir", PIPELINE / "results" / RUN_NAME))
+
+VCF_REPORT = f"{RESULTS}/validation/vcf.json"
+SAMPLES_REPORT = f"{RESULTS}/validation/samples.json"
+INPUT_STATS = f"{RESULTS}/qc/input.stats.txt"
+FILTERED_STATS = f"{RESULTS}/qc/filtered.stats.txt"
+FILTERED = f"{RESULTS}/filtered/filtered.vcf.gz"
+STRUCTURAL = f"{RESULTS}/filtered/structural.vcf.gz"
+FILTER_REPORT = f"{RESULTS}/filtered/filter_report.json"
+
+
+def script(name):
+    """Scripts are rule inputs, so that editing one reruns its rule."""
+    return os.path.relpath(SCRIPTS / name)
+
+
+rule all:
+    input:
+        VCF_REPORT,
+        SAMPLES_REPORT,
+        INPUT_STATS,
+        FILTERED_STATS,
+        FILTERED,
+        STRUCTURAL,
+        FILTER_REPORT,
+
+
+rule validate_vcf:
+    input:
+        vcf=VCF,
+        config=CONFIG,
+        script=script("validate_vcf.py"),
+    output:
+        VCF_REPORT,
+    conda:
+        "envs/validate_vcf.yaml"
+    shell:
+        "python {input.script:q} --config {input.config:q} --vcf {input.vcf:q} "
+        "--report {output:q}"
+
+
+rule validate_samples:
+    input:
+        vcf=VCF,
+        samples=SAMPLES,
+        script=script("validate_samples.py"),
+    output:
+        SAMPLES_REPORT,
+    conda:
+        "envs/validate_samples.yaml"
+    shell:
+        "python {input.script:q} --vcf {input.vcf:q} --samples {input.samples:q} "
+        "--report {output:q}"
+
+
+rule qc_stats_input:
+    input:
+        vcf=VCF,
+        validated=[VCF_REPORT, SAMPLES_REPORT],
+    output:
+        INPUT_STATS,
+    conda:
+        "envs/qc_stats.yaml"
+    shell:
+        "bcftools stats --samples - {input.vcf:q} > {output:q}"
+
+
+use rule qc_stats_input as qc_stats_filtered with:
+    input:
+        vcf=FILTERED,
+        validated=[FILTER_REPORT],
+    output:
+        FILTERED_STATS,
+
+
+rule filter_variants:
+    input:
+        vcf=VCF,
+        config=CONFIG,
+        validated=[VCF_REPORT, SAMPLES_REPORT],
+        script=script("filter_variants.py"),
+    output:
+        filtered=FILTERED,
+        index=f"{FILTERED}.tbi",
+        structural=STRUCTURAL,
+        report=FILTER_REPORT,
+    conda:
+        "envs/filter_variants.yaml"
+    shell:
+        "python {input.script:q} --config {input.config:q} --vcf {input.vcf:q} "
+        "--filtered {output.filtered:q} --structural {output.structural:q} "
+        "--report {output.report:q}"
