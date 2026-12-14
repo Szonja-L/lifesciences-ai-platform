@@ -1,0 +1,9 @@
+kpi,unit,automated_basis,automated,simulated_baseline_central,simulated_baseline_all_low,simulated_baseline_all_high,note
+rule_recall,share,measured,1.0000,0.9147,0.9592,0.7367,"labels.csv, warnings included; not a blind first result (compared once in 5.1)"
+uncatchable_recall,share,measured,0.0000,0.5000,0.8000,0.1000,uncatchable_labels.csv; rule set v1 has no rule for these
+exceptions,submissions,measured,98,105.95,112.15,93.82,"VALIDATION_FAILED against expected rejections, which include uncatchable mistakes"
+manual_intervention_rate,share,measured,0.0000,1.0000,1.0000,1.0000,"simulated baseline is 100% by definition, not a result"
+human_hours_total,hours,"modelled, low human-time assumptions",0.00,91.49,28.78,236.48,"both sides modelled; a modelled difference, not an observed saving"
+human_minutes_per_submission,minutes per submission,"modelled, low human-time assumptions",0.00,27.45,8.63,70.94,"both sides modelled; a modelled difference, not an observed saving"
+human_hours_total,hours,"modelled, high human-time assumptions",33.53,91.49,28.78,236.48,"both sides modelled; a modelled difference, not an observed saving"
+human_minutes_per_submission,minutes per submission,"modelled, high human-time assumptions",10.06,27.45,8.63,70.94,"both sides modelled; a modelled difference, not an observed saving"

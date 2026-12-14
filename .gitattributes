@@ -7,3 +7,5 @@ evaluation/batches/** text eol=lf
 evaluation/baseline/** text eol=lf
 # The pipeline runs in Linux or WSL, and provenance records hash its config.
 pipelines/** text eol=lf
+# The committed KPI results are compared byte for byte with a fresh run.
+evaluation/kpis/** text eol=lf

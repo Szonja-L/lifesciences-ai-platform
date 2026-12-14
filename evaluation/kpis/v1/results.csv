@@ -1,0 +1,51 @@
+kpi,subset,measure,unit,value,numerator,denominator,note
+validation_pass_rate,all,measured,share,0.5100,102,200,
+validation_pass_rate,validated_holding_an_uncatchable_mistake,measured,share,0.1765,18,102,share of VALIDATED submissions
+validation_pass_rate,validated_holding_a_planted_rule_error,measured,share,0.0000,0,102,share of VALIDATED submissions
+status_agreement,all,measured,share,1.0000,200,200,final status equals expected_status in submissions.csv
+rule_recall,all,measured,share,1.0000,294,294,
+rule_recall,errors,measured,share,1.0000,271,271,
+rule_recall,warnings,measured,share,1.0000,23,23,
+rule_recall,level=file_header,measured,share,1.0000,54,54,
+rule_recall,level=cell_row,measured,share,1.0000,240,240,
+rule_recall,code=EMPTY_FILE,measured,share,1.0000,3,3,
+rule_recall,code=MALFORMED_CSV,measured,share,1.0000,5,5,
+rule_recall,code=NO_DATA_ROWS,measured,share,1.0000,4,4,
+rule_recall,code=TOO_MANY_ROWS,measured,share,1.0000,2,2,
+rule_recall,code=TOO_MANY_COLUMNS,measured,share,1.0000,2,2,
+rule_recall,code=MISSING_COLUMN,measured,share,1.0000,15,15,
+rule_recall,code=UNKNOWN_COLUMN,measured,share,1.0000,23,23,
+rule_recall,code=MISSING_VALUE,measured,share,1.0000,60,60,
+rule_recall,code=INVALID_TYPE,measured,share,1.0000,36,36,
+rule_recall,code=INVALID_VALUE,measured,share,1.0000,72,72,
+rule_recall,code=OUT_OF_RANGE,measured,share,1.0000,36,36,
+rule_recall,code=DUPLICATE_SAMPLE_ID,measured,share,1.0000,18,18,
+rule_recall,code=INCONSISTENT_REFERENCE,measured,share,1.0000,18,18,
+uncatchable_recall,all,measured,share,0.0000,0,30,
+uncatchable_recall,mutation=duplicate_variant_file,measured,share,0.0000,0,10,
+uncatchable_recall,mutation=duplicate_client_sample_label,measured,share,0.0000,0,10,
+uncatchable_recall,mutation=implausible_collection_year,measured,share,0.0000,0,10,
+false_positives,all,measured,issues,0,0,294,
+false_positives,unlabelled_location,measured,issues,0,0,294,
+false_positives,wrong_code,measured,issues,0,0,294,
+false_positives,extra_on_labelled,measured,issues,0,0,294,
+precision,all,measured,share,1.0000,294,294,matched issues over matched plus false positives
+severity_mismatches,all,measured,issues,0,0,294,matched issues whose severity differs from the label
+exceptions,validation_failed,measured,submissions,98,98,200,
+manual_intervention_rate,all,measured,share,0.0000,0,200,no VALIDATED or VALIDATION_FAILED from the engine; see processing_time.json for the run through the API
+processing_time_per_submission,all,recorded separately,seconds,,,,Measured through the API and database: processing_time.json.
+report_time_per_submission,all,not measurable,minutes,,,,The batch holds intake submissions only: no analysis result and no draft report exists (later phases). The validation report is a different thing and its time is not substituted.
+rework_rate,all,not measurable,share,,,,"The batch holds no corrected resubmissions, and the system does not link a new submission to the one it corrects."
+reviewer_time_per_report,all,not measurable,minutes,,,,"No report, review step or approval exists yet, and nobody was timed."
+human_minutes_automated_flow,low:total,modelled,minutes,0.0,,,low human-time assumptions (all assumed)
+human_minutes_automated_flow,low:status_check,modelled,minutes,0.0,,,low human-time assumptions (all assumed)
+human_minutes_automated_flow,low:exception,modelled,minutes,0.0,,,low human-time assumptions (all assumed)
+human_minutes_automated_flow,low:row_copy,modelled,minutes,0.0,,,low human-time assumptions (all assumed)
+human_minutes_automated_flow,low:needs_staff,modelled,minutes,0.0,,,low human-time assumptions (all assumed)
+human_minutes_automated_flow,low:per_submission,modelled,minutes per submission,0.00,,,low human-time assumptions (all assumed)
+human_minutes_automated_flow,high:total,modelled,minutes,2011.9,,,high human-time assumptions (all assumed)
+human_minutes_automated_flow,high:status_check,modelled,minutes,200.0,,,high human-time assumptions (all assumed)
+human_minutes_automated_flow,high:exception,modelled,minutes,980.0,,,high human-time assumptions (all assumed)
+human_minutes_automated_flow,high:row_copy,modelled,minutes,831.9,,,high human-time assumptions (all assumed)
+human_minutes_automated_flow,high:needs_staff,modelled,minutes,0.0,,,high human-time assumptions (all assumed)
+human_minutes_automated_flow,high:per_submission,modelled,minutes per submission,10.06,,,high human-time assumptions (all assumed)
