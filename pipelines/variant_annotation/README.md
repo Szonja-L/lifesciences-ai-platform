@@ -3,21 +3,116 @@
 **Research and educational prototype. Not clinical decision support: no diagnoses, no
 treatment recommendations, no controlled-access data.**
 
-So far this holds the first step only: fetching the input. The Snakemake rules come in
-task 3.3.
+It fetches the input, validates it, collects QC statistics and filters it. Annotation
+comes in task 3.4.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `config/config.yaml` | Versioned settings: source file, pinned checksums, region, output folder |
-| `workflow/envs/download.yaml` | Conda environment of the download step |
+| `config/config.yaml` | Versioned settings: source file, pinned checksums, region, filters, output folder |
+| `workflow/Snakefile` | The rules |
+| `workflow/envs/` | One conda environment per rule; `snakemake.yaml` runs Snakemake itself, `download.yaml` the download |
+| `workflow/scripts/validate_vcf.py`, `validate_samples.py` | Input checks |
+| `workflow/scripts/filter_variants.py` | Config-driven filtering with a count per filter |
+| `workflow/scripts/output_hashes.py` | Content hashes of the outputs |
+| `workflow/scripts/pipeline_io.py` | Helpers shared by the rules |
 | `workflow/scripts/variant_config.py` | Schema of the config |
 | `workflow/scripts/provenance.py` | Checksums, MD5 manifest, provenance record |
 | `workflow/scripts/download_region.py` | Command-line download of one region |
 
 Downloaded data goes below `data/raw/`, which git ignores. A tiny committed cut of it
 is in [tests/fixtures/variants/](../../tests/fixtures/variants/).
+
+## Run the pipeline (Linux or WSL2)
+
+Once, from the repository root: create the environment that runs Snakemake.
+
+```bash
+conda env create -f pipelines/variant_annotation/workflow/envs/snakemake.yaml
+conda activate lsp-variant-snakemake    # or put its bin/ and conda's condabin/ on PATH
+```
+
+On the committed fixture (the rule environments are built on the first run):
+
+```bash
+snakemake --snakefile pipelines/variant_annotation/workflow/Snakefile \
+  --directory pipelines/variant_annotation --sdm conda --cores 2 \
+  --config input_vcf=tests/fixtures/variants/chr22_30300000_30399999.7samples.vcf \
+           sample_table=tests/fixtures/variants/7samples_ped_population.txt
+```
+
+Without `--config` the input is the downloaded region below `data/raw/`. Add `--dry-run`
+to see the jobs without running them.
+
+| `--config` key | Meaning | Default |
+|---|---|---|
+| `input_vcf`, `sample_table` | Input, relative to the repository root; give both or neither | The downloaded region |
+| `results_dir` | Where outputs go | `pipelines/variant_annotation/results/<VCF name>/` |
+| `pipeline_config` | Another config file | `config/config.yaml` |
+
+Any other key is an error. Pass `--directory pipelines/variant_annotation` so that
+Snakemake's log stays in an ignored folder.
+
+If Miniforge was installed without `conda init`, nothing needs to be changed in the
+shell or the conda configuration:
+
+```bash
+export PATH=~/miniforge3/envs/lsp-variant-snakemake/bin:~/miniforge3/condabin:$PATH
+export CONDA_CHANNEL_PRIORITY=strict
+export SNAKEMAKE_CONDA_PREFIX=~/snakemake-conda   # keeps environments off a Windows drive
+```
+
+conda honours the priority variable, but Snakemake 9.27.2 still printed its warning
+about strict channel priority with it set.
+
+## Rules and outputs
+
+| Rule | Does | Output below the results folder |
+|---|---|---|
+| `validate_vcf` | Own checks with line numbers, then a full `bcftools view` parse | `validation/vcf.json` |
+| `validate_samples` | The sample table lists exactly the samples of the VCF | `validation/samples.json` |
+| `qc_stats_input`, `qc_stats_filtered` | `bcftools stats` with per-sample counts, before and after filtering | `qc/input.stats.txt`, `qc/filtered.stats.txt` |
+| `filter_variants` | Applies the config and counts what each filter removes | `filtered/filtered.vcf.gz` and `.tbi`, `filtered/structural.vcf.gz`, `filtered/filter_report.json` |
+
+A failed check stops the run and the later rules do not start. The pipeline asks for
+more than the VCF format does: one ALT allele per row, `INFO/SVTYPE` on every symbolic
+ALT, records sorted, on the configured contig and inside the configured region, and a
+contig length that matches `region.contig_length`. A `.vcf.gz` must be bgzip-compressed.
+
+## Filters
+
+Set in `config/config.yaml`; raise `config_version` when changing a value. Counts for the
+committed settings and the alternatives are in
+[ADR 0019](../../docs/decisions/0019-variant-qc-rules-filters-and-ci.md).
+
+| Setting | Committed value | On the fixture |
+|---|---|---|
+| `allowed_filter_values` | `[".", "PASS"]` | Removes 0 of 282 |
+| `structural_variants` | `set_aside` | Moves 5 to `structural.vcf.gz` |
+| `panel_allele_frequency.min` / `.max` | `null` / `null` | Off |
+
+The frequency is `INFO/AF` of the 3202-sample panel, not of the samples in the file.
+Records equal to a bound stay.
+
+## Tests
+
+On any system, with a fake bcftools: `pytest tests/unit`. With the real tools, in the
+Snakemake environment:
+
+```bash
+pytest --noconftest tests/workflow/test_variant_pipeline.py
+```
+
+It compares the fixture's outputs with `tests/fixtures/variants/expected_outputs.sha256`.
+After a deliberate change of fixture, filter settings, report layout or tool version,
+rewrite that file from a fresh fixture run:
+
+```bash
+python pipelines/variant_annotation/workflow/scripts/output_hashes.py \
+  pipelines/variant_annotation/results/chr22_30300000_30399999.7samples \
+  > tests/fixtures/variants/expected_outputs.sha256
+```
 
 ## Input
 
@@ -39,7 +134,7 @@ later steps:
   `<DEL>`. Some ordinary indels are also longer than 50 bp, so select by `SVTYPE`, not
   by length.
 
-## Run (Linux or WSL2)
+## Download the input (Linux or WSL2)
 
 Bioconda has no Windows packages, so this does not run on native Windows
 ([ADR 0010](../../docs/decisions/0010-workflow-engine.md)).

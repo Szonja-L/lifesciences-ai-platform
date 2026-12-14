@@ -54,7 +54,7 @@ MANIFEST = f"{VCF_NAME} {md5(PARENT)}\n{VCF_NAME}.tbi {md5(INDEX)}\n"
 
 def config_data(**region: object) -> dict[str, Any]:
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "config_version": "0.1.0",
         "dataset": {
             "collection": "toy",
@@ -71,7 +71,19 @@ def config_data(**region: object) -> dict[str, Any]:
             },
             "sample_metadata": {"file": "samples.txt", "sha256": hashlib.sha256(TABLE).hexdigest()},
         },
-        "region": {"contig": "chr22", "start": 100, "end": 200, "expected_records": 2} | region,
+        "region": {
+            "contig": "chr22",
+            "contig_length": 50818468,
+            "start": 100,
+            "end": 200,
+            "expected_records": 2,
+        }
+        | region,
+        "filters": {
+            "structural_variants": "set_aside",
+            "allowed_filter_values": [".", "PASS"],
+            "panel_allele_frequency": {"min": None, "max": None},
+        },
         "output_dir": "data/raw/variants",
     }
 

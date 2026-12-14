@@ -1,8 +1,9 @@
 """Schema of `config/config.yaml`, the versioned configuration of the variant pipeline.
 
-Every value that decides which bytes are downloaded and where they are written comes
-from this file, so it is validated strictly: unknown keys, malformed checksums, an
-oversized region or an output folder that git would track are all rejected.
+Every value that decides which bytes are downloaded, where they are written and which
+records are filtered out comes from this file, so it is validated strictly: unknown
+keys, malformed checksums, an oversized region, an output folder that git would track or
+filter settings that contradict each other are all rejected.
 """
 
 from pathlib import Path, PurePosixPath
@@ -12,6 +13,7 @@ import yaml
 from pydantic import (
     BaseModel,
     ConfigDict,
+    Field,
     PositiveInt,
     StringConstraints,
     ValidationError,
@@ -30,6 +32,9 @@ Sha256 = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 FileName = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]*$")]
 HttpsUrl = Annotated[str, StringConstraints(pattern=r"^https://[A-Za-z0-9._/-]+[A-Za-z0-9_-]$")]
 NonEmpty = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+# A VCF FILTER value. The pattern also keeps it safe as part of a bcftools argument.
+FilterValue = Annotated[str, StringConstraints(pattern=r"^(\.|[A-Za-z0-9_][A-Za-z0-9_.-]*)$")]
+Fraction = Annotated[float, Field(ge=0.0, le=1.0, strict=True)]
 
 
 class ConfigError(Exception):
@@ -113,6 +118,8 @@ class Region(_Strict):
     """A 1-based region with both ends included, as bcftools and tabix write it."""
 
     contig: Annotated[str, StringConstraints(pattern=r"^chr([1-9]|1[0-9]|2[0-2]|X)$")]
+    # Length of the contig in the genome build; the VCF header must declare the same.
+    contig_length: PositiveInt
     start: PositiveInt
     end: PositiveInt
     expected_records: PositiveInt | None = None
@@ -121,6 +128,8 @@ class Region(_Strict):
     def _bounded(self) -> Self:
         if self.end < self.start:
             raise ValueError("region end is before region start")
+        if self.end > self.contig_length:
+            raise ValueError("region end is beyond contig_length")
         length = self.end - self.start + 1
         if length > MAX_REGION_BP:
             raise ValueError(f"region is {length} bp long; the limit is {MAX_REGION_BP} bp")
@@ -136,11 +145,42 @@ class Region(_Strict):
         return f"{self.contig}_{self.start}_{self.end}"
 
 
+class AlleleFrequency(_Strict):
+    """Bounds on INFO/AF; `null` switches a bound off. Records equal to a bound stay."""
+
+    # Both keys must be written out, so that no threshold applies by omission.
+    min: Fraction | None
+    max: Fraction | None
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if self.min is not None and self.max is not None and self.min > self.max:
+            raise ValueError("min is greater than max, which would remove every record")
+        return self
+
+
+class Filters(_Strict):
+    # set_aside: records with INFO/SVTYPE go to a separate VCF instead of the kept one.
+    structural_variants: Literal["set_aside", "keep"]
+    # A record stays when its FILTER column holds one of these values.
+    allowed_filter_values: Annotated[list[FilterValue], Field(min_length=1)]
+    # INFO/AF as published describes the whole call set panel, not the samples in a file.
+    panel_allele_frequency: AlleleFrequency
+
+    @field_validator("allowed_filter_values")
+    @classmethod
+    def _unique(cls, values: list[str]) -> list[str]:
+        if len(set(values)) != len(values):
+            raise ValueError("lists a value twice")
+        return values
+
+
 class PipelineConfig(_Strict):
-    schema_version: Literal[1]
+    schema_version: Literal[2]
     config_version: Annotated[str, StringConstraints(pattern=r"^\d+\.\d+\.\d+$")]
     dataset: Dataset
     region: Region
+    filters: Filters
     output_dir: str
 
     @field_validator("output_dir")
