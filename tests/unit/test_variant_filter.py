@@ -186,6 +186,39 @@ def test_bad_filter_settings_stop_the_rule(
     assert not bcftools.commands and not run.out.exists()
 
 
+@pytest.mark.parametrize(
+    ("broken", "content"),
+    [("config", None), ("config", b""), ("vcf", None)],
+    ids=["missing-config", "empty-config", "missing-vcf"],
+)
+def test_missing_or_empty_input_stops_the_rule_before_any_tool_runs(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    broken: str,
+    content: bytes | None,
+) -> None:
+    # An empty VCF reaches bcftools, which refuses it; that is run for real in the pipeline test.
+    run = Run(tmp_path)
+    bad = tmp_path / "unusable.txt"
+    if content is not None:
+        bad.write_bytes(content)
+    inputs = {"config": CONFIG_PATH, "vcf": run.input} | {broken: bad}
+    arguments = ["--config", str(inputs["config"]), "--vcf", str(inputs["vcf"])]
+    for name, output in run.paths.items():
+        arguments += [f"--{name}", str(output)]
+    bcftools = FakeBcftools()
+    error = _clean_failure(main(arguments, run=bcftools), capsys)
+    assert "unusable.txt" in error
+    assert not bcftools.commands
+    assert not run.out.exists() or not list(run.out.iterdir())
+
+
+def _clean_failure(code: int, capsys: pytest.CaptureFixture[str]) -> str:
+    error = capsys.readouterr().err
+    assert code == 1 and error.startswith("error: ") and "Traceback" not in error
+    return error
+
+
 # ------------------------------------------------------------ output hashes
 
 

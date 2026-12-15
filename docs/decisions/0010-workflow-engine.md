@@ -31,8 +31,8 @@ The blocker is the tools, not Snakemake. Bioconda, where `bcftools` comes from, 
 
 | Route | Use | Notes |
 |---|---|---|
-| **WSL2 (Ubuntu), recommended** | Local development and full runs | Snakemake and conda/pixi installed inside WSL, as the Snakemake docs describe [W1]. Clone the repository inside the WSL file system (`~/...`), not under `/mnt/c/`. Reading files across the Windows boundary is slower, and Windows line endings can break shell scripts. The performance point is a general WSL property not checked against a source in this task (**unverified**) |
-| Docker image with Snakemake and conda inside | Alternative if WSL2 is not available | Snakemake's per-rule `container:` support runs through Apptainer [W2], which Docker Desktop on Windows does not provide. So this route runs the **whole** workflow inside one Linux container, with conda doing per-rule environments inside it. Not tried (**unverified**) |
+| **WSL2 (Ubuntu), recommended** | Local development and full runs | Snakemake and conda/pixi installed inside WSL, as the Snakemake docs describe [W1]. Clone the repository inside the WSL file system (`~/...`), not under `/mnt/c/`. Reading files across the Windows boundary is slower, and Windows line endings can break shell scripts. The performance point is a general WSL property not checked against a source in this task (**unverified**); measured on 2026-12-15, see [ADR 0025](0025-windows-route-wsl2-only.md) |
+| Docker image with Snakemake and conda inside | Alternative if WSL2 is not available | Snakemake's per-rule `container:` support runs through Apptainer [W2], which Docker Desktop on Windows does not provide. So this route runs the **whole** workflow inside one Linux container, with conda doing per-rule environments inside it. **Not supported** since 2026-12-15, never run: [ADR 0025](0025-windows-route-wsl2-only.md) |
 | GitHub Actions, `ubuntu-latest` | CI | Native Linux, so Bioconda works. The tiny fixture runs here (phase gate) |
 | Native Windows | Not supported | Bioconda has no Windows packages [W4]. Snakemake's own docs describe only WSL for Windows [W1] |
 

@@ -259,3 +259,58 @@ def test_samples_rule_exit_code(tmp_path: Path, table: Path | None, expected: in
     arguments = ["--vcf", str(VCF), "--samples", str(table or tmp_path / "absent.txt")]
     assert samples_main([*arguments, "--report", str(report)]) == expected
     assert report.exists() == (expected == 0)
+
+
+# ------------------------------------------------ missing and empty input files
+
+
+def clean_failure(code: int, capsys: pytest.CaptureFixture[str]) -> str:
+    """The rule said why in one `error:` line (no traceback) and returned 1."""
+    error = capsys.readouterr().err
+    assert code == 1 and error.startswith("error: ") and "Traceback" not in error
+    return error
+
+
+def unusable(tmp_path: Path, content: bytes | None) -> Path:
+    """A file that does not exist (None) or is empty (b"")."""
+    path = tmp_path / "unusable.txt"
+    if content is not None:
+        path.write_bytes(content)
+    return path
+
+
+MISSING_OR_EMPTY = pytest.mark.parametrize("content", [None, b""], ids=["missing", "empty"])
+
+
+@MISSING_OR_EMPTY
+def test_vcf_rule_stops_on_a_missing_or_empty_vcf(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], content: bytes | None
+) -> None:
+    commands: list[list[str]] = []
+    code = run_vcf_rule(tmp_path, unusable(tmp_path, content), commands, fail=False)
+    error = clean_failure(code, capsys)
+    assert ("unusable.txt" in error) == (content is None)
+    assert not (tmp_path / "out/vcf.json").exists() and commands == []
+
+
+@MISSING_OR_EMPTY
+def test_vcf_rule_stops_on_a_missing_or_empty_config(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], content: bytes | None
+) -> None:
+    report = tmp_path / "out/vcf.json"
+    arguments = ["--config", str(unusable(tmp_path, content)), "--vcf", str(VCF)]
+    code = vcf_main([*arguments, "--report", str(report)], run=lambda command: "")
+    clean_failure(code, capsys)
+    assert not report.exists()
+
+
+@MISSING_OR_EMPTY
+@pytest.mark.parametrize("broken", ["vcf", "table"])
+def test_samples_rule_stops_on_a_missing_or_empty_input(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], broken: str, content: bytes | None
+) -> None:
+    inputs = {"vcf": VCF, "table": TABLE} | {broken: unusable(tmp_path, content)}
+    report = tmp_path / "samples.json"
+    arguments = ["--vcf", str(inputs["vcf"]), "--samples", str(inputs["table"])]
+    clean_failure(samples_main([*arguments, "--report", str(report)]), capsys)
+    assert not report.exists()

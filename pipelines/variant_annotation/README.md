@@ -16,6 +16,7 @@ Consequences are predictions from gene models, not clinical interpretations.
 |---|---|
 | `config/config.yaml` | Versioned settings: source file, pinned checksums, region, filters, output folder |
 | `workflow/Snakefile` | The rules |
+| `windows-wsl2.md` | The one route on Windows 11: WSL2, Miniforge, Snakemake environment, fixture run, tests |
 | `workflow/envs/` | One conda environment per rule; `snakemake.yaml` runs Snakemake itself, `download.yaml` the download |
 | `workflow/scripts/validate_vcf.py`, `validate_samples.py` | Input checks |
 | `workflow/scripts/filter_variants.py` | Config-driven filtering with a count per filter |
@@ -68,13 +69,17 @@ downloaded reference below `data/raw/reference/` (see the two download sections)
 Any other key is an error. Pass `--directory pipelines/variant_annotation` so that
 Snakemake's log stays in an ignored folder.
 
-If Miniforge was installed without `conda init`, nothing needs to be changed in the
-shell or the conda configuration:
+**On Windows 11:** [windows-wsl2.md](windows-wsl2.md) is the one route, from installing WSL2 to a
+passing fixture run ([ADR 0025](../../docs/decisions/0025-windows-route-wsl2-only.md)). Clone the
+repository inside Ubuntu, not below `/mnt/c/`.
+
+If Miniforge was installed without `conda init`, nothing needs to be changed in the shell or the
+conda configuration. Load the three variables in each terminal (the note explains them):
 
 ```bash
-export PATH=~/miniforge3/envs/lsp-variant-snakemake/bin:~/miniforge3/condabin:$PATH
+export PATH="$HOME/miniforge3/envs/lsp-variant-snakemake/bin:$HOME/miniforge3/condabin:$PATH"
 export CONDA_CHANNEL_PRIORITY=strict
-export SNAKEMAKE_CONDA_PREFIX=~/snakemake-conda   # keeps environments off a Windows drive
+export SNAKEMAKE_CONDA_PREFIX="$HOME/.snakemake-conda"   # keeps environments off a Windows drive
 ```
 
 conda honours the priority variable, but Snakemake 9.27.2 still printed its warning
@@ -153,14 +158,22 @@ another release means new pins, a new `config_version` and new expected hashes.
 
 ## Tests
 
-On any system, with a fake bcftools: `pytest tests/unit`. With the real tools, in the
+Two layers (task 3.6). On any system, with a fake bcftools: `pytest tests/unit` runs each
+script's tests, including a missing and an empty file for every input of every script (each must
+end in one `error:` line, no traceback, no output left behind). With the real tools, in the
 Snakemake environment:
 
 ```bash
 pytest --noconftest tests/workflow/test_variant_pipeline.py
 ```
 
-It compares the fixture's outputs with `tests/fixtures/variants/expected_outputs.sha256`.
+That file runs the fixture, then **each rule alone** through Snakemake (`--allowed-rules`) from
+only the files it declares as inputs, copied from the full run, and compares what it wrote with the
+committed hashes. It also checks that a rule given an empty file fails with a message and leaves
+no output; the two `qc_stats` rules have no script, so this is their only test. The table
+`RULE_FILES` in the test file lists each rule's inputs and outputs and must follow the Snakefile.
+
+The full run is compared with `tests/fixtures/variants/expected_outputs.sha256`.
 Three outputs depend on the machine's environment and are hashed without it: in
 `provenance/manifest.json` the `tool_versions` object, and in `report/report.html` the block
 between `<!-- hash-exclude:start -->` and `<!-- hash-exclude:end -->`; the comment lines of the

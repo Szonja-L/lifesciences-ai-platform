@@ -289,6 +289,8 @@ def load_config(path: Path) -> PipelineConfig:
         data = yaml.safe_load(text)
     except yaml.YAMLError as error:
         raise ConfigError(f"config {path} is not valid YAML: {error}") from error
+    if data is None:  # an empty file; the validation text below would only list every section
+        raise ConfigError(f"config {path} is empty")
     try:
         return PipelineConfig.model_validate(data)
     except ValidationError as error:

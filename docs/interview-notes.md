@@ -169,3 +169,11 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 - Trade-off: `tool_versions` in the manifest and a marked block in the report are left out of the hash comparison, because library versions float within their pins; a tool upgrade is still caught through the VCFs and statistics.
 - Would break otherwise: hashing the tool versions would make the identical-rerun test fail between a cached and a fresh CI environment, while hashing nothing from the manifest would let a changed config pass unnoticed.
 - Interviewer question: "How do you know a rerun is really identical?" Content hashes of decompressed outputs, taken after removing only what depends on the machine, are compared with a committed file in CI; the removed parts are named in the ADR and recorded separately.
+
+### 3.6 Per-rule tests and the Windows route (2026-12-15)
+
+- Built: tests that run each of the nine Snakemake rules alone from only its declared inputs and compare its outputs with the committed hashes, missing and empty input cases for every script, real-bcftools failure tests, `windows-wsl2.md` run in a throwaway Ubuntu distribution, ADR 0025.
+- Why: the full-run hash test cannot say which rule is wrong or whether a rule needs a file it never declared; staging only the declared inputs and running `--allowed-rules` makes both visible, and the `qc_stats` rules, which are one shell line, get their only test this way.
+- Trade-off: the table `RULE_FILES` repeats each rule's inputs and outputs from the Snakefile, in exchange for a plain test; a test checks that the outputs cover all 15 hashed files, but a changed input list must still be edited by hand.
+- Would break otherwise: if the note had been written from the machine that already had everything installed, a missing step (for example the environment variables living only in my shell) would only show on someone else's computer; the clean distribution found none, because the steps were run from the note's own code blocks.
+- Interviewer question: "Why not just containerise it?" On Windows, Docker Desktop itself runs on WSL2, so a container adds a file nobody tests in CI without helping anyone who cannot use WSL; I recorded it as not supported and what would reopen it.

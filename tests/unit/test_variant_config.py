@@ -154,9 +154,18 @@ def test_missing_file(tmp_path: Path) -> None:
         load_config(tmp_path / "absent.yaml")
 
 
-@pytest.mark.parametrize("text", ["region: [unclosed", "- just\n- a list\n", ""])
+@pytest.mark.parametrize("text", ["region: [unclosed", "- just\n- a list\n"])
 def test_unusable_text(tmp_path: Path, text: str) -> None:
     path = tmp_path / "config.yaml"
     path.write_text(text, encoding="utf-8")
     with pytest.raises(ConfigError):
         load_config(path)
+
+
+@pytest.mark.parametrize("text", ["", "# only a comment\n"])
+def test_empty_file_says_so_in_one_line(tmp_path: Path, text: str) -> None:
+    path = tmp_path / "config.yaml"
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(ConfigError, match="is empty") as caught:
+        load_config(path)
+    assert "\n" not in str(caught.value)
