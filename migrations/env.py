@@ -9,7 +9,9 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import Connection
 
-import lifesciences_platform.workflows.models  # noqa: F401  (registers the tables on Base)
+# Imported for their side effect: each registers its tables on Base.
+import lifesciences_platform.common.llm.models
+import lifesciences_platform.workflows.models  # noqa: F401
 from lifesciences_platform.common.config import get_settings
 from lifesciences_platform.common.db import Base, create_db_engine, database_url_from
 

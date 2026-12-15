@@ -38,6 +38,14 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 
 ## Phase 2
 
+### 2.3 LLMClient (2026-12-15)
+
+- Built: one entry point for every Claude call, with a content-hash response cache, a per-call cost log in Postgres (migration 0002), a monthly EUR cap that fails closed, versioned prompt files and an explicit outcome for every `stop_reason`; ADR 0014. First live call: 383 input and 50 output tokens on Haiku 5.5, 0.000063 USD; the repeat came from the cache at 0.
+- Why: later tasks spend real money in bulk, so budget, provenance and caching must not depend on each caller remembering them.
+- Trade-off: before each call the budget reserves a worst-case cost (UTF-8 bytes plus `max_tokens`), about 3-4 times a real call, so the cap is reached early rather than late.
+- Would break otherwise: with the SDK's `messages.parse()`, a refusal or truncation raises before the usage is read, so billed calls would be missing from the cost log; the client uses `create()` with the same schema and validates afterwards.
+- Interviewer question: "Why an advisory lock around the budget check?" Two processes could each see room under the cap and both spend it. The transaction-scoped Postgres lock makes check-and-reserve atomic across processes on one database.
+
 ### Phase 2 planning (2026-12-04)
 
 - Built: twelve task blocks for document intelligence, ordered by dependency, with numbering rules for migrations and ADRs, a spend ceiling per API task and the points where the work waits on my own labelling and judging.
@@ -45,6 +53,14 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 - Trade-off: the corpus is split into 15 development and 30 test papers, so fewer papers are measured, in exchange for prompts that are never tuned on the papers that score them.
 - Would break otherwise: asking the API for citations and a structured schema in one request returns a 400, so extraction checks its page evidence in code and native citations are kept for question answering.
 - Interviewer question: "How did you keep LLM costs under control?" Every call goes through one client that refuses to run without a monthly cap and logs tokens and cost per call, and each task has a ceiling estimated from measured page counts. The cache makes re-runs free, and bulk runs use the Batch API at half price.
+
+### 2.1 Paper corpus (2026-12-03)
+
+- Built: a hand-edited list of PMC ids that a script turns into a pinned manifest of 45 CC BY papers (licence, DOI, SHA-256), plus a download script that verifies every file.
+- Why: a licence counts only when the publisher's XML, PMC's metadata and the DOI registry do not disagree, and every bibliographic field comes from a source, so nothing is assumed or typed from memory.
+- Trade-off: strict rules reject a whole build if one paper is unclear, in exchange for a corpus that never changes without a visible edit.
+- Would break otherwise: reading any licence tag in the XML would let a reused figure's CC BY block stand in for the article's own licence.
+- Interviewer question: "Why commit checksums instead of the PDFs?" The repository stays small and redistributes nothing, while the SHA-256 proves that my evaluation numbers refer to exactly these files. If a file changes upstream the download fails, and accepting the new version is a deliberate, reviewable rebuild.
 
 ## Phase 1
 

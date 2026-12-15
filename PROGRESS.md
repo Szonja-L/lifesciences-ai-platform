@@ -8,7 +8,7 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 
 ## Current task
 
-3.5 Summary tables, HTML report, provenance manifest: done on `task/3.5-report` (pull request to open; CI not yet seen); 3.4 is merged (pull request #5, a4681fb); next Track C task 3.6. Phase 2 task 2.3 is unchanged: code and ADR 0014 on `task/2.3-llmclient` (4fea9ae, pushed, not merged); the live smoke call waits on Szonja's three actions (key, console spend limit, key in `.env` only); state in `docs/handoff/2.3.md` on that branch.
+3.5 Summary tables, HTML report, provenance manifest: done on `task/3.5-report` (pull request #8, not merged); 3.4 is merged (pull request #5, a4681fb); next Track C task 3.6. Phase 2: 2.1 and 2.3 are merged; next is 2.2.
 
 ## Done
 
@@ -36,16 +36,19 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 | 3.3 Variant validation, QC statistics, config-driven filtering, per-rule environments, pipeline CI job (ADR 0019), run ahead of Phase 3 planning; merged through pull request #3 (68a905e) on 2026-12-14 | 2026-12-05 | eec3aee | |
 | 3.3 handoff applied to the shared files; pull request #4 merged by Claude at Szonja's request (7a546e7) | 2026-12-15 | 204c46d | |
 | 3.4 Annotation with `bcftools csq` against Ensembl release 116, reference download with BSD sum and SHA-256 checks, committed reference cut for CI (ADR 0022); merged through pull request #5 (a4681fb) | 2026-12-15 | a57c573 | |
-| 3.5 Summary tables, provenance manifest, HTML report (Jinja), `report.yaml` environment, hashes of the new outputs (ADR 0023) | 2026-12-15 | this commit | |
+| 2.3 LLMClient: cache, cost log (migration 0002), fail-closed EUR budget, versioned prompts, ADR 0014; live smoke call 0.000063 USD, repeat a cache hit at 0 | 2026-12-15 | e9e2136 | |
+| 2.3 merged through pull request #6 (CI green); shared database upgraded to 0002 | 2026-12-15 | d547a79 | |
+| 2.1 Paper corpus (45 CC BY papers, pinned manifest, download script), ADR 0012; run ahead of Phase 1 closing; merged through a pull request on 2026-12-15 | 2026-12-03 | 760c3b6 | |
+| 3.5 Summary tables, provenance manifest, HTML report (Jinja), `report.yaml` environment, hashes of the new outputs (ADR 0023) | 2026-12-15 | 564d9d4 | |
 
 ## Next task
 
-Track C: 3.6 per-rule tests and the Windows note (Sonnet), after the 3.5 pull request is merged. Phase 2: after 2.3, 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the branches on 2026-12-15, against `main` at 68a905e (read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
+Track C: 3.6 per-rule tests and the Windows note (Sonnet), after the 3.5 pull request is merged. Phase 2: 2.2 PDF ingestion (Sonnet). 2.1 and 2.3 are merged and the shared database is at 0002. State of the branches on 2026-12-15, against `main` at 68a905e (read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
 
 | Branch (worktree `../lsp-task-*`) | Head | Behind / ahead | Checks after the merge |
 |---|---|---|---|
-| `task/2.1-corpus` | b2bc31f, pushed | 3 / 3 | ruff, mypy clean; 391 tests passed locally |
-| `task/2.3-llmclient` | 4fea9ae, pushed | 3 / 4 | run by its own session; not rechecked here |
+| `task/2.1-corpus` | merged 2026-12-15 | - | CI green on its pull request |
+| `task/2.3-llmclient` | merged 2026-12-15 (pull request #6, d547a79) | - | CI green on its pull request |
 | `task/5.1-batch` (pull request #1) | c464fd3, pushed | 3 / 4 | ruff, mypy clean; 323 passed locally; CI green |
 | `task/5.2-baseline` | e231fd7, pushed | 3 / 5 | ruff, mypy clean; 355 passed locally |
 | `task/5.3-kpis` | 5406b30 | 4 / 7 | not rechecked |
@@ -64,7 +67,10 @@ Track C: 3.6 per-rule tests and the Windows note (Sonnet), after the 3.5 pull re
 - LinkedIn post for month 1: Szonja posts it herself (text in `docs/evidence/month-1-linkedin.md`, GIF `month-1.gif`). Not posted as far as this file knows.
 - Job Scout records the new tools at `touched` depth, so the two stored CV bullets are flagged for a check before first use. Raise the depth once the service and CI can be explained in an interview.
 - Mentor conversation (plan section 3): date not yet booked. Until it happens, corpus topic, document language (English) and sample documents stay provisional. Mentor review 1 (task 2.12) also needs a date.
-- Before the 2.3 live call: API key, spend limit in the Anthropic console, key in `.env` only; also `LLM_MONTHLY_BUDGET_EUR` (suggested 20) and `LLM_EUR_PER_USD` from a source you choose.
+- API spend so far in Phase 2: 0.000063 USD (one 2.3 smoke call, `llm_calls` in `lifesciences_llm`). The API key expires about 2027-01-14; create a new one before 2.4.
+- The cost log stores a failed call's error class and HTTP status only, so a billing refusal ("credit balance too low") looks the same as a malformed request. Also store the API's error type and message (Anthropic's text, not document text)? Small change for 2.4 or 2.6.
+- Anthropic console spend limit: 10 USD a month (set by Szonja on 2026-12-15).
+- 2.1 corpus: skim the titles in `data/README.md` and swap any paper you could not label confidently (they were selected from titles and listing details, not read). Topic stays provisional until the mentor conversation.
 - Phase 2 time: skim the 2.1 corpus titles; about 10 hours of labelling after 2.5; 50 questions after 2.9; judging 100 answers after 2.10.
 - `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken. Renumber when Phase 4 is planned (next free: 0024).
 - A semicolon-separated file fails with `MISSING_COLUMN` errors that never mention the separator (`docs/evaluation/intake-mvp.md`). Worth a future task?
@@ -106,6 +112,10 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - 3.5 in WSL2 on 2026-12-15: fixture run 256 s including building the new `report` environment; `tests/workflow/test_variant_pipeline.py` 18 passed in 407 s (165 s in an earlier run, the machine is uneven).
 - This machine's time zone is UTC+8 (W. Australia Standard Time); provenance times are UTC.
 - On 2026-12-05 the first full test run on the merged 2.1 branch had 7 errors in `tests/integration/test_db.py`; they did not recur alone or in a full rerun (391 passed). Cause not established.
+- 2.1 ran on Sonnet 5.5 as the block says. Database tests were skipped in that session (no DATABASE_URL in the worktree).
+- Corpus PDFs live in `data/raw/corpus/` (git-ignored, about 168 MiB); each checkout fetches its own with `python scripts/download_corpus.py`.
+- 2.3 ran on Opus 5.5: the block names Opus because every later API call goes through this client, so budget and cache logic must be right.
+- The Anthropic account was on the free evaluation plan, which does not allow API calls: the first live call got HTTP 400 "credit balance too low" (logged as `failed`, 0 cost) until funds were added.
 - Naming Clementine: on 2026-12-05 Szonja confirmed that the README keeps naming them.
 - The evidence 1 browser check used Playwright with the installed Edge, in a throwaway environment outside the repository (not a project dependency), against a temporary database that was dropped afterwards.
 - WSL2 (Ubuntu 24.04, user root): Miniforge in /root/miniforge3, installed without `conda init`, so call /root/miniforge3/bin/conda. Environment lsp-variant-download holds bcftools 1.25.
