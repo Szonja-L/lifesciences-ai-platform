@@ -1,0 +1,11 @@
+{
+  "cpu_model": "Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz",
+  "filesystem_of_repository": "ext2/ext3",
+  "git_commit": "20bad005e924551c4b29bb84295c0d2056ad2767",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "logical_cpus": 8,
+  "memory_total_kb": 8017568,
+  "python": "3.12.16",
+  "repository_path": "/root/lsp-3.7",
+  "snakemake": "9.27.2"
+}
