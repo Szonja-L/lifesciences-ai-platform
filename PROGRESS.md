@@ -8,7 +8,7 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 
 ## Current task
 
-2.3 LLMClient (Opus 5.5): code and ADR 0014 are on `task/2.3-llmclient` (4fea9ae, pushed, not merged); state in `docs/handoff/2.3.md` on that branch. Left: the live smoke call, which waits on Szonja's three actions (key, console spend limit, key in `.env` only). Other sessions had uncommitted work in the 3.3 and 5.3 worktrees on 2026-12-06.
+3.4 Annotation rule (Opus 5.5), next after the 3.3 housekeeping commit. Phase 2 task 2.3 is unchanged: code and ADR 0014 on `task/2.3-llmclient` (4fea9ae, pushed, not merged); the live smoke call waits on Szonja's three actions (key, console spend limit, key in `.env` only); state in `docs/handoff/2.3.md` on that branch.
 
 ## Done
 
@@ -32,23 +32,26 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 | 3.2 Variant region download, config schema, pipeline layout, fixture VCF (ADR 0011), run ahead of Phase 1 | 2026-12-04 | 0ae664d | |
 | Evidence 1 follow-up: scripted browser check (closes the open 1.5 item), screenshot, demo GIF | 2026-12-05 | 48ce828 | |
 | Release 0.1.1: dependency limit, version bump, changelog (tag after green CI) | 2026-12-05 | 4edcbd6 | v0.1.1 |
-| `main` (v0.1.1) merged into branches 2.1, 5.1, 5.2; 2.3 by its own session; month 1 CV bullets stored in Job Scout | 2026-12-06 | this commit | |
+| `main` (v0.1.1) merged into branches 2.1, 5.1, 5.2; 2.3 by its own session; month 1 CV bullets stored in Job Scout | 2026-12-06 | 572b52f | |
+| 3.3 Variant validation, QC statistics, config-driven filtering, per-rule environments, pipeline CI job (ADR 0019), run ahead of Phase 3 planning; merged through pull request #3 (68a905e) on 2026-12-14 | 2026-12-05 | eec3aee | |
 
 ## Next task
 
-After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the branches on 2026-12-06, against `main` at 4edcbd6 (read again before relying on it):
+After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the branches on 2026-12-15, against `main` at 68a905e (read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
 
 | Branch (worktree `../lsp-task-*`) | Head | Behind / ahead | Checks after the merge |
 |---|---|---|---|
-| `task/2.1-corpus` | b2bc31f, pushed | 0 / 3 | ruff, mypy clean; 391 tests passed locally |
-| `task/2.3-llmclient` | 4fea9ae, pushed | 0 / 4 | run by its own session; not rechecked here |
-| `task/5.1-batch` (pull request #1) | c464fd3, pushed | 0 / 4 | ruff, mypy clean; 323 passed locally; CI green |
-| `task/5.2-baseline` | e231fd7, pushed | 0 / 5 | ruff, mypy clean; 355 passed locally |
+| `task/2.1-corpus` | b2bc31f, pushed | 3 / 3 | ruff, mypy clean; 391 tests passed locally |
+| `task/2.3-llmclient` | 4fea9ae, pushed | 3 / 4 | run by its own session; not rechecked here |
+| `task/5.1-batch` (pull request #1) | c464fd3, pushed | 3 / 4 | ruff, mypy clean; 323 passed locally; CI green |
+| `task/5.2-baseline` | e231fd7, pushed | 3 / 5 | ruff, mypy clean; 355 passed locally |
+| `task/5.3-kpis` | 5406b30 | 4 / 7 | not rechecked |
+| `task/5.4-dashboard` | 5406b30 | 4 / 7 | not rechecked |
 
-- Proposed merge order (Szonja merges, each through a pull request so CI runs, with a merge commit so the recorded hashes stay valid): 3.1 and 3.2 went first, together, through pull request #2; then 2.1, then 5.1 (pull request #1; `.gitattributes` conflict with 3.2: keep both lines), then 2.3 once committed and brought up to date with `main`. Paste each `docs/handoff/*.md` into the shared files, then delete it.
-- ADR numbers: 0009-0013 used on branches; 0014-0018 reserved for Phase 2 (see `prompts/phase-2.md`); other sessions start at 0019 (5.2 uses 0020).
+- Proposed merge order (Szonja merges, each through a pull request so CI runs, with a merge commit so the recorded hashes stay valid): 3.1 and 3.2 went first, together, through pull request #2; 3.3 went through pull request #3 (merged 2026-12-14); then 2.1, then 5.1 (pull request #1; `.gitattributes` conflict with 3.2: keep both lines), then 2.3 once committed and brought up to date with `main`. Paste each `docs/handoff/*.md` into the shared files, then delete it.
+- ADR numbers: 0012 (2.1), 0013 (5.1), 0014 (2.3) on branches; 0015-0018 reserved for Phase 2 (see `prompts/phase-2.md`); 0019 is 3.3's (on `main`); 0020 and 0021 are on the 5.2 and 5.3 branches; next free: 0022 (task 3.4).
 - Migrations: 2.3 owns 0002, 2.2 takes 0003, then each task takes the next number from `main`. The 2.3 worktree uses its own database `lifesciences_llm` (at 0002); the shared `lifesciences` is at 0001 and is upgraded only from `main`.
-- The 3.1 and 3.2 handoff notes are already in the shared files. `docs/handoff/3.2.md` stays until task 3.3 (Sonnet) has read it.
+- The 3.1, 3.2 and 3.3 handoff notes are in the shared files and their files are deleted.
 
 ## Open questions for Szonja
 
@@ -60,12 +63,12 @@ After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the
 - Mentor conversation (plan section 3): date not yet booked. Until it happens, corpus topic, document language (English) and sample documents stay provisional. Mentor review 1 (task 2.12) also needs a date.
 - Before the 2.3 live call: API key, spend limit in the Anthropic console, key in `.env` only; also `LLM_MONTHLY_BUDGET_EUR` (suggested 20) and `LLM_EUR_PER_USD` from a source you choose.
 - Phase 2 time: skim the 2.1 corpus titles; about 10 hours of labelling after 2.5; 50 questions after 2.9; judging 100 answers after 2.10.
-- `prompts/phase-3.md` calls the Track C records "ADR 0005" and "ADR 0006"; they are 0009 and 0010. `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken. Renumber when those phases are planned (next free: 0019).
+- `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken. Renumber when Phase 4 is planned (next free: 0022).
 - A semicolon-separated file fails with `MISSING_COLUMN` errors that never mention the separator (`docs/evaluation/intake-mvp.md`). Worth a future task?
 - PROJECT_PLAN.md section 19 (status tracker) is out of date.
 - ADR 0009 and 0010 are "proposed": accept them, or say what to change.
 - Should one run with `--verify-parent-md5` (streams the 425 MB chr22 file, saves nothing) be recorded before Phase 3 closes? It has not been run.
-- WSL runs as root by default. Create a normal user before 3.3 installs more there?
+- WSL still runs as root: task 3.3 stayed on root. Create a normal user later? It needs its own Miniforge; the environments rebuild from the committed files.
 
 ## Blockers
 
@@ -88,12 +91,15 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - 1.7 ran on Sonnet 5.5 as the block says.
 - 3.1 ran on Opus 5.5: the block names Opus because the dataset and engine choices fix the shape of Track C.
 - 3.2 ran on Sonnet 5.5 as the task table says.
+- 3.3 ran on Sonnet 5.5 as the task table says.
+- WSL2: environment lsp-variant-snakemake (snakemake-minimal 9.27.2) in /root/miniforge3; rule environments in /root/.snakemake-conda (set with SNAKEMAKE_CONDA_PREFIX, 733 MB on 2026-12-05). Still no conda init and still user root.
+- CI on 68a905e: `pipeline` job 92 s, `check` job 75 s.
 - On 2026-12-05 the first full test run on the merged 2.1 branch had 7 errors in `tests/integration/test_db.py`; they did not recur alone or in a full rerun (391 passed). Cause not established.
 - Naming Clementine: on 2026-12-05 Szonja confirmed that the README keeps naming them.
 - The evidence 1 browser check used Playwright with the installed Edge, in a throwaway environment outside the repository (not a project dependency), against a temporary database that was dropped afterwards.
 - WSL2 (Ubuntu 24.04, user root): Miniforge in /root/miniforge3, installed without `conda init`, so call /root/miniforge3/bin/conda. Environment lsp-variant-download holds bcftools 1.25.
 - Phase 2 planning ran on Opus 5.5, as `prompts/plan-phase.md` says. Prices checked on the pricing page on 2026-12-04; corpus averages about 16 pages per paper (rough count, 36 of 45 PDFs).
-- `gh` is not installed; CI status can be read from GitHub's public API.
+- `gh` is installed (C:\Program Files\GitHub CLI\gh.exe). On 2026-12-15 `gh pr list` failed with a GraphQL EOF and `gh api` (REST) worked.
 - `pytest` for 213 tests took 53 s on 2026-12-04 and 105 s on 12-03 (about 3.5 minutes in an earlier run). ruff and mypy without caches add several minutes.
 - DATABASE_URL must use `127.0.0.1`, not `localhost`: on this machine `localhost` tries IPv6 first and stalls (container is IPv4-bound).
 - Python start-up on this machine is slow (~8 s per command, likely antivirus scanning `.venv`); not a code issue.
