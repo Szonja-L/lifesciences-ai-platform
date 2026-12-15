@@ -170,6 +170,17 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 - Would break otherwise: hashing the tool versions would make the identical-rerun test fail between a cached and a fresh CI environment, while hashing nothing from the manifest would let a changed config pass unnoticed.
 - Interviewer question: "How do you know a rerun is really identical?" Content hashes of decompressed outputs, taken after removing only what depends on the machine, are compared with a committed file in CI; the removed parts are named in the ADR and recorded separately.
 
+### 5.5 Document classification (2026-12-15)
+
+- Built: a fixed-protocol comparison of TF-IDF + logistic regression with a zero-shot Claude Haiku on 45 paper titles, with every number rebuilt from committed prediction files.
+- Why: "does a cheap baseline suffice?" needs both arms on the same papers, the same counting rules and the spread shown, not one lucky split.
+- Result: Haiku 45/45 and the baseline 0.93 on average when the titles are as selected; with the ten search phrases deleted, 38/45 against 0.77 and no difference the data supports. The labels come from the search terms, so this is a pipeline check and a ceiling, not evidence about understanding plant science.
+- Trade-off: nothing is tuned, so there is no held-out set to need, but the baseline is under-confident (probabilities near 0.5) and I report that instead of calibrating it away.
+- Would break otherwise: fitting the vectoriser on all 45 titles before splitting leaks IDF weights across folds; it is fitted inside each training fold, and a test checks that train and test titles never overlap.
+- Interviewer question: "Why not call the LLM better?" 45 papers, one run, overlapping intervals and, under masking, 9 papers one way and 6 the other; the LLM's run-to-run spread was not measured, so I can say what happened, not what generalises.
+- Interviewer question: "Why not compare the LLM's confidence with the baseline's?" Claude gives no token probabilities, so its confidence is a stated number, not a probability.
+- A bug CI found: hashing the corpus manifest gave different values on Windows (CRLF) and Linux (LF), so the check passed locally and failed in CI; the hash now reads CRLF as LF.
+
 ### 3.6 Per-rule tests and the Windows route (2026-12-15)
 
 - Built: tests that run each of the nine Snakemake rules alone from only its declared inputs and compare its outputs with the committed hashes, missing and empty input cases for every script, real-bcftools failure tests, `windows-wsl2.md` run in a throwaway Ubuntu distribution, ADR 0025.

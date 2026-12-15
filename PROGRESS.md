@@ -8,7 +8,7 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 
 ## Current task
 
-3.5 Summary tables, HTML report, provenance manifest: done on `task/3.5-report` (pull request #8, not merged); 3.4 is merged (pull request #5, a4681fb); next Track C task 3.6. Phase 2: 2.1 and 2.3 are merged; next is 2.2.
+3.6 Per-rule tests and the Windows note: done on `task/3.6-rule-tests` (pull request #11, not merged); 3.5 is merged (pull request #8, abbffe4) and so is 3.4 (pull request #5, a4681fb); next Track C task 3.7. Phase 2: 2.1 and 2.3 are merged; next is 2.2. Task 5.5 (document classification) was run ahead of Phase 5 and is merged (pull request #9, ebbceca).
 
 ## Done
 
@@ -40,10 +40,12 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 | 2.3 merged through pull request #6 (CI green); shared database upgraded to 0002 | 2026-12-15 | d547a79 | |
 | 2.1 Paper corpus (45 CC BY papers, pinned manifest, download script), ADR 0012; run ahead of Phase 1 closing; merged through a pull request on 2026-12-15 | 2026-12-03 | 760c3b6 | |
 | 3.5 Summary tables, provenance manifest, HTML report (Jinja), `report.yaml` environment, hashes of the new outputs (ADR 0023) | 2026-12-15 | 564d9d4 | |
+| 5.5 Document classification: TF-IDF + logistic regression against Claude Haiku 5.5 on the 45 corpus titles, 5x10 stratified cross-validation, confusion matrix, calibration, committed predictions, ADR 0024 (written as 0023, renumbered because 3.5 merged first); run ahead of Phase 5; merged through pull request #9 (ebbceca) | 2026-12-15 | 3fcbc6e | |
+| 3.6 Per-rule tests (51 unit cases, 15 workflow tests: each rule alone through Snakemake), Windows note run in a clean Ubuntu 24.04 WSL distro, ADR 0025 (WSL2 only, no container) | 2026-12-15 | 1a4eeab | |
 
 ## Next task
 
-Track C: 3.6 per-rule tests and the Windows note (Sonnet), after the 3.5 pull request is merged. Phase 2: 2.2 PDF ingestion (Sonnet). 2.1 and 2.3 are merged and the shared database is at 0002. State of the branches on 2026-12-15, against `main` at 68a905e (read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
+Track C: 3.7 reference comparison (Sonnet). Phase 2: 2.2 PDF ingestion (Sonnet). 2.1 and 2.3 are merged and the shared database is at 0002. State of the branches on 2026-12-15, against `main` at 68a905e (read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
 
 | Branch (worktree `../lsp-task-*`) | Head | Behind / ahead | Checks after the merge |
 |---|---|---|---|
@@ -55,7 +57,7 @@ Track C: 3.6 per-rule tests and the Windows note (Sonnet), after the 3.5 pull re
 | `task/5.4-dashboard` | 5406b30 | 4 / 7 | not rechecked |
 
 - Proposed merge order (Szonja merges, each through a pull request so CI runs, with a merge commit so the recorded hashes stay valid): 3.1 and 3.2 went first, together, through pull request #2; 3.3 went through pull request #3 (merged 2026-12-14); then 2.1, then 5.1 (pull request #1; `.gitattributes` conflict with 3.2: keep both lines), then 2.3 once committed and brought up to date with `main`. Paste each `docs/handoff/*.md` into the shared files, then delete it.
-- ADR numbers: 0012 (2.1), 0013 (5.1), 0014 (2.3) on branches; 0015-0018 reserved for Phase 2 (see `prompts/phase-2.md`); 0019 is 3.3's (on `main`); 0020 and 0021 are on the 5.2 and 5.3 branches; 0022 is 3.4's; 0023 is 3.5's; next free: 0024. Two files are numbered 0022: `0022-variant-annotation-tool.md` on `main` and `0022-kpi-dashboard.md` on `task/5.4-dashboard`; renumber the latter before it merges.
+- ADR numbers: 0012 (2.1), 0013 (5.1), 0014 (2.3) on branches; 0015-0018 reserved for Phase 2 (see `prompts/phase-2.md`); 0019 is 3.3's (on `main`); 0020 and 0021 are on the 5.2 and 5.3 branches; 0022 is 3.4's; 0023 is 3.5's; 0024 is 5.5's (written as 0023, renumbered because 3.5 merged first); 0025 is 3.6's (written as 0024, renumbered because the 5.5 handoff merged first); next free: 0026. Two files are numbered 0022: `0022-variant-annotation-tool.md` on `main` and `0022-kpi-dashboard.md` on `task/5.4-dashboard`; renumber the latter before it merges.
 - Migrations: 2.3 owns 0002, 2.2 takes 0003, then each task takes the next number from `main`. The 2.3 worktree uses its own database `lifesciences_llm` (at 0002); the shared `lifesciences` is at 0001 and is upgraded only from `main`.
 - The 3.1, 3.2 and 3.3 handoff notes are in the shared files and their files are deleted.
 
@@ -67,12 +69,14 @@ Track C: 3.6 per-rule tests and the Windows note (Sonnet), after the 3.5 pull re
 - LinkedIn post for month 1: Szonja posts it herself (text in `docs/evidence/month-1-linkedin.md`, GIF `month-1.gif`). Not posted as far as this file knows.
 - Job Scout records the new tools at `touched` depth, so the two stored CV bullets are flagged for a check before first use. Raise the depth once the service and CI can be explained in an interview.
 - Mentor conversation (plan section 3): date not yet booked. Until it happens, corpus topic, document language (English) and sample documents stay provisional. Mentor review 1 (task 2.12) also needs a date.
-- API spend so far in Phase 2: 0.000063 USD (one 2.3 smoke call, `llm_calls` in `lifesciences_llm`). The API key expires about 2027-01-14; create a new one before 2.4.
+- API spend so far in Phase 2: 0.000063 USD (one 2.3 smoke call, `llm_calls` in `lifesciences_llm`). Task 5.5 (run ahead): 0.007241 EUR on Haiku 5.5, 91 calls, `llm_calls` in the database `lifesciences_cls`. The API key expires about 2027-01-14; create a new one before 2.4.
 - The cost log stores a failed call's error class and HTTP status only, so a billing refusal ("credit balance too low") looks the same as a malformed request. Also store the API's error type and message (Anthropic's text, not document text)? Small change for 2.4 or 2.6.
 - Anthropic console spend limit: 10 USD a month (set by Szonja on 2026-12-15).
 - 2.1 corpus: skim the titles in `data/README.md` and swap any paper you could not label confidently (they were selected from titles and listing details, not read). Topic stays provisional until the mentor conversation.
+- 5.5 classification: the labels are the two selection topics and the text is the title, so the result is a pipeline check and a ceiling (`docs/evaluation/classification.md`). A reader's label (about 1 to 1.5 hours) plus abstracts from 2.2 would make it informative; that would be a `v2/`.
+- ADR 0024 is marked accepted, on Szonja's approval of the design and the merge on 2026-12-15. Say if it should read proposed.
 - Phase 2 time: skim the 2.1 corpus titles; about 10 hours of labelling after 2.5; 50 questions after 2.9; judging 100 answers after 2.10.
-- `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken. Renumber when Phase 4 is planned (next free: 0024).
+- `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken. Renumber when Phase 4 is planned (next free: 0026).
 - A semicolon-separated file fails with `MISSING_COLUMN` errors that never mention the separator (`docs/evaluation/intake-mvp.md`). Worth a future task?
 - PROJECT_PLAN.md section 19 (status tracker) is out of date.
 - A downloaded VCF whose `provenance.json` was deleted will not run by default (ADR 0023): give it with `--config input_vcf` and the manifest says no record was read. Acceptable, or should a missing record be a warning?
@@ -80,7 +84,10 @@ Track C: 3.6 per-rule tests and the Windows note (Sonnet), after the 3.5 pull re
 - Should one run with `--verify-parent-md5` (streams the 425 MB chr22 file, saves nothing) be recorded before Phase 3 closes? It has not been run.
 - Ensembl release drift (ADR 0022): VEP REST serves only the current release (116 on 2026-12-15). If 117 appears before task 3.7 takes its VEP snapshot, move the pins to 117 (new config version and hashes) or record the mismatch. Take the 3.7 snapshot soon?
 - ADR 0022 is marked accepted, on Szonja's approval of the design on 2026-12-15. Say if it should read proposed.
-- WSL still runs as root: task 3.3 stayed on root. Create a normal user later? It needs its own Miniforge; the environments rebuild from the committed files.
+- The existing WSL distro `Ubuntu` still runs as root. `windows-wsl2.md` was run as a normal user in a throwaway distro (removed afterwards), so the route works for both. Switch this machine to a normal user, or leave it? It would need its own Miniforge.
+- Plan 7.1 says Track C is "containerised"; the pipeline uses per-rule conda environments and ADR 0025 says no container route is supported. Change the plan's wording, or schedule a container task later?
+- Every earlier WSL timing here (3.3 to 3.5) was taken with the repository on `/mnt/c`: one fixture run took 738 s there and 65 s from a clone in the WSL file system (2026-12-15, one run each, environments built). Move the working copy for pipeline runs into Ubuntu?
+- Editing the Ubuntu clone from Windows tools (VS Code's WSL extension) was not checked; the note says so.
 
 ## Blockers
 
@@ -110,12 +117,15 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - 3.4 ran on Opus 5.5: the task table names Opus because the annotation route fixes what task 3.7 can compare.
 - 3.4 in WSL2 on 2026-12-15: reference download 67 s (data/raw/reference/ensembl-116, 14 MB); one fixture run 243 s including building the annotate_variants environment.
 - 3.5 ran on Sonnet 5.5 as the task table says.
+- 3.6 ran on Sonnet 5.5 as the task table says.
+- 3.6 in WSL2 (clean Ubuntu 24.04 distro, normal user, 2026-12-15): Miniforge 126 s, Snakemake environment 298 s, first fixture run including rule environments 827 s, `tests/workflow/test_variant_pipeline.py` 33 passed in 570 s, `tests/unit/test_variant_*.py` 310 passed in 14 s. The 15 new workflow tests take about 115 s on this machine (5 to 16 s each, measured with `--durations`); CI time: see the line below.
 - 3.5 in WSL2 on 2026-12-15: fixture run 256 s including building the new `report` environment; `tests/workflow/test_variant_pipeline.py` 18 passed in 407 s (165 s in an earlier run, the machine is uneven).
 - This machine's time zone is UTC+8 (W. Australia Standard Time); provenance times are UTC.
 - On 2026-12-05 the first full test run on the merged 2.1 branch had 7 errors in `tests/integration/test_db.py`; they did not recur alone or in a full rerun (391 passed). Cause not established.
 - 2.1 ran on Sonnet 5.5 as the block says. Database tests were skipped in that session (no DATABASE_URL in the worktree).
 - Corpus PDFs live in `data/raw/corpus/` (git-ignored, about 168 MiB); each checkout fetches its own with `python scripts/download_corpus.py`.
 - 2.3 ran on Opus 5.5: the block names Opus because every later API call goes through this client, so budget and cache logic must be right.
+- 5.5 ran on Sonnet 5.5 as the block says. Database tests ran against a separate empty database (`lifesciences_cls_test`): the work database held the real cost log, and task 2.3's tests assume an empty `llm_calls`. CI caught a CRLF/LF hash difference in the corpus manifest that local Windows runs could not show; the code now hashes with LF.
 - The Anthropic account was on the free evaluation plan, which does not allow API calls: the first live call got HTTP 400 "credit balance too low" (logged as `failed`, 0 cost) until funds were added.
 - Naming Clementine: on 2026-12-05 Szonja confirmed that the README keeps naming them.
 - The evidence 1 browser check used Playwright with the installed Edge, in a throwaway environment outside the repository (not a project dependency), against a temporary database that was dropped afterwards.
