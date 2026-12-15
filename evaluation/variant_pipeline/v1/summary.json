@@ -353,6 +353,129 @@
           }
         ]
       }
+    },
+    "breakdown": {
+      "gene_biotype/different": {
+        "biotype": {
+          "lncRNA": 2588,
+          "retained_intron": 1569,
+          "processed_pseudogene": 6
+        },
+        "gene": {
+          "HORMAD2-AS1": 1280,
+          "SEC14L2": 509,
+          "ENSG00000225676": 466,
+          "ENSG00000307561": 334,
+          "SF3A1": 314,
+          "ENSG00000181123": 305
+        },
+        "vep_terms_raw": {
+          "intron_variant": 4163
+        }
+      },
+      "gene_biotype/only_csq": {
+        "biotype": {
+          "NMD": 404,
+          "protein_coding": 161
+        },
+        "gene": {
+          "ENSG00000249590": 323,
+          "ENSG00000248751": 242
+        },
+        "vep_terms_raw": {
+          "(none)": 565
+        }
+      },
+      "gene_biotype/only_vep": {
+        "biotype": {
+          "protein_coding": 1138,
+          "protein_coding_CDS_not_defined": 994,
+          "NMD": 506,
+          "retained_intron": 466,
+          "lncRNA": 297,
+          "TEC": 34
+        },
+        "gene": {
+          "SEC14L2": 920,
+          "TBC1D10A": 795,
+          "CCDC157": 614,
+          "RNF215": 192,
+          "HORMAD2-AS1": 185,
+          "CASTOR1": 164
+        },
+        "vep_terms_raw": {
+          "intron_variant": 2994,
+          "non_coding_transcript_exon_variant": 407,
+          "intron_variant+non_coding_transcript_exon_variant": 34
+        }
+      },
+      "gene_biotype/vep_superset": {
+        "biotype": {
+          "lncRNA": 91,
+          "retained_intron": 28
+        },
+        "gene": {
+          "ENSG00000181123": 42,
+          "ENSG00000307561": 24,
+          "SF3A1": 10,
+          "RNF215": 9,
+          "LIF-AS1": 8,
+          "ENSG00000225676": 7
+        },
+        "vep_terms_raw": {
+          "intron_variant+non_coding_transcript_exon_variant": 119
+        }
+      },
+      "transcript/csq_superset": {
+        "biotype": {
+          "protein_coding": 1
+        },
+        "gene": {
+          "MTFP1": 1
+        },
+        "vep_terms_raw": {
+          "stop_retained_variant": 1
+        }
+      },
+      "transcript/only_csq": {
+        "biotype": {
+          "NMD": 155,
+          "protein_coding": 81
+        },
+        "gene": {
+          "ENSG00000248751": 170,
+          "ENSG00000249590": 66
+        },
+        "vep_terms_raw": {
+          "(none)": 236
+        }
+      },
+      "transcript/only_vep": {
+        "biotype": {
+          "protein_coding": 202,
+          "nonsense_mediated_decay": 119,
+          "retained_intron": 43,
+          "lncRNA": 32,
+          "protein_coding_CDS_not_defined": 12,
+          "processed_pseudogene": 2
+        },
+        "gene": {
+          "CASTOR1": 104,
+          "CCDC157": 62,
+          "MTMR3": 56,
+          "SEC14L4": 39,
+          "TBC1D10A": 28,
+          "SEC14L2": 20
+        },
+        "vep_terms_raw": {
+          "splice_polypyrimidine_tract_variant": 369,
+          "splice_region_variant": 20,
+          "splice_polypyrimidine_tract_variant+splice_region_variant": 12,
+          "splice_donor_region_variant": 5,
+          "splice_acceptor_variant": 2,
+          "splice_donor_5th_base_variant": 2
+        }
+      }
     }
   },
   "fixture_window": {
@@ -620,6 +743,69 @@
             "features": 19
           }
         ]
+      }
+    },
+    "breakdown": {
+      "gene_biotype/different": {
+        "biotype": {
+          "retained_intron": 108
+        },
+        "gene": {
+          "CCDC157": 41,
+          "SF3A1": 38,
+          "RNF215": 20,
+          "SEC14L2": 9
+        },
+        "vep_terms_raw": {
+          "intron_variant": 108
+        }
+      },
+      "gene_biotype/only_vep": {
+        "biotype": {
+          "protein_coding_CDS_not_defined": 56,
+          "protein_coding": 53,
+          "NMD": 44,
+          "retained_intron": 44
+        },
+        "gene": {
+          "CCDC157": 96,
+          "TBC1D10A": 49,
+          "RNF215": 25,
+          "SEC14L2": 24,
+          "SF3A1": 3
+        },
+        "vep_terms_raw": {
+          "intron_variant": 179,
+          "non_coding_transcript_exon_variant": 15,
+          "intron_variant+non_coding_transcript_exon_variant": 3
+        }
+      },
+      "gene_biotype/vep_superset": {
+        "biotype": {
+          "retained_intron": 4
+        },
+        "gene": {
+          "RNF215": 2,
+          "SF3A1": 2
+        },
+        "vep_terms_raw": {
+          "intron_variant+non_coding_transcript_exon_variant": 4
+        }
+      },
+      "transcript/only_vep": {
+        "biotype": {
+          "protein_coding": 9,
+          "nonsense_mediated_decay": 7,
+          "retained_intron": 3
+        },
+        "gene": {
+          "CCDC157": 17,
+          "TBC1D10A": 2
+        },
+        "vep_terms_raw": {
+          "splice_polypyrimidine_tract_variant": 18,
+          "splice_polypyrimidine_tract_variant+splice_region_variant": 1
+        }
       }
     }
   },
