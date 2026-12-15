@@ -9,5 +9,8 @@ tests/fixtures/**/*.gz binary
 pipelines/** text eol=lf
 # Classification results are regenerated and compared byte for byte (ADR 0024): keep LF.
 evaluation/classification/** text eol=lf
-# Analysis inputs and results are hashed (ADR 0026): same bytes everywhere.
+# Reference comparison results and the VEP snapshot are compared and hashed byte for byte (ADR 0026).
+evaluation/variant_pipeline/** text eol=lf
+evaluation/variant_pipeline/**/*.gz binary
+# Analysis inputs and results are hashed (ADR 0027): same bytes everywhere.
 evaluation/variant_burden/** text eol=lf
