@@ -11,7 +11,7 @@
     "plant-genomics": 22
   },
   "manifest": "data/corpus/manifest.json",
-  "manifest_sha256": "b28bf6f213bfb30b3589f5d8bc819d210444000ce8b167deb501d347f667b4bf",
+  "manifest_sha256": "c78d1fd36abb3dcbdcf4fde3bf3dabed0b7579be9a77ae23c77d5fe371e40f45",
   "text": "paper title from the manifest (no abstract, no PDF text)",
   "conditions": {
     "as_selected": "the title as it is",

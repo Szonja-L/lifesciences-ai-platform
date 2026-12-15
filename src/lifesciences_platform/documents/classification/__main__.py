@@ -12,7 +12,6 @@ counts, never titles, labels or keys.
 """
 
 import argparse
-import hashlib
 import json
 import platform
 import sys
@@ -39,6 +38,7 @@ from lifesciences_platform.documents.classification.data import (
     ClassificationInputError,
     class_labels,
     load_documents,
+    manifest_sha256,
 )
 from lifesciences_platform.documents.classification.llm_arm import (
     SMOKE_TITLE,
@@ -88,7 +88,7 @@ def _baseline(args: argparse.Namespace) -> int:
         "classes": classes,
         "class_counts": dict(sorted(Counter(d.label for d in documents).items())),
         "manifest": str(args.manifest).replace("\\", "/"),
-        "manifest_sha256": hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
+        "manifest_sha256": manifest_sha256(args.manifest),
         "text": "paper title from the manifest (no abstract, no PDF text)",
         "conditions": {
             CONDITION_AS_SELECTED: "the title as it is",

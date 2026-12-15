@@ -14,6 +14,7 @@ Two conditions are evaluated:
 The phrase list below was fixed from `data/README.md` before any classifier ran.
 """
 
+import hashlib
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -56,6 +57,15 @@ class LabelledDocument:
     pmcid: str
     title: str
     label: str
+
+
+def manifest_sha256(manifest_path: Path) -> str:
+    """SHA-256 of the manifest with CRLF read as LF, the same on every checkout.
+
+    A Windows checkout may turn the committed LF line endings into CRLF, which would change
+    a plain hash of the file's bytes. The committed blob is LF.
+    """
+    return hashlib.sha256(manifest_path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def load_documents(manifest_path: Path, *, min_per_class: int) -> list[LabelledDocument]:

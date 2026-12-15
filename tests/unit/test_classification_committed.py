@@ -5,7 +5,6 @@ with the code. They assert no score: a changed score means regenerating the file
 reading the difference, not editing a number in a test.
 """
 
-import hashlib
 import json
 import subprocess
 import sys
@@ -15,6 +14,7 @@ import pytest
 
 from lifesciences_platform.common.db import DatabaseNotConfiguredError
 from lifesciences_platform.documents.classification import __main__ as cli
+from lifesciences_platform.documents.classification.data import manifest_sha256
 from lifesciences_platform.documents.classification.predictions import read_baseline_csv
 from lifesciences_platform.documents.classification.report import BASELINE_FILE
 from lifesciences_platform.documents.corpus.manifest import load_manifest
@@ -33,7 +33,7 @@ def test_the_generated_files_are_up_to_date(capsys: pytest.CaptureFixture[str]) 
 def test_the_results_name_the_corpus_manifest_they_were_made_from() -> None:
     config = json.loads((RESULTS / "config.json").read_text(encoding="utf-8"))
 
-    assert config["manifest_sha256"] == hashlib.sha256(MANIFEST.read_bytes()).hexdigest()
+    assert config["manifest_sha256"] == manifest_sha256(MANIFEST)
     assert config["documents"] == len(load_manifest(MANIFEST).papers)
 
 

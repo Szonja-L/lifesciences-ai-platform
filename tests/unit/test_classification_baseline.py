@@ -25,6 +25,7 @@ from lifesciences_platform.documents.classification.data import (
     LabelledDocument,
     class_labels,
     load_documents,
+    manifest_sha256,
     mask_search_phrases,
     text_for,
 )
@@ -97,6 +98,15 @@ def test_documents_load_sorted_by_pmc_id(tmp_path: Path) -> None:
     assert [d.pmcid for d in documents] == sorted(d.pmcid for d in documents)
     assert class_labels(documents) == ["a-topic", "b-topic"]
     assert len(documents) == 10
+
+
+def test_the_manifest_hash_is_the_same_with_unix_or_windows_line_endings(tmp_path: Path) -> None:
+    unix, windows = tmp_path / "unix.json", tmp_path / "windows.json"
+    unix.write_bytes(b'{\n  "a": 1\n}\n')
+    windows.write_bytes(b'{\r\n  "a": 1\r\n}\r\n')
+
+    assert manifest_sha256(unix) == manifest_sha256(windows)
+    assert manifest_sha256(unix) == hashlib.sha256(unix.read_bytes()).hexdigest()
 
 
 def test_a_missing_or_invalid_manifest_is_a_clear_error(tmp_path: Path) -> None:
