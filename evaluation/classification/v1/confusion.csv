@@ -1,0 +1,33 @@
+arm,condition,true_label,predicted_label,count
+tfidf-logreg,as_selected,photosynthesis,photosynthesis,23
+tfidf-logreg,as_selected,photosynthesis,plant-genomics,0
+tfidf-logreg,as_selected,photosynthesis,unclear,0
+tfidf-logreg,as_selected,photosynthesis,no answer,0
+tfidf-logreg,as_selected,plant-genomics,photosynthesis,4
+tfidf-logreg,as_selected,plant-genomics,plant-genomics,18
+tfidf-logreg,as_selected,plant-genomics,unclear,0
+tfidf-logreg,as_selected,plant-genomics,no answer,0
+tfidf-logreg,masked,photosynthesis,photosynthesis,21
+tfidf-logreg,masked,photosynthesis,plant-genomics,2
+tfidf-logreg,masked,photosynthesis,unclear,0
+tfidf-logreg,masked,photosynthesis,no answer,0
+tfidf-logreg,masked,plant-genomics,photosynthesis,8
+tfidf-logreg,masked,plant-genomics,plant-genomics,14
+tfidf-logreg,masked,plant-genomics,unclear,0
+tfidf-logreg,masked,plant-genomics,no answer,0
+claude-haiku-5-5,as_selected,photosynthesis,photosynthesis,23
+claude-haiku-5-5,as_selected,photosynthesis,plant-genomics,0
+claude-haiku-5-5,as_selected,photosynthesis,unclear,0
+claude-haiku-5-5,as_selected,photosynthesis,no answer,0
+claude-haiku-5-5,as_selected,plant-genomics,photosynthesis,0
+claude-haiku-5-5,as_selected,plant-genomics,plant-genomics,22
+claude-haiku-5-5,as_selected,plant-genomics,unclear,0
+claude-haiku-5-5,as_selected,plant-genomics,no answer,0
+claude-haiku-5-5,masked,photosynthesis,photosynthesis,17
+claude-haiku-5-5,masked,photosynthesis,plant-genomics,1
+claude-haiku-5-5,masked,photosynthesis,unclear,5
+claude-haiku-5-5,masked,photosynthesis,no answer,0
+claude-haiku-5-5,masked,plant-genomics,photosynthesis,0
+claude-haiku-5-5,masked,plant-genomics,plant-genomics,21
+claude-haiku-5-5,masked,plant-genomics,unclear,1
+claude-haiku-5-5,masked,plant-genomics,no answer,0

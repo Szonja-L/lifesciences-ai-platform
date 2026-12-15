@@ -1,0 +1,5 @@
+arm,condition,scope,n,correct,accuracy,accuracy_ci95_low,accuracy_ci95_high,macro_f1,named_a_class,unclear,no_answer,brier_top_label,ece_5_bins
+tfidf-logreg,as_selected,repeat 0 of 10 (out-of-fold),45,41,0.9111,0.7927,0.9649,0.9100,45,0,0,0.1819,0.3302
+tfidf-logreg,masked,repeat 0 of 10 (out-of-fold),45,35,0.7778,0.6373,0.8746,0.7723,45,0,0,0.2178,0.2253
+claude-haiku-5-5,as_selected,single run,45,45,1.0000,0.9213,1.0000,1.0000,45,0,0,0.0163,0.1058
+claude-haiku-5-5,masked,single run,45,38,0.8444,0.7122,0.9225,0.9023,39,6,0,0.0427,0.1354

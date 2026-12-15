@@ -1,0 +1,65 @@
+{
+  "task": "5.5",
+  "adr": "0023",
+  "documents": 45,
+  "classes": [
+    "photosynthesis",
+    "plant-genomics"
+  ],
+  "class_counts": {
+    "photosynthesis": 23,
+    "plant-genomics": 22
+  },
+  "manifest": "data/corpus/manifest.json",
+  "manifest_sha256": "c78d1fd36abb3dcbdcf4fde3bf3dabed0b7579be9a77ae23c77d5fe371e40f45",
+  "text": "paper title from the manifest (no abstract, no PDF text)",
+  "conditions": {
+    "as_selected": "the title as it is",
+    "masked": "the title with these search phrases deleted"
+  },
+  "masked_phrases": [
+    "Rubisco",
+    "C4 photosynthesis",
+    "photosystem II",
+    "fluctuating light",
+    "genome assembly",
+    "genome-wide association",
+    "gene family",
+    "pan-genome",
+    "QTL mapping",
+    "DNA methylation"
+  ],
+  "baseline": {
+    "arm": "tfidf-logreg",
+    "n_splits": 5,
+    "n_repeats": 10,
+    "fold_seed": 2026,
+    "cross_validation": "RepeatedStratifiedKFold, stratified by topic",
+    "tfidf": {
+      "lowercase": true,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "sublinear_tf": true,
+      "stop_words": null,
+      "min_df": 1,
+      "fitted_on": "each training fold only"
+    },
+    "logistic_regression": {
+      "penalty": "l2",
+      "alpha": 1.0,
+      "alpha_note": "alpha = 1 / C; equal to the former default C = 1.0",
+      "solver": "lbfgs",
+      "max_iter": 1000,
+      "class_weight": null
+    },
+    "tuning": "none: no setting was chosen using the corpus"
+  },
+  "versions_when_the_baseline_was_run": {
+    "python": "3.12.10",
+    "scikit-learn": "1.10.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  }
+}
