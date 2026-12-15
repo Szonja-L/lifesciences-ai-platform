@@ -4,6 +4,14 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 
 ## Phase 3
 
+### 3.3 Validation, QC and filtering in Snakemake (2026-12-05)
+
+- Built: five Snakemake jobs with a conda environment per rule that validate a VCF and its sample table, run bcftools stats before and after, and filter from a versioned config; CI runs them on a 282-record fixture and compares output hashes.
+- Why: a dry run never executes a rule, so CI does the real run; own checks give line numbers and enforce what later steps need, and bcftools parses the file a second time.
+- Trade-off: frequency filtering is supported but off, because the panel was already quality filtered and a 1% cut would drop 79% of the region's sequence variants; that is a research choice, not QC.
+- Would break otherwise: selecting FILTER=PASS, the usual habit, removes every record, because the released column is "."; a filter run that leaves nothing now fails loudly.
+- Interviewer question: "How do you know the pipeline is reproducible?" Two runs must give identical content hashes and match committed ones; compressed bytes, version lines and paths are excluded, and only the main tools are version-pinned, so the environment is not locked completely.
+
 ### 3.2 Region download, config schema and fixture (2026-12-04)
 
 - Built: a script that pulls 10,789 records of chr22 out of a 425 MB file by its tabix index, verifies what can be verified and writes a provenance record; a Pydantic-validated YAML config; a 282-record, 7-sample fixture.
