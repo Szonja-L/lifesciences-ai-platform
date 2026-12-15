@@ -64,3 +64,73 @@ jobs:
 
       - name: Lint, type-check and test
         run: make check
+
+  # Track C: the variant pipeline on the committed fixture, with Snakemake and the real
+  # tools in one conda environment per rule (ADR 0019). No database, no secrets, and no
+  # data is downloaded: only conda packages.
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    env:
+      # Where Snakemake builds the rule environments; cached between runs.
+      SNAKEMAKE_CONDA_PREFIX: /home/runner/snakemake-conda
+      # Fail instead of skip if Snakemake is missing.
+      REQUIRE_PIPELINE: "1"
+
+    # A login shell, so that the conda environment is active in every step.
+    defaults:
+      run:
+        shell: bash -el {0}
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Restore the rule environments
+        id: rule-envs
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.SNAKEMAKE_CONDA_PREFIX }}
+          key: snakemake-envs-${{ runner.os }}-${{ hashFiles('pipelines/variant_annotation/workflow/envs/*.yaml') }}
+
+      - name: Set up Miniforge and the Snakemake environment
+        # Third-party action, so pinned to a commit rather than a movable tag.
+        uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
+        with:
+          miniforge-version: latest
+          environment-file: pipelines/variant_annotation/workflow/envs/snakemake.yaml
+          activate-environment: lsp-variant-snakemake
+          channel-priority: strict
+          auto-activate: false
+
+      - name: Dry run on the fixture
+        run: >-
+          snakemake --snakefile pipelines/variant_annotation/workflow/Snakefile
+          --directory pipelines/variant_annotation --dry-run --cores 2
+          --config input_vcf=tests/fixtures/variants/chr22_30300000_30399999.7samples.vcf
+          sample_table=tests/fixtures/variants/7samples_ped_population.txt
+          reference_fasta=tests/fixtures/variants/reference/Homo_sapiens.GRCh38.dna.chromosome.22.fixture.fa.gz
+          reference_gff=tests/fixtures/variants/reference/Homo_sapiens.GRCh38.116.chromosome.22.fixture.gff3
+
+      - name: Build the rule environments
+        run: >-
+          snakemake --snakefile pipelines/variant_annotation/workflow/Snakefile
+          --directory pipelines/variant_annotation --sdm conda --conda-create-envs-only
+          --cores 2
+          --config input_vcf=tests/fixtures/variants/chr22_30300000_30399999.7samples.vcf
+          sample_table=tests/fixtures/variants/7samples_ped_population.txt
+          reference_fasta=tests/fixtures/variants/reference/Homo_sapiens.GRCh38.dna.chromosome.22.fixture.fa.gz
+          reference_gff=tests/fixtures/variants/reference/Homo_sapiens.GRCh38.116.chromosome.22.fixture.gff3
+
+      # Saved here and not after the job, which would only happen if everything after it
+      # passed within the time limit.
+      - name: Save the rule environments
+        if: steps.rule-envs.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.SNAKEMAKE_CONDA_PREFIX }}
+          key: ${{ steps.rule-envs.outputs.cache-primary-key }}
+
+      - name: Run the fixture, compare output hashes, check that bad input fails
+        run: pytest --noconftest --durations=5 tests/workflow/test_variant_pipeline.py

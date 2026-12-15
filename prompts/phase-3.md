@@ -20,7 +20,7 @@ Finish with the reference comparison: coverage and agreement with Ensembl's publ
 
 | Id | Task | Model |
 |---|---|---|
-| 3.1 | Dataset verification (1000 Genomes region subset, GIAB HG001, Arabidopsis 1001 Genomes): format, size, access terms; ADR 0005 dataset; ADR 0006 Snakemake vs Nextflow | Opus |
+| 3.1 | Dataset verification (1000 Genomes region subset, GIAB HG001, Arabidopsis 1001 Genomes): format, size, access terms; ADR 0009 dataset; ADR 0010 Snakemake vs Nextflow | Opus |
 | 3.2 | Download script with checksums, accession, version and retrieval date; `pipelines/variant_annotation/` layout, config schema, tiny fixture VCF (a few hundred records) | Sonnet |
 | 3.3 | Rules: validate VCF, `bcftools stats` QC, config-driven filtering; per-rule conda environment; `snakemake --dry-run` in CI | Sonnet |
 | 3.4 | Annotation rule: Ensembl VEP REST with caching and rate limiting, or `bcftools csq` with a GFF; decision recorded; fixture run in CI | Opus |

@@ -54,7 +54,7 @@ MANIFEST = f"{VCF_NAME} {md5(PARENT)}\n{VCF_NAME}.tbi {md5(INDEX)}\n"
 
 def config_data(**region: object) -> dict[str, Any]:
     return {
-        "schema_version": 1,
+        "schema_version": 3,
         "config_version": "0.1.0",
         "dataset": {
             "collection": "toy",
@@ -71,7 +71,40 @@ def config_data(**region: object) -> dict[str, Any]:
             },
             "sample_metadata": {"file": "samples.txt", "sha256": hashlib.sha256(TABLE).hexdigest()},
         },
-        "region": {"contig": "chr22", "start": 100, "end": 200, "expected_records": 2} | region,
+        "region": {
+            "contig": "chr22",
+            "contig_length": 50818468,
+            "start": 100,
+            "end": 200,
+            "expected_records": 2,
+        }
+        | region,
+        "filters": {
+            "structural_variants": "set_aside",
+            "allowed_filter_values": [".", "PASS"],
+            "panel_allele_frequency": {"min": None, "max": None},
+        },
+        # Not used by the region download; tests/unit/test_variant_reference.py covers it.
+        "annotation": {
+            "tool": "bcftools_csq",
+            "mode": "local",
+            "ensembl_release": 116,
+            "base_url": "https://example.org/release-116",
+            "fasta": {
+                "path": "fasta/x.dna.chromosome.22.fa.gz",
+                "size_bytes": 1,
+                "bsd_sum": "1 1",
+                "sha256": "0" * 64,
+            },
+            "gff3": {
+                "path": "gff3/x.116.chromosome.22.gff3.gz",
+                "size_bytes": 1,
+                "bsd_sum": "1 1",
+                "sha256": "0" * 64,
+            },
+            "citation": "none",
+            "output_dir": "data/raw/reference",
+        },
         "output_dir": "data/raw/variants",
     }
 
