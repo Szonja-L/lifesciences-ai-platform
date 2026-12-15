@@ -10,10 +10,12 @@ From the repository root:
 """
 
 import gzip
+import hashlib
 import json
 import os
 import shutil
 import subprocess
+import uuid
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -23,6 +25,7 @@ import yaml
 
 from output_hashes import differences, hash_outputs, parse_hashes
 from pipeline_io import vcf_lines
+from summary_tables import read_tsv
 
 ROOT = Path(__file__).resolve().parents[2]
 PIPELINE = ROOT / "pipelines/variant_annotation"
@@ -39,6 +42,9 @@ RULES = (
     "qc_stats_input",
     "filter_variants",
     "annotate_variants",
+    "summary_tables",
+    "provenance_manifest",
+    "html_report",
 )
 
 
@@ -122,6 +128,52 @@ def test_dry_run_plans_every_rule_and_writes_nothing(tmp_path: Path) -> None:
     assert not (tmp_path / "results").exists()
 
 
+def test_fixture_run_passes_no_download_records_to_the_manifest(tmp_path: Path) -> None:
+    output = succeeded(snakemake(tmp_path / "results", "--dry-run", "--printshellcmds"))
+    assert "provenance_manifest.py" in output and "-record" not in output
+
+
+def test_default_input_gives_the_manifest_both_download_records(tmp_path: Path) -> None:
+    # The downloaded files are made up: a dry run only needs them to exist. They live in a
+    # folder below data/raw/, which git ignores, and are removed afterwards.
+    data = ROOT / "data/raw" / f"_dry_run_{uuid.uuid4().hex[:8]}"
+    config: dict[str, Any] = yaml.safe_load(
+        (PIPELINE / "config/config.yaml").read_text(encoding="utf-8")
+    )
+    config["output_dir"] = config["annotation"]["output_dir"] = data.relative_to(ROOT).as_posix()
+    path = tmp_path / "config.yaml"
+    path.write_text(yaml.safe_dump(config), encoding="utf-8")
+    slug = "chr22_30000000_30500000"
+    release = config["annotation"]["ensembl_release"]
+    files = [
+        data / slug / f"{slug}.vcf.gz",
+        data / slug / config["dataset"]["sample_metadata"]["file"],
+        data / slug / "provenance.json",
+        data / f"ensembl-{release}" / Path(config["annotation"]["fasta"]["path"]).name,
+        data / f"ensembl-{release}" / Path(config["annotation"]["gff3"]["path"]).name,
+        data / f"ensembl-{release}" / "provenance.json",
+    ]
+    try:
+        for file in files:
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(b"made up")
+        command = [
+            "snakemake", "--snakefile", str(SNAKEFILE), "--directory", str(PIPELINE),
+            "--sdm", "conda", "--cores", "2", "--dry-run", "--printshellcmds",
+            "--config", f"pipeline_config={path}", f"results_dir={tmp_path / 'results'}",
+        ]  # fmt: skip
+        result = subprocess.run(
+            command, cwd=ROOT, capture_output=True, text=True, timeout=300, check=False
+        )
+    finally:
+        shutil.rmtree(data, ignore_errors=True)
+    output = succeeded(result)
+    assert f"--download-record ../../data/raw/{data.name}/{slug}/provenance.json" in output
+    assert (
+        f"--reference-record ../../data/raw/{data.name}/ensembl-{release}/provenance.json" in output
+    )
+
+
 @pytest.mark.parametrize(
     ("setting", "message"),
     [
@@ -177,6 +229,52 @@ def test_fixture_annotation(fixture_run: Path) -> None:
     assert [r[:7] + r[8:] for r in annotated] == [r[:7] + r[8:] for r in filtered]
     with_tag = sum("BCSQ=" in r[7] for r in annotated)
     assert with_tag == report["records_with_consequence"]
+
+
+def test_fixture_tables_agree_with_the_reports(fixture_run: Path) -> None:
+    tables = fixture_run / "tables"
+    annotation = json.loads(
+        (fixture_run / "annotated/annotation_report.json").read_text(encoding="utf-8")
+    )
+    qc = {row[0]: row[1:] for row in read_tsv(tables / "qc_counts.tsv")[1]}
+    assert qc["number of samples"] == ["7", "7"]
+    assert qc["number of records"] == ["282", "277"]
+    steps = read_tsv(tables / "filter_steps.tsv")[1]
+    assert (steps[0][3], steps[-1][3]) == ("282", "277")
+    assert [row[2] for row in steps[1:-1]] == ["0", "5", "0", "0"]
+    terms = {term: int(n) for term, n in read_tsv(tables / "consequences.tsv")[1]}
+    assert terms == annotation["records_per_consequence"]
+    per_gene = read_tsv(tables / "consequences_per_gene.tsv")[1]
+    assert {gene for gene, _, _ in per_gene} == set(annotation["records_per_gene"])
+    for gene, records in annotation["records_per_gene"].items():
+        counts = [int(n) for g, _, n in per_gene if g == gene]
+        assert max(counts) <= records <= sum(counts)
+
+
+def test_fixture_manifest_says_what_it_does_not_know(fixture_run: Path) -> None:
+    text = (fixture_run / "provenance/manifest.json").read_text(encoding="utf-8")
+    manifest = json.loads(text)
+    assert manifest["download"]["available"] is False
+    assert manifest["download"]["retrieved_at"] is None
+    assert manifest["reference"]["download"]["available"] is False
+    assert manifest["reference"]["fasta"]["matches_pinned_release_file"] is False
+    assert manifest["input_vcf"]["file_name"] == VCF.name
+    assert manifest["input_vcf"]["sha256"] == hashlib.sha256(VCF.read_bytes()).hexdigest()
+    config = PIPELINE / "config/config.yaml"
+    assert (
+        manifest["parameters"]["config_sha256"] == hashlib.sha256(config.read_bytes()).hexdigest()
+    )
+    assert manifest["tool_versions"]["bcftools"] == "1.25"
+    assert str(ROOT) not in text and str(fixture_run) not in text
+
+
+def test_fixture_report_is_labelled_and_complete(fixture_run: Path) -> None:
+    html = (fixture_run / "report/report.html").read_text(encoding="utf-8")
+    assert "Research and educational use only." in html.split("<h1>")[0]
+    assert "No download record." in html
+    for gene in ("TBC1D10A", "SF3A1", "CCDC157", "RNF215", "SEC14L2"):
+        assert gene in html
+    assert "277" in html and VCF.name in html
 
 
 def test_outputs_match_the_committed_hashes(fixture_run: Path) -> None:

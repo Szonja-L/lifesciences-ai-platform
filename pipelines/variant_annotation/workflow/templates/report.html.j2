@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variant annotation report (research and educational)</title>
+<style>
+  body { font-family: system-ui, sans-serif; line-height: 1.5; max-width: 62rem; margin: 0 auto; padding: 1rem; color: #1b1f23; }
+  .notice { background: #fff4ce; border: 2px solid #8a6d00; border-radius: 4px; padding: .75rem 1rem; }
+  h1 { margin-bottom: .25rem; }
+  h2 { margin-top: 2rem; border-bottom: 1px solid #c8ccd0; padding-bottom: .25rem; }
+  table { border-collapse: collapse; margin: .5rem 0 1rem; }
+  caption { text-align: left; font-weight: 600; padding-bottom: .25rem; }
+  th, td { border: 1px solid #c8ccd0; padding: .25rem .6rem; text-align: left; vertical-align: top; }
+  td.number, th.number { text-align: right; font-variant-numeric: tabular-nums; }
+  code { font-family: ui-monospace, monospace; font-size: .9em; word-break: break-all; }
+  .muted { color: #57606a; }
+</style>
+</head>
+<body>
+<p class="notice" role="note"><strong>Research and educational use only.</strong>
+  This is not clinical decision support. The report makes no diagnosis, no treatment
+  recommendation and no clinical claim about any variant, gene or person. Consequences are
+  predictions from gene models (Ensembl release {{ manifest.reference.ensembl_release }},
+  <code>bcftools csq</code>).</p>
+
+<h1>Variant annotation report</h1>
+<p class="muted">Input <code>{{ manifest.input_vcf.file_name }}</code>, region
+  <code>{{ manifest.parameters.region }}</code>, {{ manifest.parameters.genome_build }}.
+  This file holds no run time and no local paths, so the same inputs give the same report;
+  times are in the Snakemake log.</p>
+
+<h2>Overview</h2>
+<table>
+  <caption>Counts for this run</caption>
+  <tbody>
+    <tr><th scope="row">Samples in the VCF</th><td class="number">{{ manifest.input_vcf.samples|thousands }}</td></tr>
+    <tr><th scope="row">Records in the input</th><td class="number">{{ manifest.input_vcf.records|thousands }}</td></tr>
+    <tr><th scope="row">Structural variants set aside (not annotated)</th><td class="number">{{ filter_report.structural_records_set_aside|thousands }}</td></tr>
+    <tr><th scope="row">Records kept after filtering</th><td class="number">{{ filter_report.kept_records|thousands }}</td></tr>
+    <tr><th scope="row">Kept records with a predicted consequence</th><td class="number">{{ annotation_report.records_with_consequence|thousands }}</td></tr>
+    <tr><th scope="row">Kept records without one</th><td class="number">{{ annotation_report.records_without_consequence|thousands }}</td></tr>
+  </tbody>
+</table>
+<p>Samples by sex:
+  {% for name, number in samples_report.sex_counts.items() %}{{ name }} {{ number|thousands }}{{ ", " if not loop.last else "" }}{% endfor %}.
+  By population:
+  {% for name, number in samples_report.superpopulation_counts.items() %}{{ name }} {{ number|thousands }}{{ ", " if not loop.last else "" }}{% endfor %}.</p>
+
+<h2>Quality control before and after filtering</h2>
+<table>
+  <caption>Counts from <code>bcftools stats</code></caption>
+  <thead><tr><th scope="col">Metric</th><th scope="col" class="number">Input</th><th scope="col" class="number">Filtered</th></tr></thead>
+  <tbody>
+  {% for metric, before, after in qc_counts %}
+    <tr><th scope="row">{{ metric }}</th><td class="number">{{ before }}</td><td class="number">{{ after }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Filters</h2>
+<p>Settings come from the versioned config (version <code>{{ manifest.parameters.config_version }}</code>).</p>
+<table>
+  <caption>Records removed by each filter, in order</caption>
+  <thead><tr><th scope="col">Step</th><th scope="col">Setting</th><th scope="col" class="number">Removed</th><th scope="col" class="number">Remaining</th></tr></thead>
+  <tbody>
+  {% for step, setting, removed, remaining in filter_steps %}
+    <tr><th scope="row">{{ step }}</th><td><code>{{ setting }}</code></td><td class="number">{{ removed }}</td><td class="number">{{ remaining }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Predicted consequences</h2>
+<p>Predicted from Ensembl release {{ manifest.reference.ensembl_release }} gene models.
+  A record counts once per term, however many transcripts it touches.</p>
+<table>
+  <caption>Records per consequence term</caption>
+  <thead><tr><th scope="col">Consequence</th><th scope="col" class="number">Records</th></tr></thead>
+  <tbody>
+  {% for term, number in consequence_terms %}
+    <tr><th scope="row">{{ term }}</th><td class="number">{{ number }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<table>
+  <caption>Records per gene, with the consequence terms found in it</caption>
+  <thead><tr><th scope="col">Gene</th><th scope="col" class="number">Records</th><th scope="col">Terms (records)</th></tr></thead>
+  <tbody>
+  {% for gene in genes %}
+    <tr><th scope="row">{{ gene.name }}</th><td class="number">{{ gene.records }}</td><td>{% for term, number in gene.terms %}{{ term }} ({{ number }}){{ "; " if not loop.last else "" }}{% endfor %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Provenance</h2>
+<p>The full record is <code>provenance/manifest.json</code>.</p>
+<table>
+  <caption>Parameters</caption>
+  <tbody>
+    <tr><th scope="row">Config file</th><td><code>{{ manifest.parameters.config_file }}</code>, version {{ manifest.parameters.config_version }}</td></tr>
+    <tr><th scope="row">Config SHA-256</th><td><code>{{ manifest.parameters.config_sha256 }}</code></td></tr>
+    <tr><th scope="row">Annotation</th><td>{{ manifest.parameters.annotation_tool }}, mode {{ manifest.parameters.annotation_mode }}</td></tr>
+  </tbody>
+</table>
+<table>
+  <caption>Input and intermediate hashes (SHA-256)</caption>
+  <tbody>
+    <tr><th scope="row">Input VCF <code>{{ manifest.input_vcf.file_name }}</code>, file</th><td><code>{{ manifest.input_vcf.sha256 }}</code></td></tr>
+    <tr><th scope="row">Input VCF, decompressed text</th><td><code>{{ manifest.input_vcf.content_sha256 }}</code></td></tr>
+    <tr><th scope="row">Sample table <code>{{ manifest.sample_table.file_name }}</code></th><td><code>{{ manifest.sample_table.sha256 }}</code></td></tr>
+    <tr><th scope="row">Filtered VCF, decompressed text</th><td><code>{{ manifest.filtered_content_sha256 }}</code></td></tr>
+    <tr><th scope="row">Annotated VCF, decompressed text</th><td><code>{{ manifest.annotated_content_sha256 }}</code></td></tr>
+    <tr><th scope="row">Reference FASTA <code>{{ manifest.reference.fasta.file_name }}</code></th><td><code>{{ manifest.reference.fasta.sha256 }}</code></td></tr>
+    <tr><th scope="row">Reference GFF3 <code>{{ manifest.reference.gff3.file_name }}</code></th><td><code>{{ manifest.reference.gff3.sha256 }}</code></td></tr>
+  </tbody>
+</table>
+
+<h3>Where the input came from</h3>
+{% if manifest.download.available %}
+<p>Downloaded from {{ manifest.download.accession.collection }},
+  folder <code>{{ manifest.download.accession.folder }}</code>, file
+  <code>{{ manifest.download.accession.file_name }}</code> ({{ manifest.download.accession.genome_build }}).
+  Retrieved {{ manifest.download.retrieved_at }}. Provider MD5 of the whole file, as listed:
+  <code>{{ manifest.download.accession.parent_md5_listed }}</code>
+  ({{ "recomputed" if manifest.download.accession.parent_md5_verified else "not recomputed" }}).
+  Cite: {{ manifest.download.accession.citation }}.</p>
+{% else %}
+<p><strong>No download record.</strong> {{ manifest.download.reason }}</p>
+{% endif %}
+
+<h3>Reference</h3>
+<p>Ensembl release {{ manifest.reference.ensembl_release }}. Cite: {{ manifest.reference.citation }}.
+{% if manifest.reference.download.available %}
+  Retrieved {{ manifest.reference.download.retrieved_at }} from {{ manifest.reference.download.source }}.
+{% else %}
+  <strong>No download record.</strong> {{ manifest.reference.download.reason }}
+{% endif %}
+  Files equal the release files pinned in the config:
+  FASTA {{ "yes" if manifest.reference.fasta.matches_pinned_release_file else "no" }},
+  GFF3 {{ "yes" if manifest.reference.gff3.matches_pinned_release_file else "no" }}.
+{% if manifest.reference.note %}
+  {{ manifest.reference.note }}
+{% endif %}
+</p>
+
+<h2>Tool versions</h2>
+<p>These depend on the machine and are not part of the hash comparison between runs.</p>
+{{ hash_exclude_start|safe }}
+<table>
+  <caption>Environment of the run</caption>
+  <tbody>
+  {% for name, version in manifest.tool_versions.items() %}
+    <tr><th scope="row">{{ name }}</th><td><code>{{ version }}</code></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{{ hash_exclude_end|safe }}
+
+<h2>Limitations</h2>
+<ul>
+  <li>Consequences come from <code>bcftools csq</code> on transcript models only. SIFT, PolyPhen, regulatory, upstream, downstream and intergenic terms are not predicted, and a record outside every transcript has no consequence.</li>
+  <li>Structural variants are set aside and not annotated.</li>
+  <li>The reference check is partial: csq stops on a REF allele that differs from the reference only where it reads the sequence.</li>
+  <li>Frequency filters, when set, use the frequency in the 3202-sample panel, not in the samples of this file.</li>
+  <li>These are computational predictions for research and education. They are not interpretations of any person's health.</li>
+</ul>
+</body>
+</html>

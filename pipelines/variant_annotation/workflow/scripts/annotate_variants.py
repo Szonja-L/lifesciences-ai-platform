@@ -11,7 +11,6 @@ gene models, for research and education: not clinical interpretations of any var
 
 import argparse
 import gzip
-import hashlib
 import os
 import shutil
 import sys
@@ -24,6 +23,7 @@ from pathlib import Path
 from pipeline_io import (
     PipelineError,
     Runner,
+    content_sha256,
     count_records,
     run_command,
     sha256_of,
@@ -117,13 +117,6 @@ def summarise(lines: Iterable[str]) -> dict[str, object]:
     }
 
 
-def _content_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    for line in vcf_lines(path):
-        digest.update(line.encode("utf-8"))
-    return digest.hexdigest()
-
-
 def annotate_variants(
     config: PipelineConfig,
     *,
@@ -165,7 +158,7 @@ def annotate_variants(
                 "fasta": {"file_name": fasta.name, "sha256": sha256_of(fasta)},
                 "gff3": {"file_name": gff.name, "sha256": sha256_of(gff)},
             },
-            "input_content_sha256": _content_sha256(vcf),
+            "input_content_sha256": content_sha256(vcf),
             "input_records": input_records,
             **{key: value for key, value in summary.items() if key != "records"},
             "note": NOTE,

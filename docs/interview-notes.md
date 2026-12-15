@@ -145,3 +145,11 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 - Trade-off: `src` layout forces an install before tests run (`pip install -e`), in exchange for tests importing the real installed package.
 - Would break otherwise: with a flat layout, tests could pass by importing local files that never make it into the built package, and the bug only shows up on deployment.
 - Interviewer question: "Why strict mypy on a portfolio project?" Strict mode stops untyped data, including parsed CSVs and LLM output later, from silently spreading as `Any`. I relaxed only the two checks that clash with FastAPI and Pydantic decorators and base classes, and wrote down why in an ADR.
+
+### 3.5 Summary tables, HTML report, provenance manifest (2026-12-15)
+
+- Built: three Snakemake rules writing four TSV tables, `provenance/manifest.json` and a self-contained Jinja HTML report with a research notice, one new conda file, ADR 0023, 37 unit tests and five pipeline tests.
+- Why: the manifest says "no download record" for the CI fixture instead of copying the config's accession, so it never claims a provenance the file does not have; it also refuses a download record whose VCF content hash differs from the input's.
+- Trade-off: `tool_versions` in the manifest and a marked block in the report are left out of the hash comparison, because library versions float within their pins; a tool upgrade is still caught through the VCFs and statistics.
+- Would break otherwise: hashing the tool versions would make the identical-rerun test fail between a cached and a fresh CI environment, while hashing nothing from the manifest would let a changed config pass unnoticed.
+- Interviewer question: "How do you know a rerun is really identical?" Content hashes of decompressed outputs, taken after removing only what depends on the machine, are compared with a committed file in CI; the removed parts are named in the ADR and recorded separately.

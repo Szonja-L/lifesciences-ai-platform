@@ -5,8 +5,10 @@ treatment recommendations, no controlled-access data.**
 
 It fetches the input, validates it, collects QC statistics, filters it and predicts the
 consequence of each variant with `bcftools csq` against Ensembl release 116
-([ADR 0022](../../docs/decisions/0022-variant-annotation-tool.md)). Consequences are
-predictions from gene models, not clinical interpretations.
+([ADR 0022](../../docs/decisions/0022-variant-annotation-tool.md)), then writes summary
+tables, an HTML report and a provenance manifest
+([ADR 0023](../../docs/decisions/0023-summary-tables-report-and-manifest.md)).
+Consequences are predictions from gene models, not clinical interpretations.
 
 ## Layout
 
@@ -18,6 +20,9 @@ predictions from gene models, not clinical interpretations.
 | `workflow/scripts/validate_vcf.py`, `validate_samples.py` | Input checks |
 | `workflow/scripts/filter_variants.py` | Config-driven filtering with a count per filter |
 | `workflow/scripts/annotate_variants.py` | Consequence annotation with `bcftools csq` and its report |
+| `workflow/scripts/summary_tables.py` | Four TSV tables from the reports and statistics |
+| `workflow/scripts/provenance_manifest.py` | Tool versions, parameters, input hashes, accession, retrieval time |
+| `workflow/scripts/html_report.py`, `workflow/templates/report.html.j2` | The HTML report (Jinja) |
 | `workflow/scripts/output_hashes.py` | Content hashes of the outputs |
 | `workflow/scripts/pipeline_io.py` | Helpers shared by the rules |
 | `workflow/scripts/variant_config.py` | Schema of the config |
@@ -84,11 +89,35 @@ about strict channel priority with it set.
 | `qc_stats_input`, `qc_stats_filtered` | `bcftools stats` with per-sample counts, before and after filtering | `qc/input.stats.txt`, `qc/filtered.stats.txt` |
 | `filter_variants` | Applies the config and counts what each filter removes | `filtered/filtered.vcf.gz` and `.tbi`, `filtered/structural.vcf.gz`, `filtered/filter_report.json` |
 | `annotate_variants` | `bcftools csq` on the kept records; counts per consequence and gene | `annotated/annotated.vcf.gz` and `.tbi`, `annotated/annotation_report.json` |
+| `summary_tables` | QC counts before and after, filter steps, records per consequence, per gene and consequence | `tables/qc_counts.tsv`, `filter_steps.tsv`, `consequences.tsv`, `consequences_per_gene.tsv` |
+| `provenance_manifest` | What produced the results (below) | `provenance/manifest.json` |
+| `html_report` | One self-contained page: notice, tables, provenance, limitations | `report/report.html` |
 
 A failed check stops the run and the later rules do not start. The pipeline asks for
 more than the VCF format does: one ALT allele per row, `INFO/SVTYPE` on every symbolic
 ALT, records sorted, on the configured contig and inside the configured region, and a
 contig length that matches `region.contig_length`. A `.vcf.gz` must be bgzip-compressed.
+
+## Report and provenance manifest
+
+The report starts with the research and educational notice, shows the four tables, the
+provenance and the tool versions, and lists the limitations. It loads nothing from outside
+and holds no run time (times are in Snakemake's log), so equal inputs give an identical file.
+
+The manifest records the tool versions (bcftools, htslib, Python, pydantic, pyyaml,
+Snakemake), the parameters (config file name, `config_version`, config SHA-256, filter and
+annotation settings), the SHA-256 of the input VCF as a file and as decompressed text, of the
+sample table and of both reference files, and the content hashes of the filtered and
+annotated VCFs. What it says about where the input came from depends on the input:
+
+| Input | Accession and retrieval time |
+|---|---|
+| The download (no `--config input_vcf`) | Read from the download's `provenance.json`. The run fails if that record describes another VCF (content SHA-256 differs). |
+| A local file given with `input_vcf` (the CI fixture) | `"download": {"available": false, "retrieved_at": null, "reason": ...}`. Nothing is taken from the config, which describes the full call set and not this file. |
+
+The reference is handled the same way (`reference_fasta` given or not), and the manifest
+states whether each reference file equals the release file pinned in the config
+(`matches_pinned_release_file`; `false` for the committed CI reference, which is a cut).
 
 ## Filters
 
@@ -132,6 +161,10 @@ pytest --noconftest tests/workflow/test_variant_pipeline.py
 ```
 
 It compares the fixture's outputs with `tests/fixtures/variants/expected_outputs.sha256`.
+Three outputs depend on the machine's environment and are hashed without it: in
+`provenance/manifest.json` the `tool_versions` object, and in `report/report.html` the block
+between `<!-- hash-exclude:start -->` and `<!-- hash-exclude:end -->`; the comment lines of the
+`bcftools stats` reports are left out as before. Everything else in them is hashed.
 After a deliberate change of fixture, filter settings, report layout or tool version,
 rewrite that file from a fresh fixture run:
 

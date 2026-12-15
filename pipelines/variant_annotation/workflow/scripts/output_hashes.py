@@ -4,12 +4,16 @@
 
 VCFs are hashed decompressed, because compressed bytes may differ between htslib builds.
 In `bcftools stats` reports the comment lines (version, command) and the `ID` lines
-(file paths) are left out. Indexes are not hashed.
+(file paths) are left out. In the provenance manifest the `tool_versions` object is left
+out, and in the HTML report the block between the two marker comments below: both depend
+on the machine's environment (docs/decisions/0023). Indexes are not hashed.
 """
 
 import argparse
 import gzip
 import hashlib
+import json
+import re
 import sys
 import zlib
 from collections.abc import Sequence
@@ -27,7 +31,21 @@ OUTPUTS = (
     "filtered/filter_report.json",
     "annotated/annotated.vcf.gz",
     "annotated/annotation_report.json",
+    "tables/qc_counts.tsv",
+    "tables/filter_steps.tsv",
+    "tables/consequences.tsv",
+    "tables/consequences_per_gene.tsv",
+    "provenance/manifest.json",
+    "report/report.html",
 )
+
+# The report wraps what depends on the environment in these comments; they are not hashed.
+HASH_EXCLUDE_START = "<!-- hash-exclude:start -->"
+HASH_EXCLUDE_END = "<!-- hash-exclude:end -->"
+_EXCLUDED_BLOCK = re.compile(
+    re.escape(HASH_EXCLUDE_START) + r".*?" + re.escape(HASH_EXCLUDE_END), re.DOTALL
+)
+MACHINE_DEPENDENT_KEY = "tool_versions"
 
 
 def content_hash(path: Path) -> str:
@@ -41,7 +59,28 @@ def content_hash(path: Path) -> str:
         data = b"".join(
             line for line in data.splitlines(keepends=True) if not line.startswith((b"#", b"ID\t"))
         )
+    elif path.name == "manifest.json":
+        data = _without_tool_versions(path, data)
+    elif path.name == "report.html":
+        try:
+            text, removed = _EXCLUDED_BLOCK.subn("", data.decode("utf-8"))
+        except UnicodeDecodeError as error:
+            raise PipelineError(f"{path} is not UTF-8 text: {error}") from error
+        if removed != 1:
+            raise PipelineError(f"{path} must hold exactly one hash-exclude block, has {removed}")
+        data = text.encode("utf-8")
     return hashlib.sha256(data).hexdigest()
+
+
+def _without_tool_versions(path: Path, data: bytes) -> bytes:
+    try:
+        manifest = json.loads(data)
+    except ValueError as error:
+        raise PipelineError(f"{path} is not valid JSON: {error}") from error
+    if not isinstance(manifest, dict) or MACHINE_DEPENDENT_KEY not in manifest:
+        raise PipelineError(f"{path} has no '{MACHINE_DEPENDENT_KEY}' object")
+    del manifest[MACHINE_DEPENDENT_KEY]
+    return json.dumps(manifest, sort_keys=True).encode("utf-8")
 
 
 def hash_outputs(results: Path) -> dict[str, str]:
