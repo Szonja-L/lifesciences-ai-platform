@@ -10,10 +10,12 @@ From the repository root:
 """
 
 import gzip
+import hashlib
 import json
 import os
 import shutil
 import subprocess
+import uuid
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -21,8 +23,9 @@ from typing import Any
 import pytest
 import yaml
 
-from output_hashes import differences, hash_outputs, parse_hashes
+from output_hashes import OUTPUTS, content_hash, differences, hash_outputs, parse_hashes
 from pipeline_io import vcf_lines
+from summary_tables import read_tsv
 
 ROOT = Path(__file__).resolve().parents[2]
 PIPELINE = ROOT / "pipelines/variant_annotation"
@@ -33,12 +36,73 @@ TABLE = FIXTURES / "7samples_ped_population.txt"
 EXPECTED = FIXTURES / "expected_outputs.sha256"
 FASTA = FIXTURES / "reference/Homo_sapiens.GRCh38.dna.chromosome.22.fixture.fa.gz"
 GFF = FIXTURES / "reference/Homo_sapiens.GRCh38.116.chromosome.22.fixture.gff3"
+TABLES = (
+    "tables/qc_counts.tsv",
+    "tables/filter_steps.tsv",
+    "tables/consequences.tsv",
+    "tables/consequences_per_gene.tsv",
+)
+# Per rule: what it reads from earlier rules and what it writes, below the results folder.
+# Indexes (.tbi) are written next to their VCF and are not listed. The Snakefile is the
+# source of truth; test_rule_files_cover_every_output keeps this table from drifting.
+RULE_FILES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "validate_vcf": ((), ("validation/vcf.json",)),
+    "validate_samples": ((), ("validation/samples.json",)),
+    "qc_stats_input": (
+        ("validation/vcf.json", "validation/samples.json"),
+        ("qc/input.stats.txt",),
+    ),
+    "filter_variants": (
+        ("validation/vcf.json", "validation/samples.json"),
+        ("filtered/filtered.vcf.gz", "filtered/structural.vcf.gz", "filtered/filter_report.json"),
+    ),
+    "qc_stats_filtered": (
+        ("filtered/filtered.vcf.gz", "filtered/filter_report.json"),
+        ("qc/filtered.stats.txt",),
+    ),
+    "annotate_variants": (
+        ("filtered/filtered.vcf.gz",),
+        ("annotated/annotated.vcf.gz", "annotated/annotation_report.json"),
+    ),
+    "summary_tables": (
+        (
+            "qc/input.stats.txt",
+            "qc/filtered.stats.txt",
+            "filtered/filter_report.json",
+            "annotated/annotation_report.json",
+            "annotated/annotated.vcf.gz",
+        ),
+        TABLES,
+    ),
+    "provenance_manifest": (
+        (
+            "validation/vcf.json",
+            "validation/samples.json",
+            "annotated/annotated.vcf.gz",
+            "annotated/annotation_report.json",
+        ),
+        ("provenance/manifest.json",),
+    ),
+    "html_report": (
+        (
+            *TABLES,
+            "provenance/manifest.json",
+            "validation/samples.json",
+            "filtered/filter_report.json",
+            "annotated/annotation_report.json",
+        ),
+        ("report/report.html",),
+    ),
+}
 RULES = (
     "validate_vcf",
     "validate_samples",
     "qc_stats_input",
     "filter_variants",
     "annotate_variants",
+    "summary_tables",
+    "provenance_manifest",
+    "html_report",
 )
 
 
@@ -57,6 +121,7 @@ def snakemake(
     vcf: Path = VCF,
     table: Path = TABLE,
     fasta: Path = FASTA,
+    gff: Path = GFF,
     extra: tuple[str, ...] = (),
 ) -> subprocess.CompletedProcess[str]:
     command = [
@@ -74,7 +139,7 @@ def snakemake(
         f"input_vcf={vcf}",
         f"sample_table={table}",
         f"reference_fasta={fasta}",
-        f"reference_gff={GFF}",
+        f"reference_gff={gff}",
         f"results_dir={results}",
         *extra,
     ]
@@ -120,6 +185,52 @@ def test_dry_run_plans_every_rule_and_writes_nothing(tmp_path: Path) -> None:
     for rule in (*RULES, "qc_stats_filtered"):
         assert rule in output
     assert not (tmp_path / "results").exists()
+
+
+def test_fixture_run_passes_no_download_records_to_the_manifest(tmp_path: Path) -> None:
+    output = succeeded(snakemake(tmp_path / "results", "--dry-run", "--printshellcmds"))
+    assert "provenance_manifest.py" in output and "-record" not in output
+
+
+def test_default_input_gives_the_manifest_both_download_records(tmp_path: Path) -> None:
+    # The downloaded files are made up: a dry run only needs them to exist. They live in a
+    # folder below data/raw/, which git ignores, and are removed afterwards.
+    data = ROOT / "data/raw" / f"_dry_run_{uuid.uuid4().hex[:8]}"
+    config: dict[str, Any] = yaml.safe_load(
+        (PIPELINE / "config/config.yaml").read_text(encoding="utf-8")
+    )
+    config["output_dir"] = config["annotation"]["output_dir"] = data.relative_to(ROOT).as_posix()
+    path = tmp_path / "config.yaml"
+    path.write_text(yaml.safe_dump(config), encoding="utf-8")
+    slug = "chr22_30000000_30500000"
+    release = config["annotation"]["ensembl_release"]
+    files = [
+        data / slug / f"{slug}.vcf.gz",
+        data / slug / config["dataset"]["sample_metadata"]["file"],
+        data / slug / "provenance.json",
+        data / f"ensembl-{release}" / Path(config["annotation"]["fasta"]["path"]).name,
+        data / f"ensembl-{release}" / Path(config["annotation"]["gff3"]["path"]).name,
+        data / f"ensembl-{release}" / "provenance.json",
+    ]
+    try:
+        for file in files:
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(b"made up")
+        command = [
+            "snakemake", "--snakefile", str(SNAKEFILE), "--directory", str(PIPELINE),
+            "--sdm", "conda", "--cores", "2", "--dry-run", "--printshellcmds",
+            "--config", f"pipeline_config={path}", f"results_dir={tmp_path / 'results'}",
+        ]  # fmt: skip
+        result = subprocess.run(
+            command, cwd=ROOT, capture_output=True, text=True, timeout=300, check=False
+        )
+    finally:
+        shutil.rmtree(data, ignore_errors=True)
+    output = succeeded(result)
+    assert f"--download-record ../../data/raw/{data.name}/{slug}/provenance.json" in output
+    assert (
+        f"--reference-record ../../data/raw/{data.name}/ensembl-{release}/provenance.json" in output
+    )
 
 
 @pytest.mark.parametrize(
@@ -177,6 +288,52 @@ def test_fixture_annotation(fixture_run: Path) -> None:
     assert [r[:7] + r[8:] for r in annotated] == [r[:7] + r[8:] for r in filtered]
     with_tag = sum("BCSQ=" in r[7] for r in annotated)
     assert with_tag == report["records_with_consequence"]
+
+
+def test_fixture_tables_agree_with_the_reports(fixture_run: Path) -> None:
+    tables = fixture_run / "tables"
+    annotation = json.loads(
+        (fixture_run / "annotated/annotation_report.json").read_text(encoding="utf-8")
+    )
+    qc = {row[0]: row[1:] for row in read_tsv(tables / "qc_counts.tsv")[1]}
+    assert qc["number of samples"] == ["7", "7"]
+    assert qc["number of records"] == ["282", "277"]
+    steps = read_tsv(tables / "filter_steps.tsv")[1]
+    assert (steps[0][3], steps[-1][3]) == ("282", "277")
+    assert [row[2] for row in steps[1:-1]] == ["0", "5", "0", "0"]
+    terms = {term: int(n) for term, n in read_tsv(tables / "consequences.tsv")[1]}
+    assert terms == annotation["records_per_consequence"]
+    per_gene = read_tsv(tables / "consequences_per_gene.tsv")[1]
+    assert {gene for gene, _, _ in per_gene} == set(annotation["records_per_gene"])
+    for gene, records in annotation["records_per_gene"].items():
+        counts = [int(n) for g, _, n in per_gene if g == gene]
+        assert max(counts) <= records <= sum(counts)
+
+
+def test_fixture_manifest_says_what_it_does_not_know(fixture_run: Path) -> None:
+    text = (fixture_run / "provenance/manifest.json").read_text(encoding="utf-8")
+    manifest = json.loads(text)
+    assert manifest["download"]["available"] is False
+    assert manifest["download"]["retrieved_at"] is None
+    assert manifest["reference"]["download"]["available"] is False
+    assert manifest["reference"]["fasta"]["matches_pinned_release_file"] is False
+    assert manifest["input_vcf"]["file_name"] == VCF.name
+    assert manifest["input_vcf"]["sha256"] == hashlib.sha256(VCF.read_bytes()).hexdigest()
+    config = PIPELINE / "config/config.yaml"
+    assert (
+        manifest["parameters"]["config_sha256"] == hashlib.sha256(config.read_bytes()).hexdigest()
+    )
+    assert manifest["tool_versions"]["bcftools"] == "1.25"
+    assert str(ROOT) not in text and str(fixture_run) not in text
+
+
+def test_fixture_report_is_labelled_and_complete(fixture_run: Path) -> None:
+    html = (fixture_run / "report/report.html").read_text(encoding="utf-8")
+    assert "Research and educational use only." in html.split("<h1>")[0]
+    assert "No download record." in html
+    for gene in ("TBC1D10A", "SF3A1", "CCDC157", "RNF215", "SEC14L2"):
+        assert gene in html
+    assert "277" in html and VCF.name in html
 
 
 def test_outputs_match_the_committed_hashes(fixture_run: Path) -> None:
@@ -244,3 +401,92 @@ def test_reference_that_does_not_match_stops_annotation(tmp_path: Path) -> None:
     output = failed(snakemake(tmp_path / "results", fasta=swapped))
     assert "does not match the VCF REF allele" in output
     assert not (tmp_path / "results/annotated/annotated.vcf.gz").exists()
+
+
+# ----------------------------------------------------------------- one rule at a time
+
+
+def snakemake_rule(
+    results: Path, rule: str, *, vcf: Path = VCF, gff: Path = GFF
+) -> subprocess.CompletedProcess[str]:
+    """Run one rule and nothing else; whatever it needs must already be in `results`."""
+    outputs = RULE_FILES[rule][1]
+    targets = [os.path.relpath(results / name, PIPELINE) for name in outputs]
+    return snakemake(results, *targets, "--allowed-rules", rule, vcf=vcf, gff=gff)
+
+
+def stage(source: Path, results: Path, names: tuple[str, ...]) -> None:
+    """Copy the files a rule reads from a finished run into a fresh results folder."""
+    for name in names:
+        (results / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source / name, results / name)
+
+
+def test_rule_files_cover_every_output() -> None:
+    assert {name for _, written in RULE_FILES.values() for name in written} == set(OUTPUTS)
+    assert set(RULE_FILES) == {*RULES, "qc_stats_filtered"}
+
+
+@pytest.mark.parametrize("rule", list(RULE_FILES))
+def test_rule_alone_reproduces_its_hashes(rule: str, fixture_run: Path, tmp_path: Path) -> None:
+    read, written = RULE_FILES[rule]
+    results = tmp_path / "results"
+    stage(fixture_run, results, read)
+    output = succeeded(snakemake_rule(results, rule))
+    assert f"rule {rule}:" in output
+    expected = parse_hashes(EXPECTED.read_text(encoding="utf-8"))
+    assert {name: content_hash(results / name) for name in written} == {
+        name: expected[name] for name in written
+    }
+    # Only what the rule declares: nothing else appeared next to the staged files.
+    found = {p.relative_to(results).as_posix() for p in results.rglob("*") if p.is_file()}
+    assert {name for name in found if not name.endswith(".tbi")} == {*read, *written}
+
+
+@pytest.mark.parametrize("rule", ["qc_stats_input", "qc_stats_filtered"])
+def test_qc_stats_stops_on_an_empty_vcf_and_leaves_no_report(
+    rule: str, fixture_run: Path, tmp_path: Path
+) -> None:
+    # These two rules are one bcftools command in the Snakefile, with no script to test.
+    read, written = RULE_FILES[rule]
+    results = tmp_path / "results"
+    stage(fixture_run, results, read)
+    empty = tmp_path / "empty.vcf"
+    empty.write_bytes(b"")
+    if rule == "qc_stats_input":
+        failed(snakemake_rule(results, rule, vcf=empty))
+    else:
+        (results / "filtered/filtered.vcf.gz").write_bytes(b"")
+        failed(snakemake_rule(results, rule))
+    assert not (results / written[0]).exists()
+
+
+@pytest.mark.parametrize(
+    ("rule", "empty_input", "message"),
+    [
+        ("filter_variants", "vcf", "bcftools failed with exit code"),  # bcftools refuses it
+        ("annotate_variants", "filtered", "not a complete bgzip file"),  # the script does first
+        ("annotate_variants", "gff", "bcftools failed with exit code"),
+    ],
+)
+def test_bcftools_rules_stop_on_an_empty_input(
+    rule: str, empty_input: str, message: str, fixture_run: Path, tmp_path: Path
+) -> None:
+    # Whoever notices, the rule says why and leaves nothing behind.
+    read, written = RULE_FILES[rule]
+    results = tmp_path / "results"
+    stage(fixture_run, results, read)
+    empty = tmp_path / "empty.file"
+    empty.write_bytes(b"")
+    if empty_input == "filtered":
+        (results / "filtered/filtered.vcf.gz").write_bytes(b"")
+    output = failed(
+        snakemake_rule(
+            results,
+            rule,
+            vcf=empty if empty_input == "vcf" else VCF,
+            gff=empty if empty_input == "gff" else GFF,
+        )
+    )
+    assert message in output
+    assert not any((results / name).exists() for name in written)

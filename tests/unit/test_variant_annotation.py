@@ -180,6 +180,24 @@ def test_damaged_reference_is_reported(tmp_path: Path) -> None:
         run(FakeBcftools())
 
 
+@pytest.mark.parametrize("missing", ["vcf", "fasta", "gff"])
+def test_missing_input_stops_the_rule_before_any_tool_runs(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], missing: str
+) -> None:
+    # Empty inputs reach bcftools, which refuses them; that is run for real in the pipeline test.
+    run = Run(tmp_path)
+    inputs = {"vcf": run.vcf, "fasta": run.fasta, "gff": run.gff}
+    inputs[missing] = tmp_path / "absent.file"
+    arguments = ["--config", str(CONFIG_PATH), "--annotated", str(run.annotated)]
+    for name, path in inputs.items():
+        arguments += [f"--{name}", str(path)]
+    bcftools = FakeBcftools()
+    assert main([*arguments, "--report", str(run.report)], run=bcftools) == 1
+    error = capsys.readouterr().err
+    assert error.startswith("error: input ") and "absent.file" in error
+    assert not bcftools.commands and not run.out.exists()
+
+
 def test_main_reports_errors_without_a_traceback(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

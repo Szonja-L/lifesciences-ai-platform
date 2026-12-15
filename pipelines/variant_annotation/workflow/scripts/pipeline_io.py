@@ -69,6 +69,17 @@ def count_records(path: Path) -> int:
     return sum(1 for line in vcf_lines(path) if not line.startswith("#"))
 
 
+def content_sha256(path: Path) -> str:
+    """SHA-256 of the decompressed text of a `.vcf` or `.vcf.gz`.
+
+    Compressed bytes may differ between htslib builds even when every record is the same.
+    """
+    digest = hashlib.sha256()
+    for line in vcf_lines(path):
+        digest.update(line.encode("utf-8"))
+    return digest.hexdigest()
+
+
 def sha256_of(path: Path) -> str:
     with path.open("rb") as handle:
         return hashlib.file_digest(handle, "sha256").hexdigest()

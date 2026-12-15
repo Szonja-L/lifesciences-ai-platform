@@ -1,5 +1,6 @@
 # Variant pipeline (Track C): validate the input, QC statistics, config-driven filtering,
-# consequence annotation with bcftools csq against an Ensembl release.
+# consequence annotation with bcftools csq against an Ensembl release, summary tables, an
+# HTML report and a provenance manifest.
 # Research and educational prototype. Not clinical decision support.
 #
 #   snakemake --snakefile pipelines/variant_annotation/workflow/Snakefile \
@@ -9,9 +10,11 @@
 # reference. See ../README.md.
 
 import os
+import shlex
 import sys
 from pathlib import Path
 
+from snakemake.common import __version__ as SNAKEMAKE_VERSION
 from snakemake.exceptions import WorkflowError
 
 PIPELINE = Path(workflow.basedir).resolve().parent
@@ -84,6 +87,31 @@ STRUCTURAL = f"{RESULTS}/filtered/structural.vcf.gz"
 FILTER_REPORT = f"{RESULTS}/filtered/filter_report.json"
 ANNOTATED = f"{RESULTS}/annotated/annotated.vcf.gz"
 ANNOTATION_REPORT = f"{RESULTS}/annotated/annotation_report.json"
+TABLES = [
+    f"{RESULTS}/tables/{name}"
+    for name in (
+        "qc_counts.tsv",
+        "filter_steps.tsv",
+        "consequences.tsv",
+        "consequences_per_gene.tsv",
+    )
+]
+MANIFEST = f"{RESULTS}/provenance/manifest.json"
+REPORT = f"{RESULTS}/report/report.html"
+TEMPLATE = os.path.relpath(PIPELINE / "workflow" / "templates" / "report.html.j2")
+
+# The download records exist only for the default input and the default reference. With
+# --config input_vcf or reference_fasta the manifest says that no record was read.
+DOWNLOAD_RECORD = (
+    {} if "input_vcf" in config else {"download": local(f"{DOWNLOAD}/provenance.json")}
+)
+REFERENCE_RECORD = (
+    {} if "reference_fasta" in config else {"reference": local(f"{REFERENCE}/provenance.json")}
+)
+RECORD_OPTIONS = " ".join(
+    f"--{option}-record {shlex.quote(path)}"
+    for option, path in {**DOWNLOAD_RECORD, **REFERENCE_RECORD}.items()
+)
 
 
 def script(name):
@@ -102,6 +130,9 @@ rule all:
         FILTER_REPORT,
         ANNOTATED,
         ANNOTATION_REPORT,
+        TABLES,
+        MANIFEST,
+        REPORT,
 
 
 rule validate_vcf:
@@ -189,3 +220,73 @@ rule annotate_variants:
         "python {input.script:q} --config {input.config:q} --vcf {input.vcf:q} "
         "--fasta {input.fasta:q} --gff {input.gff:q} "
         "--annotated {output.annotated:q} --report {output.report:q}"
+
+
+rule summary_tables:
+    input:
+        input_stats=INPUT_STATS,
+        filtered_stats=FILTERED_STATS,
+        filter_report=FILTER_REPORT,
+        annotation_report=ANNOTATION_REPORT,
+        annotated=ANNOTATED,
+        script=script("summary_tables.py"),
+    output:
+        TABLES,
+    params:
+        out_dir=f"{RESULTS}/tables",
+    conda:
+        "envs/report.yaml"
+    shell:
+        "python {input.script:q} --input-stats {input.input_stats:q} "
+        "--filtered-stats {input.filtered_stats:q} --filter-report {input.filter_report:q} "
+        "--annotation-report {input.annotation_report:q} --annotated {input.annotated:q} "
+        "--out-dir {params.out_dir:q}"
+
+
+rule provenance_manifest:
+    input:
+        vcf=VCF,
+        samples=SAMPLES,
+        config=CONFIG,
+        annotated=ANNOTATED,
+        vcf_report=VCF_REPORT,
+        samples_report=SAMPLES_REPORT,
+        annotation_report=ANNOTATION_REPORT,
+        script=script("provenance_manifest.py"),
+        **DOWNLOAD_RECORD,
+        **REFERENCE_RECORD,
+    output:
+        MANIFEST,
+    params:
+        records=RECORD_OPTIONS,
+        snakemake_version=SNAKEMAKE_VERSION,
+    conda:
+        "envs/report.yaml"
+    shell:
+        "python {input.script:q} --config {input.config:q} --vcf {input.vcf:q} "
+        "--samples {input.samples:q} --annotated {input.annotated:q} "
+        "--vcf-report {input.vcf_report:q} --samples-report {input.samples_report:q} "
+        "--annotation-report {input.annotation_report:q} {params.records} "
+        "--snakemake-version {params.snakemake_version:q} --manifest {output:q}"
+
+
+rule html_report:
+    input:
+        tables=TABLES,
+        manifest=MANIFEST,
+        samples_report=SAMPLES_REPORT,
+        filter_report=FILTER_REPORT,
+        annotation_report=ANNOTATION_REPORT,
+        template=TEMPLATE,
+        script=script("html_report.py"),
+    output:
+        REPORT,
+    params:
+        tables_dir=f"{RESULTS}/tables",
+    conda:
+        "envs/report.yaml"
+    shell:
+        "python {input.script:q} --template {input.template:q} --tables-dir {params.tables_dir:q} "
+        "--manifest {input.manifest:q} --samples-report {input.samples_report:q} "
+        "--filter-report {input.filter_report:q} --annotation-report {input.annotation_report:q} "
+        "--output {output:q}"

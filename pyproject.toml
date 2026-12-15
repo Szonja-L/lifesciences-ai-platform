@@ -47,6 +47,11 @@ dev = [
     # the tests and mypy here check them (ADR 0011).
     "pyyaml>=6.0",              # reads the pipeline's YAML config
     "types-pyyaml>=6.0",        # type stubs for strict mypy
+    # Document classification evaluation (task 5.5, ADR 0024): TF-IDF, logistic regression
+    # and stratified folds. Only documents/classification/ imports it. Pulls in numpy,
+    # scipy, joblib, threadpoolctl and cloudpickle. In `dev`, like pyyaml, so `make install`
+    # and CI need no change.
+    "scikit-learn>=1.10",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -85,6 +90,12 @@ strict = true
 disallow_untyped_decorators = false
 disallow_subclassing_any = false
 plugins = ["pydantic.mypy"]
+
+# scikit-learn ships no py.typed marker, so mypy sees its API as untyped. The code that
+# calls it is confined to documents/classification/baseline.py and typed at its edges.
+[[tool.mypy.overrides]]
+module = ["sklearn", "sklearn.*"]
+ignore_missing_imports = true
 
 [tool.pydantic-mypy]
 init_forbid_extra = true

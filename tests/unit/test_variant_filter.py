@@ -15,7 +15,15 @@ import pytest
 import yaml
 
 from filter_variants import filter_variants, main
-from output_hashes import OUTPUTS, content_hash, differences, hash_outputs, parse_hashes
+from output_hashes import (
+    HASH_EXCLUDE_END,
+    HASH_EXCLUDE_START,
+    OUTPUTS,
+    content_hash,
+    differences,
+    hash_outputs,
+    parse_hashes,
+)
 from output_hashes import main as hashes_main
 from pipeline_io import BGZF_EOF, PipelineError
 from variant_config import PipelineConfig
@@ -178,6 +186,39 @@ def test_bad_filter_settings_stop_the_rule(
     assert not bcftools.commands and not run.out.exists()
 
 
+@pytest.mark.parametrize(
+    ("broken", "content"),
+    [("config", None), ("config", b""), ("vcf", None)],
+    ids=["missing-config", "empty-config", "missing-vcf"],
+)
+def test_missing_or_empty_input_stops_the_rule_before_any_tool_runs(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    broken: str,
+    content: bytes | None,
+) -> None:
+    # An empty VCF reaches bcftools, which refuses it; that is run for real in the pipeline test.
+    run = Run(tmp_path)
+    bad = tmp_path / "unusable.txt"
+    if content is not None:
+        bad.write_bytes(content)
+    inputs = {"config": CONFIG_PATH, "vcf": run.input} | {broken: bad}
+    arguments = ["--config", str(inputs["config"]), "--vcf", str(inputs["vcf"])]
+    for name, output in run.paths.items():
+        arguments += [f"--{name}", str(output)]
+    bcftools = FakeBcftools()
+    error = _clean_failure(main(arguments, run=bcftools), capsys)
+    assert "unusable.txt" in error
+    assert not bcftools.commands
+    assert not run.out.exists() or not list(run.out.iterdir())
+
+
+def _clean_failure(code: int, capsys: pytest.CaptureFixture[str]) -> str:
+    error = capsys.readouterr().err
+    assert code == 1 and error.startswith("error: ") and "Traceback" not in error
+    return error
+
+
 # ------------------------------------------------------------ output hashes
 
 
@@ -190,6 +231,11 @@ def write_outputs(results: Path, stats_version: str = "1.25") -> None:
         elif name.endswith(".stats.txt"):
             text = f"# bcftools {stats_version}\nID\t0\t/some/{stats_version}\nSN\t0\trecords:\t1\n"
             path.write_bytes(text.encode())
+        elif name.endswith("manifest.json"):
+            path.write_text(json.dumps({"tool_versions": {"python": stats_version}}), "utf-8")
+        elif name.endswith("report.html"):
+            text = f"<p>report</p>{HASH_EXCLUDE_START}{stats_version}{HASH_EXCLUDE_END}\n"
+            path.write_text(text, encoding="utf-8")
         else:
             path.write_bytes(b"{}\n")
 
@@ -244,6 +290,10 @@ def test_every_rule_has_its_own_environment() -> None:
         "qc_stats",
         "filter_variants",
         "annotate_variants",
+        # The three reporting rules share one environment file.
+        "report",
+        "report",
+        "report",
     ]
     for name in used:
         assert (PIPELINE / f"workflow/envs/{name}.yaml").is_file()

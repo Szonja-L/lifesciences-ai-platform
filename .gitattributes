@@ -7,3 +7,5 @@ src/lifesciences_platform/common/llm/prompts/** text eol=lf
 tests/fixtures/**/*.gz binary
 # The pipeline runs in Linux or WSL, and provenance records hash its config.
 pipelines/** text eol=lf
+# Classification results are regenerated and compared byte for byte (ADR 0024): keep LF.
+evaluation/classification/** text eol=lf
