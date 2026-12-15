@@ -8,7 +8,7 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 
 ## Current task
 
-3.7 Reference comparison: done on `task/3.7-reference-comparison` (pull request not yet opened at the time of writing; not merged). 3.6 is merged (pull request #11, cdcd5e1), 3.5 (pull request #8, abbffe4) and 3.4 (pull request #5, a4681fb) too; next Track C task 3.8. Phase 2: 2.1, 2.2 (pull request #12, 0396f23) and 2.3 are merged; next in Phase 2 is 2.4 (Opus). Task 5.5 (document classification) was run ahead of Phase 5 and is merged (pull request #9, ebbceca).
+3.7 Reference comparison: done on `task/3.7-reference-comparison` (pull request #13, not merged). CI on 6869350: `check` job 92 s (lint, type-check and test step 40 s), `pipeline` job 131 s with a warm environment cache (fixture run step 90 s); the 5-minute limit holds. Earlier `pipeline` timings were 102 s warm and 106 s cold; the 3.7 unit tests run in `check`, not in `pipeline`, and the 131 s is one run, so the difference is not explained. 3.6 is merged (pull request #11, cdcd5e1), 3.5 (pull request #8, abbffe4) and 3.4 (pull request #5, a4681fb) too; next Track C task 3.8. Phase 2: 2.1, 2.2 (pull request #12, 0396f23) and 2.3 are merged; next in Phase 2 is 2.4 (Opus). Task 5.5 (document classification) was run ahead of Phase 5 and is merged (pull request #9, ebbceca).
 
 ## Done
 
