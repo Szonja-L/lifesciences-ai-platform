@@ -1,7 +1,7 @@
 """Input loading, title masking and the cross-validated baseline, on synthetic titles only.
 
 No corpus title is used here: every test runs on made-up words, so no test depends on the
-data the evaluation reports (ADR 0023).
+data the evaluation reports (ADR 0024).
 """
 
 import hashlib

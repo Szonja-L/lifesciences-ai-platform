@@ -1,4 +1,4 @@
-"""Classification metrics, written out so every definition is visible (ADR 0023).
+"""Classification metrics, written out so every definition is visible (ADR 0024).
 
 Pure functions on `Outcome` lists; no scikit-learn, so the report can be rebuilt from the
 committed prediction files with nothing but the standard library.

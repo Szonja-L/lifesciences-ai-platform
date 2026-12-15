@@ -1,8 +1,9 @@
-# ADR 0023: Document classification evaluation
+# ADR 0024: Document classification evaluation
 
-- Status: proposed
+- Status: accepted, on Szonja's approval of the design and of the merge on 2026-12-15
 - Date: 2026-12-15
 - Task: 5.5 (run ahead of Phase 5, with approval for this task only)
+- Number: written as 0023 on the task branch; 3.5 merged first with 0023, so this record became 0024.
 
 ## Context
 

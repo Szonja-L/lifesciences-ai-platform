@@ -1,6 +1,6 @@
 # Document classification results
 
-Results of task 5.5: a TF-IDF + logistic regression baseline against an LLM, classifying the 45 corpus papers into their two topics. The write-up with the numbers, the method and what they cannot show is [docs/evaluation/classification.md](../../docs/evaluation/classification.md); the design decisions are in [ADR 0023](../../docs/decisions/0023-document-classification-evaluation.md).
+Results of task 5.5: a TF-IDF + logistic regression baseline against an LLM, classifying the 45 corpus papers into their two topics. The write-up with the numbers, the method and what they cannot show is [docs/evaluation/classification.md](../../docs/evaluation/classification.md); the design decisions are in [ADR 0024](../../docs/decisions/0024-document-classification-evaluation.md).
 
 The labels are the topics in `data/corpus/selection.csv` (photosynthesis 23, plant-genomics 22). They came from how the papers were selected, not from a reader. Read the write-up before quoting any number from here.
 

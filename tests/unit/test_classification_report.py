@@ -1,4 +1,4 @@
-"""Prediction files in, results out: the report on small hand-made predictions (ADR 0023).
+"""Prediction files in, results out: the report on small hand-made predictions (ADR 0024).
 
 Documents here are made up. Every expected number is worked out by hand in the comments.
 """

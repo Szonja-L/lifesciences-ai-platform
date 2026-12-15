@@ -1,7 +1,7 @@
 """The fixed protocol of the evaluation: names and numbers chosen before any result existed.
 
 Constants only, so that the report and the command line can read them without importing
-scikit-learn (ADR 0023).
+scikit-learn (ADR 0024).
 """
 
 ARM_NAME = "tfidf-logreg"  # the baseline's name in every result file

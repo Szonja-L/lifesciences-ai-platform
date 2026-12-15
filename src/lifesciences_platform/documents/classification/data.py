@@ -1,4 +1,4 @@
-"""The labelled documents and the two text conditions (ADR 0023).
+"""The labelled documents and the two text conditions (ADR 0024).
 
 A document is a corpus paper: its PMC id, its title from the pinned manifest and its topic
 label. Titles are the only text the manifest holds (no abstract), and PDF text (task 2.2)
