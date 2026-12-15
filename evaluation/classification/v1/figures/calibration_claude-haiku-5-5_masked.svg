@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" font-family="sans-serif" font-size="11">
+<title>Calibration: claude-haiku-5-5, masked</title>
+<desc>Reliability diagram. confidence 0.0 to 0.2: 0 answers; confidence 0.2 to 0.4: 0 answers; confidence 0.4 to 0.6: 0 answers; confidence 0.6 to 0.8: 8 answers, mean confidence 0.652, accuracy 0.875; confidence 0.8 to 1.0: 31 answers, mean confidence 0.887, accuracy 1.000</desc>
+<rect width="400" height="400" fill="white"/>
+<line x1="60.0" y1="320.0" x2="60.0" y2="40.0" stroke="#dddddd"/>
+<line x1="60.0" y1="320.0" x2="340.0" y2="320.0" stroke="#dddddd"/>
+<text x="60.0" y="336.0" text-anchor="middle">0.0</text>
+<text x="52.0" y="324.0" text-anchor="end">0.0</text>
+<line x1="116.0" y1="320.0" x2="116.0" y2="40.0" stroke="#dddddd"/>
+<line x1="60.0" y1="264.0" x2="340.0" y2="264.0" stroke="#dddddd"/>
+<text x="116.0" y="336.0" text-anchor="middle">0.2</text>
+<text x="52.0" y="268.0" text-anchor="end">0.2</text>
+<line x1="172.0" y1="320.0" x2="172.0" y2="40.0" stroke="#dddddd"/>
+<line x1="60.0" y1="208.0" x2="340.0" y2="208.0" stroke="#dddddd"/>
+<text x="172.0" y="336.0" text-anchor="middle">0.4</text>
+<text x="52.0" y="212.0" text-anchor="end">0.4</text>
+<line x1="228.0" y1="320.0" x2="228.0" y2="40.0" stroke="#dddddd"/>
+<line x1="60.0" y1="152.0" x2="340.0" y2="152.0" stroke="#dddddd"/>
+<text x="228.0" y="336.0" text-anchor="middle">0.6</text>
+<text x="52.0" y="156.0" text-anchor="end">0.6</text>
+<line x1="284.0" y1="320.0" x2="284.0" y2="40.0" stroke="#dddddd"/>
+<line x1="60.0" y1="96.0" x2="340.0" y2="96.0" stroke="#dddddd"/>
+<text x="284.0" y="336.0" text-anchor="middle">0.8</text>
+<text x="52.0" y="100.0" text-anchor="end">0.8</text>
+<line x1="340.0" y1="320.0" x2="340.0" y2="40.0" stroke="#dddddd"/>
+<line x1="60.0" y1="40.0" x2="340.0" y2="40.0" stroke="#dddddd"/>
+<text x="340.0" y="336.0" text-anchor="middle">1.0</text>
+<text x="52.0" y="44.0" text-anchor="end">1.0</text>
+<line x1="60.0" y1="320.0" x2="340.0" y2="40.0" stroke="#888888" stroke-dasharray="5 4"/>
+<text x="200.0" y="356.0" text-anchor="middle">mean stated confidence in the bin</text>
+<text transform="translate(16 180.0) rotate(-90)" text-anchor="middle">accuracy in the bin</text>
+<text x="60.0" y="22" font-size="13">Calibration: claude-haiku-5-5, masked</text>
+<circle cx="242.7" cy="75.0" r="10.1" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
+<text x="255.8" y="79.0">n=8</text>
+<circle cx="308.4" cy="40.0" r="16.9" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
+<text x="328.3" y="44.0">n=31</text>
+<text x="60.0" y="392" font-size="10">dashed line = perfect calibration; hollow = fewer than 5 answers</text>
+</svg>

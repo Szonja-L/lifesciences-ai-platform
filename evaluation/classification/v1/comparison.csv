@@ -1,0 +1,3 @@
+condition,first_arm,second_arm,both_correct,first_only_correct,second_only_correct,neither_correct
+as_selected,tfidf-logreg,claude-haiku-5-5,41,0,4,0
+masked,tfidf-logreg,claude-haiku-5-5,29,6,9,1

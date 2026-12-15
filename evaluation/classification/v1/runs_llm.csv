@@ -1,0 +1,3 @@
+model,condition,prompt_ref,prompt_sha256,documents,answered,unclear,no_answer,cache_hits,cost_eur_of_answers_in_file
+claude-haiku-5-5,as_selected,doc_topic@v1,c8c1ce7915742e46a76f029204bc72009b851c63818478a7cb312074af6f4e59,45,45,0,0,0,0.003343
+claude-haiku-5-5,masked,doc_topic@v1,c8c1ce7915742e46a76f029204bc72009b851c63818478a7cb312074af6f4e59,45,39,6,0,7,0.003680
