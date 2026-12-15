@@ -147,8 +147,11 @@ Records equal to a bound stay.
 
 `bcftools csq --local-csq --samples -`: each record on its own, genotypes ignored, which is
 how Ensembl VEP predicts. Each affected transcript adds one `INFO/BCSQ` entry,
-`consequence|gene|transcript|biotype|strand|amino_acid_change|dna_change`. Records outside
-every transcript get none. On the fixture, 263 of the 277 kept records get a consequence,
+`consequence|gene|transcript|biotype|strand|amino_acid_change|dna_change`, except that
+`intron` and `non_coding` come once per gene and biotype with the transcript and the later
+fields empty (`intron|MTMR3||protein_coding`), and that entries on transcripts of biotype
+`NMD` carry `&NMD_transcript` (found in task 3.7, [ADR 0026](../../docs/decisions/0026-reference-comparison.md)).
+Records outside every transcript get none. On the fixture, 263 of the 277 kept records get a consequence,
 in 5 genes.
 
 - The VCF says `chr22`, Ensembl `22`; `--unify-chr-names chr,-,-` handles that.

@@ -54,6 +54,7 @@ On the fixture, 263 of the 277 filtered records get a consequence, in all five g
 - **CI cache.** A new environment file changes the cache key, so the first run of this change rebuilds every rule environment.
 - **The fixture is derived data**, not a real genome: it is N outside 135 kb. Its README says so and how to rebuild it.
 - **Not a clinical tool.** Consequences are predictions from gene models, for research and education. The report says so.
+- **Erratum (task 3.7, 2026-12-15).** "Each affected transcript adds one `BCSQ` entry" is true only for the terms that have a transcript. csq prints `intron` and `non_coding` once per gene and biotype, without a transcript id, and appends `NMD_transcript` to terms on `NMD`-biotype transcripts (a term its manual does not list). Seen in the full-region output; ADR 0026, amendment 1.
 
 ## Dependencies
 
