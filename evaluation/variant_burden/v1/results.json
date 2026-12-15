@@ -1,0 +1,1369 @@
+{
+  "outcomes": {
+    "annotated_sites": {
+      "all_samples": {
+        "max": 781,
+        "mean": 515.240162,
+        "min": 133,
+        "n": 3202,
+        "sd": 98.047818,
+        "zeros": 0
+      },
+      "definition": "records where the sample carries the ALT allele and bcftools csq gives any consequence",
+      "metrics": {
+        "mae_baseline": {
+          "interval": {
+            "high": 81.75115,
+            "low": 72.963992
+          },
+          "value": 77.291801
+        },
+        "mae_model": {
+          "interval": {
+            "high": 74.165352,
+            "low": 66.182077
+          },
+          "value": 70.225269
+        },
+        "mae_ratio": {
+          "interval": {
+            "high": 0.948217,
+            "low": 0.871286
+          },
+          "value": 0.908573
+        },
+        "r2": {
+          "interval": {
+            "high": 0.258861,
+            "low": 0.146256
+          },
+          "value": 0.206306
+        },
+        "rmse_baseline": {
+          "interval": {
+            "high": 103.626397,
+            "low": 93.151012
+          },
+          "value": 98.372069
+        },
+        "rmse_model": {
+          "interval": {
+            "high": 92.40933,
+            "low": 82.735919
+          },
+          "value": 87.63918
+        }
+      },
+      "populations_all_samples": [
+        {
+          "max": 777,
+          "mean": 568.344828,
+          "min": 229,
+          "n": 116,
+          "population": "ACB",
+          "sd": 88.028464,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 704,
+          "mean": 556.202703,
+          "min": 341,
+          "n": 74,
+          "population": "ASW",
+          "sd": 74.52516,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 710,
+          "mean": 566.671141,
+          "min": 336,
+          "n": 149,
+          "population": "ESN",
+          "sd": 72.486293,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 724,
+          "mean": 589.747191,
+          "min": 381,
+          "n": 178,
+          "population": "GWD",
+          "sd": 63.282508,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 767,
+          "mean": 588.222222,
+          "min": 404,
+          "n": 99,
+          "population": "LWK",
+          "sd": 79.183017,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 754,
+          "mean": 588.171717,
+          "min": 407,
+          "n": 99,
+          "population": "MSL",
+          "sd": 73.461366,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 781,
+          "mean": 577.544944,
+          "min": 314,
+          "n": 178,
+          "population": "YRI",
+          "sd": 78.999254,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 712,
+          "mean": 513.659091,
+          "min": 238,
+          "n": 132,
+          "population": "CLM",
+          "sd": 87.738232,
+          "superpopulation": "AMR",
+          "zeros": 0
+        },
+        {
+          "max": 655,
+          "mean": 496.0,
+          "min": 215,
+          "n": 97,
+          "population": "MXL",
+          "sd": 88.90292,
+          "superpopulation": "AMR",
+          "zeros": 0
+        },
+        {
+          "max": 697,
+          "mean": 495.795082,
+          "min": 223,
+          "n": 122,
+          "population": "PEL",
+          "sd": 92.04005,
+          "superpopulation": "AMR",
+          "zeros": 0
+        },
+        {
+          "max": 703,
+          "mean": 510.733813,
+          "min": 233,
+          "n": 139,
+          "population": "PUR",
+          "sd": 92.276175,
+          "superpopulation": "AMR",
+          "zeros": 0
+        },
+        {
+          "max": 689,
+          "mean": 461.989247,
+          "min": 280,
+          "n": 93,
+          "population": "CDX",
+          "sd": 103.947886,
+          "superpopulation": "EAS",
+          "zeros": 0
+        },
+        {
+          "max": 650,
+          "mean": 465.097087,
+          "min": 289,
+          "n": 103,
+          "population": "CHB",
+          "sd": 88.373374,
+          "superpopulation": "EAS",
+          "zeros": 0
+        },
+        {
+          "max": 694,
+          "mean": 457.723926,
+          "min": 208,
+          "n": 163,
+          "population": "CHS",
+          "sd": 94.386472,
+          "superpopulation": "EAS",
+          "zeros": 0
+        },
+        {
+          "max": 642,
+          "mean": 424.903846,
+          "min": 287,
+          "n": 104,
+          "population": "JPT",
+          "sd": 99.141903,
+          "superpopulation": "EAS",
+          "zeros": 0
+        },
+        {
+          "max": 689,
+          "mean": 460.844262,
+          "min": 270,
+          "n": 122,
+          "population": "KHV",
+          "sd": 94.8123,
+          "superpopulation": "EAS",
+          "zeros": 0
+        },
+        {
+          "max": 654,
+          "mean": 462.586592,
+          "min": 161,
+          "n": 179,
+          "population": "CEU",
+          "sd": 95.144344,
+          "superpopulation": "EUR",
+          "zeros": 0
+        },
+        {
+          "max": 631,
+          "mean": 498.767677,
+          "min": 258,
+          "n": 99,
+          "population": "FIN",
+          "sd": 81.481039,
+          "superpopulation": "EUR",
+          "zeros": 0
+        },
+        {
+          "max": 667,
+          "mean": 462.769231,
+          "min": 133,
+          "n": 91,
+          "population": "GBR",
+          "sd": 112.23092,
+          "superpopulation": "EUR",
+          "zeros": 0
+        },
+        {
+          "max": 648,
+          "mean": 482.522293,
+          "min": 229,
+          "n": 157,
+          "population": "IBS",
+          "sd": 96.693514,
+          "superpopulation": "EUR",
+          "zeros": 0
+        },
+        {
+          "max": 705,
+          "mean": 499.495327,
+          "min": 277,
+          "n": 107,
+          "population": "TSI",
+          "sd": 91.060458,
+          "superpopulation": "EUR",
+          "zeros": 0
+        },
+        {
+          "max": 732,
+          "mean": 524.473282,
+          "min": 232,
+          "n": 131,
+          "population": "BEB",
+          "sd": 84.659892,
+          "superpopulation": "SAS",
+          "zeros": 0
+        },
+        {
+          "max": 718,
+          "mean": 527.873786,
+          "min": 322,
+          "n": 103,
+          "population": "GIH",
+          "sd": 76.344893,
+          "superpopulation": "SAS",
+          "zeros": 0
+        },
+        {
+          "max": 704,
+          "mean": 536.149533,
+          "min": 313,
+          "n": 107,
+          "population": "ITU",
+          "sd": 74.544378,
+          "superpopulation": "SAS",
+          "zeros": 0
+        },
+        {
+          "max": 743,
+          "mean": 532.760274,
+          "min": 250,
+          "n": 146,
+          "population": "PJL",
+          "sd": 82.063836,
+          "superpopulation": "SAS",
+          "zeros": 0
+        },
+        {
+          "max": 707,
+          "mean": 517.789474,
+          "min": 311,
+          "n": 114,
+          "population": "STU",
+          "sd": 72.369318,
+          "superpopulation": "SAS",
+          "zeros": 0
+        }
+      ],
+      "role": "broader burden, defined in advance",
+      "superpopulations": [
+        {
+          "interval": {
+            "high": 73.351652,
+            "low": 47.033543
+          },
+          "superpopulation": "AFR",
+          "test": {
+            "max": 760,
+            "mean": 575.614943,
+            "min": 229,
+            "n": 174,
+            "sd": 77.613359,
+            "zeros": 0
+          },
+          "test_families": 94,
+          "test_mean_minus_train_overall_mean": 60.425044,
+          "train": {
+            "max": 781,
+            "mean": 578.031989,
+            "min": 314,
+            "n": 719,
+            "sd": 75.549632,
+            "zeros": 0
+          }
+        },
+        {
+          "interval": {
+            "high": 12.915459,
+            "low": -22.505415
+          },
+          "superpopulation": "AMR",
+          "test": {
+            "max": 660,
+            "mean": 510.53,
+            "min": 296,
+            "n": 100,
+            "sd": 87.736918,
+            "zeros": 0
+          },
+          "test_families": 40,
+          "test_mean_minus_train_overall_mean": -4.659898,
+          "train": {
+            "max": 712,
+            "mean": 503.438462,
+            "min": 215,
+            "n": 390,
+            "sd": 91.177107,
+            "zeros": 0
+          }
+        },
+        {
+          "interval": {
+            "high": -53.485218,
+            "low": -89.162201
+          },
+          "superpopulation": "EAS",
+          "test": {
+            "max": 663,
+            "mean": 443.965517,
+            "min": 280,
+            "n": 116,
+            "sd": 98.831515,
+            "zeros": 0
+          },
+          "test_families": 87,
+          "test_mean_minus_train_overall_mean": -71.224381,
+          "train": {
+            "max": 694,
+            "mean": 457.1258,
+            "min": 208,
+            "n": 469,
+            "sd": 95.955781,
+            "zeros": 0
+          }
+        },
+        {
+          "interval": {
+            "high": -8.182019,
+            "low": -42.906532
+          },
+          "superpopulation": "EUR",
+          "test": {
+            "max": 667,
+            "mean": 489.069231,
+            "min": 179,
+            "n": 130,
+            "sd": 103.192842,
+            "zeros": 0
+          },
+          "test_families": 78,
+          "test_mean_minus_train_overall_mean": -26.120667,
+          "train": {
+            "max": 705,
+            "mean": 476.970179,
+            "min": 133,
+            "n": 503,
+            "sd": 94.699362,
+            "zeros": 0
+          }
+        },
+        {
+          "interval": {
+            "high": 26.960966,
+            "low": 0.207997
+          },
+          "superpopulation": "SAS",
+          "test": {
+            "max": 732,
+            "mean": 529.023438,
+            "min": 313,
+            "n": 128,
+            "sd": 70.456047,
+            "zeros": 0
+          },
+          "test_families": 77,
+          "test_mean_minus_train_overall_mean": 13.833539,
+          "train": {
+            "max": 743,
+            "mean": 527.570825,
+            "min": 232,
+            "n": 473,
+            "sd": 80.739142,
+            "zeros": 0
+          }
+        }
+      ],
+      "train_overall_mean": 515.189898
+    },
+    "nonref_sites": {
+      "all_samples": {
+        "max": 901,
+        "mean": 595.717676,
+        "min": 160,
+        "n": 3202,
+        "sd": 110.4936,
+        "zeros": 0
+      },
+      "definition": "records where the sample carries the ALT allele (SNVs and indels after the task 3.3 filters)",
+      "metrics": {
+        "mae_baseline": {
+          "interval": {
+            "high": 93.020641,
+            "low": 83.298492
+          },
+          "value": 88.075593
+        },
+        "mae_model": {
+          "interval": {
+            "high": 80.811408,
+            "low": 71.807872
+          },
+          "value": 76.332911
+        },
+        "mae_ratio": {
+          "interval": {
+            "high": 0.907761,
+            "low": 0.82783
+          },
+          "value": 0.866675
+        },
+        "r2": {
+          "interval": {
+            "high": 0.306299,
+            "low": 0.191633
+          },
+          "value": 0.252114
+        },
+        "rmse_baseline": {
+          "interval": {
+            "high": 117.150769,
+            "low": 105.482805
+          },
+          "value": 111.329935
+        },
+        "rmse_model": {
+          "interval": {
+            "high": 101.718445,
+            "low": 90.690029
+          },
+          "value": 96.278557
+        }
+      },
+      "populations_all_samples": [
+        {
+          "max": 879,
+          "mean": 664.534483,
+          "min": 283,
+          "n": 116,
+          "population": "ACB",
+          "sd": 94.877077,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 803,
+          "mean": 654.743243,
+          "min": 392,
+          "n": 74,
+          "population": "ASW",
+          "sd": 82.178233,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 821,
+          "mean": 665.422819,
+          "min": 388,
+          "n": 149,
+          "population": "ESN",
+          "sd": 77.362448,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 834,
+          "mean": 689.601124,
+          "min": 464,
+          "n": 178,
+          "population": "GWD",
+          "sd": 70.600439,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 883,
+          "mean": 683.555556,
+          "min": 476,
+          "n": 99,
+          "population": "LWK",
+          "sd": 85.808903,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 869,
+          "mean": 686.555556,
+          "min": 448,
+          "n": 99,
+          "population": "MSL",
+          "sd": 80.717601,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 901,
+          "mean": 675.876404,
+          "min": 359,
+          "n": 178,
+          "population": "YRI",
+          "sd": 87.725795,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 826,
+          "mean": 588.969697,
+          "min": 281,
+          "n": 132,
+          "population": "CLM",
+          "sd": 96.708418,
+          "superpopulation": "AMR",
+          "zeros": 0
+        },
+        {
+          "max": 737,
+          "mean": 572.793814,
+          "min": 239,
+          "n": 97,
+          "population": "MXL",
+          "sd": 97.044335,
+          "superpopulation": "AMR",
+          "zeros": 0
+        },
+        {
+          "max": 789,
+          "mean": 560.188525,
+          "min": 246,
+          "n": 122,
+          "population": "PEL",
+          "sd": 104.767853,
+          "superpopulation": "AMR",
+          "zeros": 0
+        },
+        {
+          "max": 805,
+          "mean": 593.107914,
+          "min": 292,
+          "n": 139,
+          "population": "PUR",
+          "sd": 102.770441,
+          "superpopulation": "AMR",
+          "zeros": 0
+        },
+        {
+          "max": 775,
+          "mean": 528.526882,
+          "min": 326,
+          "n": 93,
+          "population": "CDX",
+          "sd": 112.535849,
+          "superpopulation": "EAS",
+          "zeros": 0
+        },
+        {
+          "max": 733,
+          "mean": 532.825243,
+          "min": 332,
+          "n": 103,
+          "population": "CHB",
+          "sd": 93.534352,
+          "superpopulation": "EAS",
+          "zeros": 0
+        },
+        {
+          "max": 774,
+          "mean": 523.656442,
+          "min": 267,
+          "n": 163,
+          "population": "CHS",
+          "sd": 99.271319,
+          "superpopulation": "EAS",
+          "zeros": 0
+        },
+        {
+          "max": 721,
+          "mean": 490.759615,
+          "min": 335,
+          "n": 104,
+          "population": "JPT",
+          "sd": 106.567039,
+          "superpopulation": "EAS",
+          "zeros": 0
+        },
+        {
+          "max": 769,
+          "mean": 528.245902,
+          "min": 309,
+          "n": 122,
+          "population": "KHV",
+          "sd": 102.501224,
+          "superpopulation": "EAS",
+          "zeros": 0
+        },
+        {
+          "max": 759,
+          "mean": 536.273743,
+          "min": 200,
+          "n": 179,
+          "population": "CEU",
+          "sd": 105.731895,
+          "superpopulation": "EUR",
+          "zeros": 0
+        },
+        {
+          "max": 727,
+          "mean": 575.878788,
+          "min": 289,
+          "n": 99,
+          "population": "FIN",
+          "sd": 91.5116,
+          "superpopulation": "EUR",
+          "zeros": 0
+        },
+        {
+          "max": 768,
+          "mean": 533.527473,
+          "min": 160,
+          "n": 91,
+          "population": "GBR",
+          "sd": 125.056729,
+          "superpopulation": "EUR",
+          "zeros": 0
+        },
+        {
+          "max": 742,
+          "mean": 559.961783,
+          "min": 281,
+          "n": 157,
+          "population": "IBS",
+          "sd": 104.492724,
+          "superpopulation": "EUR",
+          "zeros": 0
+        },
+        {
+          "max": 805,
+          "mean": 577.82243,
+          "min": 316,
+          "n": 107,
+          "population": "TSI",
+          "sd": 98.856081,
+          "superpopulation": "EUR",
+          "zeros": 0
+        },
+        {
+          "max": 822,
+          "mean": 602.21374,
+          "min": 261,
+          "n": 131,
+          "population": "BEB",
+          "sd": 91.789475,
+          "superpopulation": "SAS",
+          "zeros": 0
+        },
+        {
+          "max": 816,
+          "mean": 608.786408,
+          "min": 342,
+          "n": 103,
+          "population": "GIH",
+          "sd": 84.479798,
+          "superpopulation": "SAS",
+          "zeros": 0
+        },
+        {
+          "max": 785,
+          "mean": 612.121495,
+          "min": 360,
+          "n": 107,
+          "population": "ITU",
+          "sd": 82.162943,
+          "superpopulation": "SAS",
+          "zeros": 0
+        },
+        {
+          "max": 827,
+          "mean": 609.794521,
+          "min": 312,
+          "n": 146,
+          "population": "PJL",
+          "sd": 86.641785,
+          "superpopulation": "SAS",
+          "zeros": 0
+        },
+        {
+          "max": 814,
+          "mean": 594.061404,
+          "min": 346,
+          "n": 114,
+          "population": "STU",
+          "sd": 79.640596,
+          "superpopulation": "SAS",
+          "zeros": 0
+        }
+      ],
+      "role": "computed first under the earlier brief; reported, not selected",
+      "superpopulations": [
+        {
+          "interval": {
+            "high": 90.423728,
+            "low": 61.937573
+          },
+          "superpopulation": "AFR",
+          "test": {
+            "max": 862,
+            "mean": 672.816092,
+            "min": 283,
+            "n": 174,
+            "sd": 84.831288,
+            "zeros": 0
+          },
+          "test_families": 94,
+          "test_mean_minus_train_overall_mean": 76.777329,
+          "train": {
+            "max": 901,
+            "mean": 676.371349,
+            "min": 359,
+            "n": 719,
+            "sd": 82.497437,
+            "zeros": 0
+          }
+        },
+        {
+          "interval": {
+            "high": 8.511617,
+            "low": -32.11123
+          },
+          "superpopulation": "AMR",
+          "test": {
+            "max": 755,
+            "mean": 584.16,
+            "min": 339,
+            "n": 100,
+            "sd": 98.527925,
+            "zeros": 0
+          },
+          "test_families": 40,
+          "test_mean_minus_train_overall_mean": -11.878763,
+          "train": {
+            "max": 826,
+            "mean": 578.651282,
+            "min": 239,
+            "n": 390,
+            "sd": 101.895185,
+            "zeros": 0
+          }
+        },
+        {
+          "interval": {
+            "high": -67.738066,
+            "low": -105.929902
+          },
+          "superpopulation": "EAS",
+          "test": {
+            "max": 744,
+            "mean": 509.525862,
+            "min": 326,
+            "n": 116,
+            "sd": 105.48212,
+            "zeros": 0
+          },
+          "test_families": 87,
+          "test_mean_minus_train_overall_mean": -86.512901,
+          "train": {
+            "max": 775,
+            "mean": 524.029851,
+            "min": 267,
+            "n": 469,
+            "sd": 102.513076,
+            "zeros": 0
+          }
+        },
+        {
+          "interval": {
+            "high": -13.244615,
+            "low": -52.210229
+          },
+          "superpopulation": "EUR",
+          "test": {
+            "max": 768,
+            "mean": 562.446154,
+            "min": 228,
+            "n": 130,
+            "sd": 115.515096,
+            "zeros": 0
+          },
+          "test_families": 78,
+          "test_mean_minus_train_overall_mean": -33.592609,
+          "train": {
+            "max": 805,
+            "mean": 553.039761,
+            "min": 160,
+            "n": 503,
+            "sd": 104.044957,
+            "zeros": 0
+          }
+        },
+        {
+          "interval": {
+            "high": 23.961447,
+            "low": -5.555842
+          },
+          "superpopulation": "SAS",
+          "test": {
+            "max": 822,
+            "mean": 605.4375,
+            "min": 360,
+            "n": 128,
+            "sd": 77.287351,
+            "zeros": 0
+          },
+          "test_families": 77,
+          "test_mean_minus_train_overall_mean": 9.398737,
+          "train": {
+            "max": 827,
+            "mean": 605.389006,
+            "min": 261,
+            "n": 473,
+            "sd": 87.457452,
+            "zeros": 0
+          }
+        }
+      ],
+      "train_overall_mean": 596.038763
+    },
+    "protein_altering_sites": {
+      "all_samples": {
+        "max": 23,
+        "mean": 10.651156,
+        "min": 1,
+        "n": 3202,
+        "sd": 4.157225,
+        "zeros": 0
+      },
+      "definition": "records where the sample carries the ALT allele and a bcftools csq consequence is protein-altering (terms in settings)",
+      "metrics": {
+        "mae_baseline": {
+          "interval": {
+            "high": 3.716734,
+            "low": 3.322403
+          },
+          "value": 3.518103
+        },
+        "mae_model": {
+          "interval": {
+            "high": 3.602179,
+            "low": 3.208518
+          },
+          "value": 3.402102
+        },
+        "mae_ratio": {
+          "interval": {
+            "high": 0.981409,
+            "low": 0.952598
+          },
+          "value": 0.967027
+        },
+        "r2": {
+          "interval": {
+            "high": 0.059429,
+            "low": 0.010257
+          },
+          "value": 0.035657
+        },
+        "rmse_baseline": {
+          "interval": {
+            "high": 4.421882,
+            "low": 3.997774
+          },
+          "value": 4.207782
+        },
+        "rmse_model": {
+          "interval": {
+            "high": 4.345583,
+            "low": 3.927142
+          },
+          "value": 4.132083
+        }
+      },
+      "populations_all_samples": [
+        {
+          "max": 22,
+          "mean": 11.413793,
+          "min": 5,
+          "n": 116,
+          "population": "ACB",
+          "sd": 4.532144,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 20,
+          "mean": 10.932432,
+          "min": 5,
+          "n": 74,
+          "population": "ASW",
+          "sd": 3.983978,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 21,
+          "mean": 10.865772,
+          "min": 5,
+          "n": 149,
+          "population": "ESN",
+          "sd": 3.673605,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 21,
+          "mean": 10.786517,
+          "min": 5,
+          "n": 178,
+          "population": "GWD",
+          "sd": 3.835522,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 22,
+          "mean": 11.989899,
+          "min": 5,
+          "n": 99,
+          "population": "LWK",
+          "sd": 4.486931,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 20,
+          "mean": 10.89899,
+          "min": 5,
+          "n": 99,
+          "population": "MSL",
+          "sd": 3.869016,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 21,
+          "mean": 10.629213,
+          "min": 5,
+          "n": 178,
+          "population": "YRI",
+          "sd": 3.929842,
+          "superpopulation": "AFR",
+          "zeros": 0
+        },
+        {
+          "max": 20,
+          "mean": 11.083333,
+          "min": 4,
+          "n": 132,
+          "population": "CLM",
+          "sd": 4.036175,
+          "superpopulation": "AMR",
+          "zeros": 0
+        },
+        {
+          "max": 20,
+          "mean": 9.804124,
+          "min": 1,
+          "n": 97,
+          "population": "MXL",
+          "sd": 3.746218,
+          "superpopulation": "AMR",
+          "zeros": 0
+        },
+        {
+          "max": 20,
+          "mean": 8.983607,
+          "min": 1,
+          "n": 122,
+          "population": "PEL",
+          "sd": 3.852623,
+          "superpopulation": "AMR",
+          "zeros": 0
+        },
+        {
+          "max": 23,
+          "mean": 11.57554,
+          "min": 2,
+          "n": 139,
+          "population": "PUR",
+          "sd": 4.413383,
+          "superpopulation": "AMR",
+          "zeros": 0
+        },
+        {
+          "max": 20,
+          "mean": 10.172043,
+          "min": 5,
+          "n": 93,
+          "population": "CDX",
+          "sd": 4.192705,
+          "superpopulation": "EAS",
+          "zeros": 0
+        },
+        {
+          "max": 19,
+          "mean": 9.951456,
+          "min": 4,
+          "n": 103,
+          "population": "CHB",
+          "sd": 4.16893,
+          "superpopulation": "EAS",
+          "zeros": 0
+        },
+        {
+          "max": 21,
+          "mean": 10.435583,
+          "min": 3,
+          "n": 163,
+          "population": "CHS",
+          "sd": 4.120165,
+          "superpopulation": "EAS",
+          "zeros": 0
+        },
+        {
+          "max": 20,
+          "mean": 8.913462,
+          "min": 4,
+          "n": 104,
+          "population": "JPT",
+          "sd": 3.566594,
+          "superpopulation": "EAS",
+          "zeros": 0
+        },
+        {
+          "max": 19,
+          "mean": 10.344262,
+          "min": 3,
+          "n": 122,
+          "population": "KHV",
+          "sd": 4.378328,
+          "superpopulation": "EAS",
+          "zeros": 0
+        },
+        {
+          "max": 23,
+          "mean": 11.039106,
+          "min": 3,
+          "n": 179,
+          "population": "CEU",
+          "sd": 4.589146,
+          "superpopulation": "EUR",
+          "zeros": 0
+        },
+        {
+          "max": 21,
+          "mean": 10.828283,
+          "min": 2,
+          "n": 99,
+          "population": "FIN",
+          "sd": 4.380011,
+          "superpopulation": "EUR",
+          "zeros": 0
+        },
+        {
+          "max": 21,
+          "mean": 11.32967,
+          "min": 2,
+          "n": 91,
+          "population": "GBR",
+          "sd": 4.546195,
+          "superpopulation": "EUR",
+          "zeros": 0
+        },
+        {
+          "max": 22,
+          "mean": 12.433121,
+          "min": 3,
+          "n": 157,
+          "population": "IBS",
+          "sd": 4.485409,
+          "superpopulation": "EUR",
+          "zeros": 0
+        },
+        {
+          "max": 23,
+          "mean": 12.616822,
+          "min": 4,
+          "n": 107,
+          "population": "TSI",
+          "sd": 4.299287,
+          "superpopulation": "EUR",
+          "zeros": 0
+        },
+        {
+          "max": 20,
+          "mean": 9.450382,
+          "min": 2,
+          "n": 131,
+          "population": "BEB",
+          "sd": 3.839499,
+          "superpopulation": "SAS",
+          "zeros": 0
+        },
+        {
+          "max": 19,
+          "mean": 9.825243,
+          "min": 5,
+          "n": 103,
+          "population": "GIH",
+          "sd": 3.157398,
+          "superpopulation": "SAS",
+          "zeros": 0
+        },
+        {
+          "max": 21,
+          "mean": 10.037383,
+          "min": 4,
+          "n": 107,
+          "population": "ITU",
+          "sd": 3.926026,
+          "superpopulation": "SAS",
+          "zeros": 0
+        },
+        {
+          "max": 20,
+          "mean": 10.19863,
+          "min": 3,
+          "n": 146,
+          "population": "PJL",
+          "sd": 3.858926,
+          "superpopulation": "SAS",
+          "zeros": 0
+        },
+        {
+          "max": 20,
+          "mean": 9.657895,
+          "min": 3,
+          "n": 114,
+          "population": "STU",
+          "sd": 3.427708,
+          "superpopulation": "SAS",
+          "zeros": 0
+        }
+      ],
+      "role": "primary",
+      "superpopulations": [
+        {
+          "interval": {
+            "high": 1.133531,
+            "low": -0.394364
+          },
+          "superpopulation": "AFR",
+          "test": {
+            "max": 21,
+            "mean": 11.0,
+            "min": 5,
+            "n": 174,
+            "sd": 4.073033,
+            "zeros": 0
+          },
+          "test_families": 94,
+          "test_mean_minus_train_overall_mean": 0.354346,
+          "train": {
+            "max": 22,
+            "mean": 11.009736,
+            "min": 5,
+            "n": 719,
+            "sd": 4.0158,
+            "zeros": 0
+          }
+        },
+        {
+          "interval": {
+            "high": 1.37677,
+            "low": -0.721879
+          },
+          "superpopulation": "AMR",
+          "test": {
+            "max": 21,
+            "mean": 10.9,
+            "min": 1,
+            "n": 100,
+            "sd": 4.37509,
+            "zeros": 0
+          },
+          "test_families": 40,
+          "test_mean_minus_train_overall_mean": 0.254346,
+          "train": {
+            "max": 23,
+            "mean": 10.330769,
+            "min": 1,
+            "n": 390,
+            "sd": 4.111658,
+            "zeros": 0
+          }
+        },
+        {
+          "interval": {
+            "high": -0.458919,
+            "low": -1.936602
+          },
+          "superpopulation": "EAS",
+          "test": {
+            "max": 20,
+            "mean": 9.439655,
+            "min": 4,
+            "n": 116,
+            "sd": 3.770109,
+            "zeros": 0
+          },
+          "test_families": 87,
+          "test_mean_minus_train_overall_mean": -1.205999,
+          "train": {
+            "max": 21,
+            "mean": 10.162047,
+            "min": 3,
+            "n": 469,
+            "sd": 4.200551,
+            "zeros": 0
+          }
+        },
+        {
+          "interval": {
+            "high": 2.129898,
+            "low": 0.56844
+          },
+          "superpopulation": "EUR",
+          "test": {
+            "max": 23,
+            "mean": 12.007692,
+            "min": 2,
+            "n": 130,
+            "sd": 4.802287,
+            "zeros": 0
+          },
+          "test_families": 78,
+          "test_mean_minus_train_overall_mean": 1.362038,
+          "train": {
+            "max": 23,
+            "mean": 11.570577,
+            "min": 3,
+            "n": 503,
+            "sd": 4.447848,
+            "zeros": 0
+          }
+        },
+        {
+          "interval": {
+            "high": -0.074199,
+            "low": -1.562355
+          },
+          "superpopulation": "SAS",
+          "test": {
+            "max": 19,
+            "mean": 9.8125,
+            "min": 3,
+            "n": 128,
+            "sd": 3.517672,
+            "zeros": 0
+          },
+          "test_families": 77,
+          "test_mean_minus_train_overall_mean": -0.833154,
+          "train": {
+            "max": 21,
+            "mean": 9.84778,
+            "min": 2,
+            "n": 473,
+            "sd": 3.719235,
+            "zeros": 0
+          }
+        }
+      ],
+      "train_overall_mean": 10.645654
+    }
+  },
+  "settings": {
+    "baseline": "training-set overall mean",
+    "bootstrap": "cluster bootstrap of test families within superpopulation, training means fixed",
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 2026,
+    "interval": 0.95,
+    "model": "training-set superpopulation mean",
+    "protein_altering_terms": [
+      "frameshift",
+      "inframe_altering",
+      "inframe_deletion",
+      "inframe_insertion",
+      "missense",
+      "start_lost",
+      "stop_gained",
+      "stop_lost"
+    ],
+    "split_seed": 2026,
+    "test_fraction_of_families": 0.2
+  },
+  "sizes": {
+    "samples": 3202,
+    "test_families": 376,
+    "test_samples": 648,
+    "train_families": 1503,
+    "train_samples": 2554
+  }
+}
