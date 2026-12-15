@@ -15,7 +15,15 @@ import pytest
 import yaml
 
 from filter_variants import filter_variants, main
-from output_hashes import OUTPUTS, content_hash, differences, hash_outputs, parse_hashes
+from output_hashes import (
+    HASH_EXCLUDE_END,
+    HASH_EXCLUDE_START,
+    OUTPUTS,
+    content_hash,
+    differences,
+    hash_outputs,
+    parse_hashes,
+)
 from output_hashes import main as hashes_main
 from pipeline_io import BGZF_EOF, PipelineError
 from variant_config import PipelineConfig
@@ -190,6 +198,11 @@ def write_outputs(results: Path, stats_version: str = "1.25") -> None:
         elif name.endswith(".stats.txt"):
             text = f"# bcftools {stats_version}\nID\t0\t/some/{stats_version}\nSN\t0\trecords:\t1\n"
             path.write_bytes(text.encode())
+        elif name.endswith("manifest.json"):
+            path.write_text(json.dumps({"tool_versions": {"python": stats_version}}), "utf-8")
+        elif name.endswith("report.html"):
+            text = f"<p>report</p>{HASH_EXCLUDE_START}{stats_version}{HASH_EXCLUDE_END}\n"
+            path.write_text(text, encoding="utf-8")
         else:
             path.write_bytes(b"{}\n")
 
@@ -244,6 +257,10 @@ def test_every_rule_has_its_own_environment() -> None:
         "qc_stats",
         "filter_variants",
         "annotate_variants",
+        # The three reporting rules share one environment file.
+        "report",
+        "report",
+        "report",
     ]
     for name in used:
         assert (PIPELINE / f"workflow/envs/{name}.yaml").is_file()

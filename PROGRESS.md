@@ -8,7 +8,7 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 
 ## Current task
 
-3.4 Annotation rule: done on `task/3.4-annotation` (pull request open, not merged); next Track C task 3.5. Phase 2: 2.1 and 2.3 are merged; next is 2.2.
+3.5 Summary tables, HTML report, provenance manifest: done on `task/3.5-report` (pull request #8, not merged); 3.4 is merged (pull request #5, a4681fb); next Track C task 3.6. Phase 2: 2.1 and 2.3 are merged; next is 2.2.
 
 ## Done
 
@@ -35,14 +35,15 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 | `main` (v0.1.1) merged into branches 2.1, 5.1, 5.2; 2.3 by its own session; month 1 CV bullets stored in Job Scout | 2026-12-06 | 572b52f | |
 | 3.3 Variant validation, QC statistics, config-driven filtering, per-rule environments, pipeline CI job (ADR 0019), run ahead of Phase 3 planning; merged through pull request #3 (68a905e) on 2026-12-14 | 2026-12-05 | eec3aee | |
 | 3.3 handoff applied to the shared files; pull request #4 merged by Claude at Szonja's request (7a546e7) | 2026-12-15 | 204c46d | |
-| 3.4 Annotation with `bcftools csq` against Ensembl release 116, reference download with BSD sum and SHA-256 checks, committed reference cut for CI (ADR 0022) | 2026-12-15 | this commit | |
+| 3.4 Annotation with `bcftools csq` against Ensembl release 116, reference download with BSD sum and SHA-256 checks, committed reference cut for CI (ADR 0022); merged through pull request #5 (a4681fb) | 2026-12-15 | a57c573 | |
 | 2.3 LLMClient: cache, cost log (migration 0002), fail-closed EUR budget, versioned prompts, ADR 0014; live smoke call 0.000063 USD, repeat a cache hit at 0 | 2026-12-15 | e9e2136 | |
 | 2.3 merged through pull request #6 (CI green); shared database upgraded to 0002 | 2026-12-15 | d547a79 | |
 | 2.1 Paper corpus (45 CC BY papers, pinned manifest, download script), ADR 0012; run ahead of Phase 1 closing; merged through a pull request on 2026-12-15 | 2026-12-03 | 760c3b6 | |
+| 3.5 Summary tables, provenance manifest, HTML report (Jinja), `report.yaml` environment, hashes of the new outputs (ADR 0023) | 2026-12-15 | 564d9d4 | |
 
 ## Next task
 
-Track C: 3.5 summary tables, HTML report, provenance manifest (Sonnet), after the 3.4 pull request is merged. Phase 2: 2.2 PDF ingestion (Sonnet). 2.1 and 2.3 are merged and the shared database is at 0002. State of the branches on 2026-12-15, against `main` at 68a905e (read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
+Track C: 3.6 per-rule tests and the Windows note (Sonnet), after the 3.5 pull request is merged. Phase 2: 2.2 PDF ingestion (Sonnet). 2.1 and 2.3 are merged and the shared database is at 0002. State of the branches on 2026-12-15, against `main` at 68a905e (read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
 
 | Branch (worktree `../lsp-task-*`) | Head | Behind / ahead | Checks after the merge |
 |---|---|---|---|
@@ -54,7 +55,7 @@ Track C: 3.5 summary tables, HTML report, provenance manifest (Sonnet), after th
 | `task/5.4-dashboard` | 5406b30 | 4 / 7 | not rechecked |
 
 - Proposed merge order (Szonja merges, each through a pull request so CI runs, with a merge commit so the recorded hashes stay valid): 3.1 and 3.2 went first, together, through pull request #2; 3.3 went through pull request #3 (merged 2026-12-14); then 2.1, then 5.1 (pull request #1; `.gitattributes` conflict with 3.2: keep both lines), then 2.3 once committed and brought up to date with `main`. Paste each `docs/handoff/*.md` into the shared files, then delete it.
-- ADR numbers: 0012 (2.1), 0013 (5.1), 0014 (2.3) on branches; 0015-0018 reserved for Phase 2 (see `prompts/phase-2.md`); 0019 is 3.3's (on `main`); 0020 and 0021 are on the 5.2 and 5.3 branches; 0022 is 3.4's; next free: 0023.
+- ADR numbers: 0012 (2.1), 0013 (5.1), 0014 (2.3) on branches; 0015-0018 reserved for Phase 2 (see `prompts/phase-2.md`); 0019 is 3.3's (on `main`); 0020 and 0021 are on the 5.2 and 5.3 branches; 0022 is 3.4's; 0023 is 3.5's; next free: 0024. Two files are numbered 0022: `0022-variant-annotation-tool.md` on `main` and `0022-kpi-dashboard.md` on `task/5.4-dashboard`; renumber the latter before it merges.
 - Migrations: 2.3 owns 0002, 2.2 takes 0003, then each task takes the next number from `main`. The 2.3 worktree uses its own database `lifesciences_llm` (at 0002); the shared `lifesciences` is at 0001 and is upgraded only from `main`.
 - The 3.1, 3.2 and 3.3 handoff notes are in the shared files and their files are deleted.
 
@@ -71,9 +72,10 @@ Track C: 3.5 summary tables, HTML report, provenance manifest (Sonnet), after th
 - Anthropic console spend limit: 10 USD a month (set by Szonja on 2026-12-15).
 - 2.1 corpus: skim the titles in `data/README.md` and swap any paper you could not label confidently (they were selected from titles and listing details, not read). Topic stays provisional until the mentor conversation.
 - Phase 2 time: skim the 2.1 corpus titles; about 10 hours of labelling after 2.5; 50 questions after 2.9; judging 100 answers after 2.10.
-- `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken. Renumber when Phase 4 is planned (next free: 0023).
+- `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken. Renumber when Phase 4 is planned (next free: 0024).
 - A semicolon-separated file fails with `MISSING_COLUMN` errors that never mention the separator (`docs/evaluation/intake-mvp.md`). Worth a future task?
 - PROJECT_PLAN.md section 19 (status tracker) is out of date.
+- A downloaded VCF whose `provenance.json` was deleted will not run by default (ADR 0023): give it with `--config input_vcf` and the manifest says no record was read. Acceptable, or should a missing record be a warning?
 - ADR 0009 and 0010 are "proposed": accept them, or say what to change.
 - Should one run with `--verify-parent-md5` (streams the 425 MB chr22 file, saves nothing) be recorded before Phase 3 closes? It has not been run.
 - Ensembl release drift (ADR 0022): VEP REST serves only the current release (116 on 2026-12-15). If 117 appears before task 3.7 takes its VEP snapshot, move the pins to 117 (new config version and hashes) or record the mismatch. Take the 3.7 snapshot soon?
@@ -104,8 +106,11 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - 3.3 ran on Sonnet 5.5 as the task table says.
 - WSL2: environment lsp-variant-snakemake (snakemake-minimal 9.27.2) in /root/miniforge3; rule environments in /root/.snakemake-conda (set with SNAKEMAKE_CONDA_PREFIX, 733 MB on 2026-12-05). Still no conda init and still user root.
 - CI on 68a905e: `pipeline` job 92 s, `check` job 75 s.
+- CI on 3fcc703 (pull request #8, cold rule environments, new `report` environment included): `pipeline` job 106 s, `check` job 83 s; both green.
 - 3.4 ran on Opus 5.5: the task table names Opus because the annotation route fixes what task 3.7 can compare.
 - 3.4 in WSL2 on 2026-12-15: reference download 67 s (data/raw/reference/ensembl-116, 14 MB); one fixture run 243 s including building the annotate_variants environment.
+- 3.5 ran on Sonnet 5.5 as the task table says.
+- 3.5 in WSL2 on 2026-12-15: fixture run 256 s including building the new `report` environment; `tests/workflow/test_variant_pipeline.py` 18 passed in 407 s (165 s in an earlier run, the machine is uneven).
 - This machine's time zone is UTC+8 (W. Australia Standard Time); provenance times are UTC.
 - On 2026-12-05 the first full test run on the merged 2.1 branch had 7 errors in `tests/integration/test_db.py`; they did not recur alone or in a full rerun (391 passed). Cause not established.
 - 2.1 ran on Sonnet 5.5 as the block says. Database tests were skipped in that session (no DATABASE_URL in the worktree).
