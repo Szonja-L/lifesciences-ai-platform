@@ -8,7 +8,7 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 
 ## Current task
 
-3.7 Reference comparison: done on `task/3.7-reference-comparison` (pull request not yet opened at the time of writing; not merged). 3.6 is merged (pull request #11, cdcd5e1), 3.5 (pull request #8, abbffe4) and 3.4 (pull request #5, a4681fb) too; next Track C task 3.8. Phase 2: 2.1 and 2.3 are merged; next is 2.2. Task 5.5 (document classification) was run ahead of Phase 5 and is merged (pull request #9, ebbceca).
+3.7 Reference comparison: done on `task/3.7-reference-comparison` (pull request not yet opened at the time of writing; not merged). 3.6 is merged (pull request #11, cdcd5e1), 3.5 (pull request #8, abbffe4) and 3.4 (pull request #5, a4681fb) too; next Track C task 3.8. Phase 2: 2.1, 2.2 (pull request #12, 0396f23) and 2.3 are merged; next in Phase 2 is 2.4 (Opus). Task 5.5 (document classification) was run ahead of Phase 5 and is merged (pull request #9, ebbceca).
 
 ## Done
 
@@ -42,11 +42,12 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 | 3.5 Summary tables, provenance manifest, HTML report (Jinja), `report.yaml` environment, hashes of the new outputs (ADR 0023) | 2026-12-15 | 564d9d4 | |
 | 5.5 Document classification: TF-IDF + logistic regression against Claude Haiku 5.5 on the 45 corpus titles, 5x10 stratified cross-validation, confusion matrix, calibration, committed predictions, ADR 0024 (written as 0023, renumbered because 3.5 merged first); run ahead of Phase 5; merged through pull request #9 (ebbceca) | 2026-12-15 | 3fcbc6e | |
 | 3.6 Per-rule tests (51 unit cases, 15 workflow tests: each rule alone through Snakemake), Windows note run in a clean Ubuntu 24.04 WSL distro, ADR 0025 (WSL2 only, no container); merged through pull request #11 (cdcd5e1) | 2026-12-15 | 1a4eeab | |
+| 2.2 PDF ingestion: PyMuPDF (AGPL, accepted), migration 0003 `documents` and `document_pages`, 45 papers / 727 pages ingested, `docs/evaluation/ingestion.md`, ADR 0015; merged through pull request #12 (0396f23) | 2026-12-15 | 1216cde | |
 | 3.7 Reference comparison: cached VEP REST snapshot of 10,773 variants (release 116 before and after), term mapping fixed before any response was read, coverage and agreement per feature, runtime and memory, `docs/evaluation/variant-pipeline.md`, ADR 0026 (with an amendment made before the snapshot) | 2026-12-15 | 24d3566 | |
 
 ## Next task
 
-Track C: 3.8 evidence package 3, tag `v0.3` (Sonnet). Phase 2: 2.2 PDF ingestion (Sonnet). 2.1 and 2.3 are merged and the shared database is at 0002. State of the branches on 2026-12-15, against `main` at 68a905e (read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
+Track C: 3.8 evidence package 3, tag `v0.3` (Sonnet). Phase 2: 2.4 paper record schema and single-paper extraction (Opus); the shared database is to be upgraded to 0003 from `main` first. 2.1, 2.2 and 2.3 are merged. State of the branches on 2026-12-15, against `main` at 68a905e (read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
 
 | Branch (worktree `../lsp-task-*`) | Head | Behind / ahead | Checks after the merge |
 |---|---|---|---|
@@ -58,8 +59,8 @@ Track C: 3.8 evidence package 3, tag `v0.3` (Sonnet). Phase 2: 2.2 PDF ingestion
 | `task/5.4-dashboard` | 5406b30 | 4 / 7 | not rechecked |
 
 - Proposed merge order (Szonja merges, each through a pull request so CI runs, with a merge commit so the recorded hashes stay valid): 3.1 and 3.2 went first, together, through pull request #2; 3.3 went through pull request #3 (merged 2026-12-14); then 2.1, then 5.1 (pull request #1; `.gitattributes` conflict with 3.2: keep both lines), then 2.3 once committed and brought up to date with `main`. Paste each `docs/handoff/*.md` into the shared files, then delete it.
-- ADR numbers: 0012 (2.1), 0013 (5.1), 0014 (2.3) on branches; 0015-0018 reserved for Phase 2 (see `prompts/phase-2.md`); 0019 is 3.3's (on `main`); 0020 and 0021 are on the 5.2 and 5.3 branches; 0022 is 3.4's; 0023 is 3.5's; 0024 is 5.5's (written as 0023, renumbered because 3.5 merged first); 0025 is 3.6's (written as 0024, renumbered because the 5.5 handoff merged first); 0026 is 3.7's; next free: 0027. Two files are numbered 0022: `0022-variant-annotation-tool.md` on `main` and `0022-kpi-dashboard.md` on `task/5.4-dashboard`; renumber the latter before it merges.
-- Migrations: 2.3 owns 0002, 2.2 takes 0003, then each task takes the next number from `main`. The 2.3 worktree uses its own database `lifesciences_llm` (at 0002); the shared `lifesciences` is at 0001 and is upgraded only from `main`.
+- ADR numbers: 0012 (2.1), 0013 (5.1), 0014 (2.3) on branches; 0015 is 2.2's (on `main`); 0016-0018 reserved for Phase 2 (see `prompts/phase-2.md`); 0019 is 3.3's (on `main`); 0020 and 0021 are on the 5.2 and 5.3 branches; 0022 is 3.4's; 0023 is 3.5's; 0024 is 5.5's (written as 0023, renumbered because 3.5 merged first); 0025 is 3.6's (written as 0024, renumbered because the 5.5 handoff merged first); 0026 is 3.7's; next free: 0027. Two files are numbered 0022: `0022-variant-annotation-tool.md` on `main` and `0022-kpi-dashboard.md` on `task/5.4-dashboard`; renumber the latter before it merges.
+- Migrations: 0002 is 2.3's and 0003 is 2.2's (both on `main`); then each task takes the next number from `main`. A test fails when Alembic has more than one head. The 2.3 worktree uses its own database `lifesciences_llm` (at 0002); the 2.2 worktree uses `lifesciences_docs` (at 0003); the shared `lifesciences` is upgraded only from `main`.
 - The 3.1, 3.2 and 3.3 handoff notes are in the shared files and their files are deleted.
 
 ## Open questions for Szonja
@@ -92,6 +93,11 @@ Track C: 3.8 evidence package 3, tag `v0.3` (Sonnet). Phase 2: 2.2 PDF ingestion
 - Plan 7.1 says Track C is "containerised"; the pipeline uses per-rule conda environments and ADR 0025 says no container route is supported. Change the plan's wording, or schedule a container task later?
 - Every earlier WSL timing here (3.3 to 3.5) was taken with the repository on `/mnt/c`: one fixture run took 738 s there and 65 s from a clone in the WSL file system (2026-12-15, one run each, environments built). Task 3.7 ran everything from a clone at `/root/lsp-3.7` in the Ubuntu distro (fixture 12 to 14 s, full region 56 to 59 s, 5 and 3 repeats): move the working copy for pipeline runs into Ubuntu for good?
 - Editing the Ubuntu clone from Windows tools (VS Code's WSL extension) was not checked; the note says so.
+
+- PyMuPDF is AGPL-3.0 (accepted by Szonja on 2026-12-15 for this public repository, ADR 0015). The repository has no LICENSE file: decide on one, with the AGPL dependency in mind?
+- 2.2 changed the approved design in two places while testing (ADR 0015, "Refusals"): owner-password-only PDFs are refused as encrypted, and a PDF MuPDF had to repair is refused as damaged. Say if you disagree. ADR 0015 is marked accepted; say if it should read proposed.
+- The `needs_ocr` threshold (50 non-whitespace characters) has never met a real scanned page: the 45 papers have none (thinnest page 132). Add one scanned sample to the 2.11 tests?
+- Uploads (2.11) go straight to MuPDF, a C parser. Run extraction in a separate process and cap the page count there (ADR 0015, consequences).
 
 ## Blockers
 
@@ -131,6 +137,7 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - On 2026-12-05 the first full test run on the merged 2.1 branch had 7 errors in `tests/integration/test_db.py`; they did not recur alone or in a full rerun (391 passed). Cause not established.
 - 2.1 ran on Sonnet 5.5 as the block says. Database tests were skipped in that session (no DATABASE_URL in the worktree).
 - Corpus PDFs live in `data/raw/corpus/` (git-ignored, about 168 MiB); each checkout fetches its own with `python scripts/download_corpus.py`.
+- 2.2 ran on Sonnet 5.5 as the block says. Ingesting the 45 papers took 62 s, a rerun 18 s; `pytest` on the branch: 644 passed, 13 skipped (snakemake, WSL only), baseline 598 passed. Worktree database `lifesciences_docs` (at 0003); the shared `lifesciences` is still at 0002.
 - 2.3 ran on Opus 5.5: the block names Opus because every later API call goes through this client, so budget and cache logic must be right.
 - 5.5 ran on Sonnet 5.5 as the block says. Database tests ran against a separate empty database (`lifesciences_cls_test`): the work database held the real cost log, and task 2.3's tests assume an empty `llm_calls`. CI caught a CRLF/LF hash difference in the corpus manifest that local Windows runs could not show; the code now hashes with LF.
 - The Anthropic account was on the free evaluation plan, which does not allow API calls: the first live call got HTTP 400 "credit balance too low" (logged as `failed`, 0 cost) until funds were added.
