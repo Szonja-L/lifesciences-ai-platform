@@ -1,4 +1,4 @@
-"""Turn the prediction files into the committed results, tables and figures (ADR 0023).
+"""Turn the prediction files into the committed results, tables and figures (ADR 0024).
 
 `build_report` reads only `baseline_predictions.csv` and `llm_<model>.csv` from one results
 folder and returns every output file as bytes. No API, no database, no scikit-learn, and no

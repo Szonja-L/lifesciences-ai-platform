@@ -1,4 +1,4 @@
-"""Command line for the classification evaluation (task 5.5, ADR 0023).
+"""Command line for the classification evaluation (task 5.5, ADR 0024).
 
     python -m lifesciences_platform.documents.classification baseline
     python -m lifesciences_platform.documents.classification smoke
@@ -83,7 +83,7 @@ def _baseline(args: argparse.Namespace) -> int:
     write_bytes_atomically(args.out / BASELINE_FILE, baseline_csv(predictions, classes))
     config = {
         "task": "5.5",
-        "adr": "0023",
+        "adr": "0024",
         "documents": len(documents),
         "classes": classes,
         "class_counts": dict(sorted(Counter(d.label for d in documents).items())),

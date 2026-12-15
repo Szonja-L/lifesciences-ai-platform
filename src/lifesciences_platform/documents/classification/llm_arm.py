@@ -1,4 +1,4 @@
-"""The LLM arm: classify a title with Claude through the LLMClient (ADR 0014, ADR 0023).
+"""The LLM arm: classify a title with Claude through the LLMClient (ADR 0014, ADR 0024).
 
 Every call goes through `LLMClient.parse`, so it is cached, costed and capped by the monthly
 budget like every other call; this module never imports the SDK. The model id comes from

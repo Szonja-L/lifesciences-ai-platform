@@ -1,4 +1,4 @@
-"""The committed classification results: fresh, reproducible and free of corpus text (ADR 0023).
+"""The committed classification results: fresh, reproducible and free of corpus text (ADR 0024).
 
 These tests pin that the files in `evaluation/classification/v1/` agree with each other and
 with the code. They assert no score: a changed score means regenerating the files and

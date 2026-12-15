@@ -1,4 +1,4 @@
-"""The LLM arm through the real LLMClient, the fake Claude API and PostgreSQL (ADR 0014, 0023).
+"""The LLM arm through the real LLMClient, the fake Claude API and PostgreSQL (ADR 0014, 0024).
 
 No network and no key: the key below is a placeholder the fake never checks. Needs the
 database like the other `db` tests, and is skipped without it. Every test runs inside the

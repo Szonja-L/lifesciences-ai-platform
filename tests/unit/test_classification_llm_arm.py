@@ -1,4 +1,4 @@
-"""The LLM arm with a stub client: every outcome is mapped, nothing is hidden (ADR 0023).
+"""The LLM arm with a stub client: every outcome is mapped, nothing is hidden (ADR 0024).
 
 No network, no key, no database: the stub stands in for LLMClient. The real client is
 exercised against the fake Claude API in tests/integration/test_classification_llm.py.

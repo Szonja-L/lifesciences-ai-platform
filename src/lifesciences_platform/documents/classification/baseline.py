@@ -1,4 +1,4 @@
-"""TF-IDF + logistic regression with repeated stratified cross-validation (ADR 0023).
+"""TF-IDF + logistic regression with repeated stratified cross-validation (ADR 0024).
 
 Every setting is fixed before any corpus result exists and none is tuned, so no data is
 needed for choosing settings and the cross-validated predictions are an honest estimate of

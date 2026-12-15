@@ -1,4 +1,4 @@
-"""The prediction files: what each classifier said about each document (ADR 0023).
+"""The prediction files: what each classifier said about each document (ADR 0024).
 
 They are the committed record of a run. `report` rebuilds every number from them, with no
 API, no database and no scikit-learn, so a reader can check the results without trusting

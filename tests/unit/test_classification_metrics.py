@@ -1,4 +1,4 @@
-"""Classification metrics against values worked out by hand (ADR 0023)."""
+"""Classification metrics against values worked out by hand (ADR 0024)."""
 
 import pytest
 

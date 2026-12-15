@@ -1,6 +1,6 @@
 # Document classification: TF-IDF baseline against an LLM (task 5.5)
 
-Date: 2026-12-15. Task 5.5, [ADR 0023](../decisions/0023-document-classification-evaluation.md). Public paper titles only. Nothing here is clinical decision support.
+Date: 2026-12-15. Task 5.5, [ADR 0024](../decisions/0024-document-classification-evaluation.md). Public paper titles only. Nothing here is clinical decision support.
 
 ## What this shows, in four sentences
 

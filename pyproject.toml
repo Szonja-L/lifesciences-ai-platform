@@ -44,7 +44,7 @@ dev = [
     # the tests and mypy here check them (ADR 0011).
     "pyyaml>=6.0",              # reads the pipeline's YAML config
     "types-pyyaml>=6.0",        # type stubs for strict mypy
-    # Document classification evaluation (task 5.5, ADR 0023): TF-IDF, logistic regression
+    # Document classification evaluation (task 5.5, ADR 0024): TF-IDF, logistic regression
     # and stratified folds. Only documents/classification/ imports it. Pulls in numpy,
     # scipy, joblib, threadpoolctl and cloudpickle. In `dev`, like pyyaml, so `make install`
     # and CI need no change.
