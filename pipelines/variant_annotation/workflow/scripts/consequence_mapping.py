@@ -59,6 +59,28 @@ CSQ_TERMS = frozenset(
 # one, it is counted and does not take part in a transcript comparison.
 CSQ_NO_TRANSCRIPT = frozenset({"intergenic"})
 
+# Observed in csq's own output on the full region, before any VEP response was fetched
+# (ADR 0026, amendment 1), and not in the manual's list of 21: csq appends this to the terms
+# of an entry on a transcript with biotype NMD. It is csq's counterpart of VEP's
+# NMD_transcript_variant: a property of the transcript, not a consequence.
+CSQ_MODIFIERS = frozenset({"NMD_transcript"})
+
+# csq prints these two with a gene and a biotype and *no transcript id*
+# (`intron|MTMR3||protein_coding`); every term that has a transcript id is another one.
+# They are therefore compared per (variant, gene, biotype), the others per (variant, transcript).
+GENE_LEVEL_TERMS = frozenset({"intron", "non_coding"})
+
+# csq prints the Ensembl biotype `nonsense_mediated_decay` as `NMD`; the other biotypes that
+# appeared in its output (protein_coding, lncRNA, retained_intron, processed_pseudogene,
+# snRNA, miRNA) are Ensembl's own names.
+BIOTYPE_ALIASES = {"nonsense_mediated_decay": "NMD"}
+
+
+def csq_biotype(ensembl_biotype: str) -> str:
+    """An Ensembl biotype as csq prints it."""
+    return BIOTYPE_ALIASES.get(ensembl_biotype, ensembl_biotype)
+
+
 MAPPED: dict[str, str] = {
     "splice_acceptor_variant": "splice_acceptor",
     "splice_donor_variant": "splice_donor",

@@ -125,7 +125,7 @@ def read_variants(vcf: Path) -> tuple[list[Variant], int]:
     for line in vcf_lines(vcf):
         if line.startswith("#"):
             continue
-        fields = line.rstrip("\n").split("\t")
+        fields = line.rstrip("\r\n").split("\t")
         if len(fields) < 5:
             raise SnapshotError(f"{vcf}: a record has fewer than 5 columns")
         chrom, pos, _id, ref, alt = fields[:5]
@@ -167,7 +167,7 @@ def _write_gzip_json(path: Path, value: object) -> None:
     os.replace(temporary, path)
 
 
-def _read_entry(path: Path) -> dict[str, Any]:
+def read_entry(path: Path) -> dict[str, Any]:
     try:
         with gzip.open(path, "rt", encoding="utf-8") as handle:
             entry = json.load(handle)
@@ -256,7 +256,7 @@ def _fetch_request(
     """
     path = out_dir / "requests" / f"{request_key(lines)}.json.gz"
     if path.is_file():
-        entry = _read_entry(path)
+        entry = read_entry(path)
         counters.cached += 1
     else:
         if budget is not None and counters.posts >= budget:

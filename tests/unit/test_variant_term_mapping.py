@@ -87,3 +87,16 @@ def test_an_unknown_term_is_reported_and_not_dropped() -> None:
     result = mapping.translate(["missense_variant", "a_term_of_release_117"])
     assert result.mapped == {"missense"}
     assert result.unknown == ("a_term_of_release_117",)
+
+
+def test_csq_has_two_tiers_and_one_modifier_that_the_manual_does_not_list() -> None:
+    # Observed in csq's output before any VEP response existed (ADR 0026, amendment 1).
+    assert {"intron", "non_coding"} == mapping.GENE_LEVEL_TERMS
+    assert mapping.GENE_LEVEL_TERMS <= mapping.CSQ_TERMS
+    assert {"NMD_transcript"} == mapping.CSQ_MODIFIERS
+    assert not mapping.CSQ_MODIFIERS & mapping.CSQ_TERMS
+
+
+def test_csq_prints_the_nmd_biotype_in_short_form() -> None:
+    assert mapping.csq_biotype("nonsense_mediated_decay") == "NMD"
+    assert mapping.csq_biotype("protein_coding") == "protein_coding"

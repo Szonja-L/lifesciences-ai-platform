@@ -19,7 +19,7 @@ Plan section 7.4 asks for "annotation coverage and agreement with Ensembl's publ
 - **The CI fixture window** (chr22:30,300,000-30,399,999, 277 filtered records, a 100 kb window; the 135 kb in ADR 0022 is the cut of the reference) is reported as a **subset** of the same comparison, selected by key. csq's local mode ignores genotypes, so a record's annotation does not depend on which samples are in the file; the comparison checks this by also annotating the fixture and requiring the same consequences for those 277 keys.
 - **What goes to Ensembl.** Only CHROM, POS, REF and ALT of each variant. No sample, genotype, identifier or allele frequency.
 
-### 2. The unit of comparison
+### 2. The unit of comparison (amended: see Amendment 1)
 
 Both tools report a consequence **per transcript**, with the Ensembl transcript id, so the transcript is the natural unit. Three levels are reported, each with its denominator:
 
@@ -44,7 +44,7 @@ Per tool, with 10,773 as the denominator:
 
 Terms csq cannot produce (upstream, downstream, intergenic, regulatory, motif, transcript ablation or amplification, feature truncation) are a **coverage gap**: counted per term, never a disagreement. VEP terms that describe the transcript and not the consequence (NMD, non-coding or coding transcript, sequence variant) are counted and set aside. A VEP term that is in neither list is `unknown`: counted and reported, so a new term in a later release cannot vanish.
 
-### 4. The term mapping
+### 4. The term mapping (amended: see Amendment 1)
 
 Written in `consequence_mapping.py`, from the 41 terms of the Ensembl release 116 table and the 21 names of the bcftools 1.25 manual, both read on 2026-12-15:
 
@@ -74,6 +74,15 @@ Written in `consequence_mapping.py`, from the 41 terms of the Ensembl release 11
 - **Politeness.** One request a second at most (about 3,600 an hour against a published 55,000), `Retry-After` honoured on `429`, exponential back-off on `5xx` and timeouts, five attempts, then stop.
 - **Size.** Responses are stored gzipped. If the whole snapshot is larger than 5 MB, a trimmed copy with only the compared fields is committed instead, and the page says so.
 - **No dependency.** The standard library's `urllib` is enough. Tests use a fake transport.
+
+## Amendment 1 (2026-12-15, before any VEP request was sent)
+
+Running the pipeline on the full region (the step that produces the variant set) showed two properties of csq's *own* output that sections 2 and 4 did not allow for. No VEP response existed when this was written: the snapshot folder was empty. Counts are from `annotated.vcf.gz` of that run (24,961 BCSQ entries on 10,773 records).
+
+1. **`intron` and `non_coding` entries have no transcript id.** csq prints them with gene and biotype only (`intron|MTMR3||protein_coding`: 10,700 and 4,611 entries). Every entry that has a transcript id carries another term, and none carries `intron` or `non_coding`. "Variant and transcript" therefore cannot be the unit for those two terms. **New unit: a feature**, which is the transcript for every term except these two and the (gene, biotype) pair for these two. VEP's transcript entries are turned into the same features: its terms other than `intron` and `non_coding` stay on the transcript; those two are grouped by (gene symbol, or gene id when there is no symbol, and biotype as csq prints it). Agreement is reported for each kind and for both together, each with its denominator. The variant-level view is unchanged.
+2. **csq appends `NMD_transcript` to the terms of transcripts of biotype `NMD`** (for example `3_prime_utr&NMD_transcript`; 4,566 `intron` entries are on the NMD biotype). It is not among the 21 names of the manual. It is csq's counterpart of VEP's `NMD_transcript_variant`, so it is treated the same way: a transcript property, counted and set aside (`CSQ_MODIFIERS`). csq also prints the Ensembl biotype `nonsense_mediated_decay` as `NMD`; the matching of (gene, biotype) features applies that one alias (`BIOTYPE_ALIASES`). The other biotypes seen in csq's output (`protein_coding`, `lncRNA`, `retained_intron`, `processed_pseudogene`, `snRNA`, `miRNA`) are Ensembl's own names. A biotype whose spelling differs in a way not seen here will appear as a feature reported by one tool only; the evaluation page says if that happens.
+
+The mapping table of section 4 is otherwise unchanged. This amendment changes how the comparison is counted because of what csq prints, not in response to any agreement figure.
 
 ## What agreement does and does not mean
 

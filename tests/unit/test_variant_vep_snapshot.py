@@ -266,7 +266,7 @@ def test_a_rejected_variant_is_isolated_and_the_others_are_answered(tmp_path: Pa
     assert manifest["variants_rejected_by_vep"] == [items[3].vep_line()]
     answered = set()
     for path in cache_files(tmp_path):
-        entry = snap._read_entry(path)
+        entry = snap.read_entry(path)
         if entry["status"] == 200:
             answered |= {r["input"] for r in entry["response"]}
     assert answered == {v.vep_line() for v in items} - server.reject
