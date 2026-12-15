@@ -1,0 +1,11 @@
+# Environment of rule filter_variants.
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - python=3.12
+  - bcftools=1.25 # applies the filters and indexes the result
+  - htslib=1.25
+  - pydantic=2.* # config schema
+  - pyyaml=6.* # reads config/config.yaml

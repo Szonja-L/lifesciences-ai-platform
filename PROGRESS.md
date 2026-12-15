@@ -8,7 +8,7 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 
 ## Current task
 
-2.3 LLMClient (Opus 5.5): continue in `../lsp-task-2.3` on `task/2.3-llmclient`, work in progress pushed as c2790b1 on 2026-12-05 (not merged). The live smoke call waits on Szonja's three actions (key, console spend limit, key in `.env` only).
+3.4 Annotation rule: done on `task/3.4-annotation` (pull request open, not merged); next Track C task 3.5. Phase 2 task 2.3 is done (see Done) and goes to `main` through a pull request.
 
 ## Done
 
@@ -31,38 +31,51 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 | 3.1 Variant dataset (ADR 0009) and workflow engine (ADR 0010), run ahead of Phase 1 | 2026-12-03 | cad5d1e | |
 | 3.2 Variant region download, config schema, pipeline layout, fixture VCF (ADR 0011), run ahead of Phase 1 | 2026-12-04 | 0ae664d | |
 | Evidence 1 follow-up: scripted browser check (closes the open 1.5 item), screenshot, demo GIF | 2026-12-05 | 48ce828 | |
-| Release 0.1.1: dependency limit, version bump, changelog (tag after green CI) | 2026-12-05 | the commit tagged `v0.1.1` | v0.1.1 |
+| Release 0.1.1: dependency limit, version bump, changelog (tag after green CI) | 2026-12-05 | 4edcbd6 | v0.1.1 |
+| `main` (v0.1.1) merged into branches 2.1, 5.1, 5.2; 2.3 by its own session; month 1 CV bullets stored in Job Scout | 2026-12-06 | 572b52f | |
+| 3.3 Variant validation, QC statistics, config-driven filtering, per-rule environments, pipeline CI job (ADR 0019), run ahead of Phase 3 planning; merged through pull request #3 (68a905e) on 2026-12-14 | 2026-12-05 | eec3aee | |
+| 3.3 handoff applied to the shared files; pull request #4 merged by Claude at Szonja's request (7a546e7) | 2026-12-15 | 204c46d | |
+| 3.4 Annotation with `bcftools csq` against Ensembl release 116, reference download with BSD sum and SHA-256 checks, committed reference cut for CI (ADR 0022) | 2026-12-15 | this commit | |
+| 2.3 LLMClient: cache, cost log (migration 0002), fail-closed EUR budget, versioned prompts, ADR 0014; live smoke call 0.000063 USD, repeat a cache hit at 0 | 2026-12-15 | e9e2136 | |
 
 ## Next task
 
-After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the branches on 2026-12-04, `main` at 848a6d9 (read again before relying on it):
+Track C: 3.5 summary tables, HTML report, provenance manifest (Sonnet), after the 3.4 pull request is merged. Phase 2: after 2.3, 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged; after 2.3 is merged, run `alembic upgrade head` from `main` to move the shared database to 0002. State of the branches on 2026-12-15, against `main` at 68a905e (read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
 
-| Branch (worktree `../lsp-task-*`) | Ahead / behind `main` | On GitHub | Uncommitted in its worktree |
+| Branch (worktree `../lsp-task-*`) | Head | Behind / ahead | Checks after the merge |
 |---|---|---|---|
-| `task/2.1-corpus` (57035d5) | 2 / 1 | yes | none |
-| `task/2.3-llmclient` (c2790b1, updated 2026-12-05) | not recounted; based on v0.1-era `main` | yes | none on 2026-12-05; work in progress |
-| `task/5.1-batch` (49aec3b) | 2 / 1 | yes | none |
+| `task/2.1-corpus` | b2bc31f, pushed | 3 / 3 | ruff, mypy clean; 391 tests passed locally |
+| `task/2.3-llmclient` | done 2026-12-15, pushed; `main` a4681fb merged in | 0 behind | ruff, mypy clean; 364 passed locally (on 4fea9ae) |
+| `task/5.1-batch` (pull request #1) | c464fd3, pushed | 3 / 4 | ruff, mypy clean; 323 passed locally; CI green |
+| `task/5.2-baseline` | e231fd7, pushed | 3 / 5 | ruff, mypy clean; 355 passed locally |
+| `task/5.3-kpis` | 5406b30 | 4 / 7 | not rechecked |
+| `task/5.4-dashboard` | 5406b30 | 4 / 7 | not rechecked |
 
-- Proposed merge order (Szonja merges, each through a pull request so CI runs, with a merge commit so the recorded hashes stay valid): 3.1 and 3.2 went first, together, through pull request #2; then 2.1, then 5.1 (pull request #1; `.gitattributes` conflict with 3.2: keep both lines), then 2.3 once committed and brought up to date with `main`. Paste each `docs/handoff/*.md` into the shared files, then delete it.
-- ADR numbers: 0009-0013 used on branches; 0014-0018 reserved for Phase 2 (see `prompts/phase-2.md`); other sessions start at 0019.
+- Proposed merge order (Szonja merges, each through a pull request so CI runs, with a merge commit so the recorded hashes stay valid): 3.1 and 3.2 went first, together, through pull request #2; 3.3 went through pull request #3 (merged 2026-12-14); then 2.1, then 5.1 (pull request #1; `.gitattributes` conflict with 3.2: keep both lines), then 2.3 once committed and brought up to date with `main`. Paste each `docs/handoff/*.md` into the shared files, then delete it.
+- ADR numbers: 0012 (2.1), 0013 (5.1), 0014 (2.3) on branches; 0015-0018 reserved for Phase 2 (see `prompts/phase-2.md`); 0019 is 3.3's (on `main`); 0020 and 0021 are on the 5.2 and 5.3 branches; 0022 is 3.4's; next free: 0023.
 - Migrations: 2.3 owns 0002, 2.2 takes 0003, then each task takes the next number from `main`. The 2.3 worktree uses its own database `lifesciences_llm` (at 0002); the shared `lifesciences` is at 0001 and is upgraded only from `main`.
-- The 3.1 and 3.2 handoff notes are already in the shared files. `docs/handoff/3.2.md` stays until task 3.3 (Sonnet) has read it.
+- The 3.1, 3.2 and 3.3 handoff notes are in the shared files and their files are deleted.
 
 ## Open questions for Szonja
 
 - The first upload after an API start failed in two of three observations on 2026-12-05 (`docs/evidence/month-1.md`, known limitations). Worth a task to find the cause?
 - The HTML report says "1 warnings". Fix in a later task?
 - `pyproject.toml` limits `opentelemetry-api` to below 1.46 (2026-12-05): with 1.46.0, FastAPI 0.165 raised `TypeError` on requests and CI failed. Remove the limit once a FastAPI release works with it. Branches need `main` merged in to get the fix. Tag `v0.1` does not have it; `v0.1.1` does.
-- Evidence 1 drafts: finish the CV bullets in the Job Scout workspace; read the LinkedIn post before posting it.
+- LinkedIn post for month 1: Szonja posts it herself (text in `docs/evidence/month-1-linkedin.md`, GIF `month-1.gif`). Not posted as far as this file knows.
+- Job Scout records the new tools at `touched` depth, so the two stored CV bullets are flagged for a check before first use. Raise the depth once the service and CI can be explained in an interview.
 - Mentor conversation (plan section 3): date not yet booked. Until it happens, corpus topic, document language (English) and sample documents stay provisional. Mentor review 1 (task 2.12) also needs a date.
-- Before the 2.3 live call: API key, spend limit in the Anthropic console, key in `.env` only; also `LLM_MONTHLY_BUDGET_EUR` (suggested 20) and `LLM_EUR_PER_USD` from a source you choose.
+- API spend so far in Phase 2: 0.000063 USD (one 2.3 smoke call, `llm_calls` in `lifesciences_llm`). The API key expires about 2027-01-14; create a new one before 2.4.
+- The cost log stores a failed call's error class and HTTP status only, so a billing refusal ("credit balance too low") looks the same as a malformed request. Also store the API's error type and message (Anthropic's text, not document text)? Small change for 2.4 or 2.6.
+- Anthropic console spend limit: 10 USD a month (set by Szonja on 2026-12-15).
 - Phase 2 time: skim the 2.1 corpus titles; about 10 hours of labelling after 2.5; 50 questions after 2.9; judging 100 answers after 2.10.
-- `prompts/phase-3.md` calls the Track C records "ADR 0005" and "ADR 0006"; they are 0009 and 0010. `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken. Renumber when those phases are planned (next free: 0019).
+- `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken. Renumber when Phase 4 is planned (next free: 0023).
 - A semicolon-separated file fails with `MISSING_COLUMN` errors that never mention the separator (`docs/evaluation/intake-mvp.md`). Worth a future task?
 - PROJECT_PLAN.md section 19 (status tracker) is out of date.
 - ADR 0009 and 0010 are "proposed": accept them, or say what to change.
 - Should one run with `--verify-parent-md5` (streams the 425 MB chr22 file, saves nothing) be recorded before Phase 3 closes? It has not been run.
-- WSL runs as root by default. Create a normal user before 3.3 installs more there?
+- Ensembl release drift (ADR 0022): VEP REST serves only the current release (116 on 2026-12-15). If 117 appears before task 3.7 takes its VEP snapshot, move the pins to 117 (new config version and hashes) or record the mismatch. Take the 3.7 snapshot soon?
+- ADR 0022 is marked accepted, on Szonja's approval of the design on 2026-12-15. Say if it should read proposed.
+- WSL still runs as root: task 3.3 stayed on root. Create a normal user later? It needs its own Miniforge; the environments rebuild from the committed files.
 
 ## Blockers
 
@@ -85,11 +98,20 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - 1.7 ran on Sonnet 5.5 as the block says.
 - 3.1 ran on Opus 5.5: the block names Opus because the dataset and engine choices fix the shape of Track C.
 - 3.2 ran on Sonnet 5.5 as the task table says.
+- 3.3 ran on Sonnet 5.5 as the task table says.
+- WSL2: environment lsp-variant-snakemake (snakemake-minimal 9.27.2) in /root/miniforge3; rule environments in /root/.snakemake-conda (set with SNAKEMAKE_CONDA_PREFIX, 733 MB on 2026-12-05). Still no conda init and still user root.
+- CI on 68a905e: `pipeline` job 92 s, `check` job 75 s.
+- 3.4 ran on Opus 5.5: the task table names Opus because the annotation route fixes what task 3.7 can compare.
+- 3.4 in WSL2 on 2026-12-15: reference download 67 s (data/raw/reference/ensembl-116, 14 MB); one fixture run 243 s including building the annotate_variants environment.
+- This machine's time zone is UTC+8 (W. Australia Standard Time); provenance times are UTC.
+- On 2026-12-05 the first full test run on the merged 2.1 branch had 7 errors in `tests/integration/test_db.py`; they did not recur alone or in a full rerun (391 passed). Cause not established.
+- 2.3 ran on Opus 5.5: the block names Opus because every later API call goes through this client, so budget and cache logic must be right.
+- The Anthropic account was on the free evaluation plan, which does not allow API calls: the first live call got HTTP 400 "credit balance too low" (logged as `failed`, 0 cost) until funds were added.
 - Naming Clementine: on 2026-12-05 Szonja confirmed that the README keeps naming them.
 - The evidence 1 browser check used Playwright with the installed Edge, in a throwaway environment outside the repository (not a project dependency), against a temporary database that was dropped afterwards.
 - WSL2 (Ubuntu 24.04, user root): Miniforge in /root/miniforge3, installed without `conda init`, so call /root/miniforge3/bin/conda. Environment lsp-variant-download holds bcftools 1.25.
 - Phase 2 planning ran on Opus 5.5, as `prompts/plan-phase.md` says. Prices checked on the pricing page on 2026-12-04; corpus averages about 16 pages per paper (rough count, 36 of 45 PDFs).
-- `gh` is not installed; CI status can be read from GitHub's public API.
+- `gh` is installed (C:\Program Files\GitHub CLI\gh.exe). On 2026-12-15 `gh pr list` failed with a GraphQL EOF and `gh api` (REST) worked.
 - `pytest` for 213 tests took 53 s on 2026-12-04 and 105 s on 12-03 (about 3.5 minutes in an earlier run). ruff and mypy without caches add several minutes.
 - DATABASE_URL must use `127.0.0.1`, not `localhost`: on this machine `localhost` tries IPv6 first and stalls (container is IPv4-bound).
 - Python start-up on this machine is slow (~8 s per command, likely antivirus scanning `.venv`); not a code issue.

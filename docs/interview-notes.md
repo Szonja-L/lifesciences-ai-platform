@@ -4,6 +4,22 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 
 ## Phase 3
 
+### 3.4 Variant annotation with bcftools csq (2026-12-15)
+
+- Built: a Snakemake rule that runs `bcftools csq` against Ensembl release 116, a download script that checks Ensembl's BSD sums and pinned SHA-256 values, and a 420 KB cut of the reference so CI annotates the fixture offline (263 of 277 records get a consequence).
+- Why: VEP REST cannot be pinned to a release and would make the task 3.7 comparison with Ensembl's consequences circular; csq is an independent tool on the same gene models, runs offline and gives identical bytes on a rerun.
+- Trade-off: csq predicts transcript consequences only, so no SIFT, PolyPhen, regulatory or intergenic terms; task 3.7 must count those as a coverage gap, not as disagreement.
+- Would break otherwise: Ensembl's FASTA is plain gzip, which htslib cannot index, and Ensembl calls the chromosome `22` where the VCF says `chr22`; without decompressing and `--unify-chr-names` csq finds no sequence.
+- Interviewer question: "How do you know your small CI reference gives the same answers as the real one?" The cut keeps the chromosome's real length and every overlapping gene whole, with the rest set to N, and csq's output on the fixture was byte-identical with both. A test also checks the coordinates and genes of the committed cut.
+
+### 3.3 Validation, QC and filtering in Snakemake (2026-12-05)
+
+- Built: five Snakemake jobs with a conda environment per rule that validate a VCF and its sample table, run bcftools stats before and after, and filter from a versioned config; CI runs them on a 282-record fixture and compares output hashes.
+- Why: a dry run never executes a rule, so CI does the real run; own checks give line numbers and enforce what later steps need, and bcftools parses the file a second time.
+- Trade-off: frequency filtering is supported but off, because the panel was already quality filtered and a 1% cut would drop 79% of the region's sequence variants; that is a research choice, not QC.
+- Would break otherwise: selecting FILTER=PASS, the usual habit, removes every record, because the released column is "."; a filter run that leaves nothing now fails loudly.
+- Interviewer question: "How do you know the pipeline is reproducible?" Two runs must give identical content hashes and match committed ones; compressed bytes, version lines and paths are excluded, and only the main tools are version-pinned, so the environment is not locked completely.
+
 ### 3.2 Region download, config schema and fixture (2026-12-04)
 
 - Built: a script that pulls 10,789 records of chr22 out of a 425 MB file by its tabix index, verifies what can be verified and writes a provenance record; a Pydantic-validated YAML config; a 282-record, 7-sample fixture.
@@ -21,6 +37,14 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 - Interviewer question: "Why not Nextflow, which most genomics teams use?" Both engines need WSL on Windows and both need Linux-only Bioconda tools, so the platform gave no reason to switch. Snakemake keeps the whole repository in one language and one test setup, and I can explain Nextflow's model because I compared them.
 
 ## Phase 2
+
+### 2.3 LLMClient (2026-12-15)
+
+- Built: one entry point for every Claude call, with a content-hash response cache, a per-call cost log in Postgres (migration 0002), a monthly EUR cap that fails closed, versioned prompt files and an explicit outcome for every `stop_reason`; ADR 0014. First live call: 383 input and 50 output tokens on Haiku 5.5, 0.000063 USD; the repeat came from the cache at 0.
+- Why: later tasks spend real money in bulk, so budget, provenance and caching must not depend on each caller remembering them.
+- Trade-off: before each call the budget reserves a worst-case cost (UTF-8 bytes plus `max_tokens`), about 3-4 times a real call, so the cap is reached early rather than late.
+- Would break otherwise: with the SDK's `messages.parse()`, a refusal or truncation raises before the usage is read, so billed calls would be missing from the cost log; the client uses `create()` with the same schema and validates afterwards.
+- Interviewer question: "Why an advisory lock around the budget check?" Two processes could each see room under the cap and both spend it. The transaction-scoped Postgres lock makes check-and-reserve atomic across processes on one database.
 
 ### Phase 2 planning (2026-12-04)
 
