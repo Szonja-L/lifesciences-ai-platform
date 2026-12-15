@@ -106,6 +106,7 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - 3.3 ran on Sonnet 5.5 as the task table says.
 - WSL2: environment lsp-variant-snakemake (snakemake-minimal 9.27.2) in /root/miniforge3; rule environments in /root/.snakemake-conda (set with SNAKEMAKE_CONDA_PREFIX, 733 MB on 2026-12-05). Still no conda init and still user root.
 - CI on 68a905e: `pipeline` job 92 s, `check` job 75 s.
+- CI on 3fcc703 (pull request #8, cold rule environments, new `report` environment included): `pipeline` job 106 s, `check` job 83 s; both green.
 - 3.4 ran on Opus 5.5: the task table names Opus because the annotation route fixes what task 3.7 can compare.
 - 3.4 in WSL2 on 2026-12-15: reference download 67 s (data/raw/reference/ensembl-116, 14 MB); one fixture run 243 s including building the annotate_variants environment.
 - 3.5 ran on Sonnet 5.5 as the task table says.

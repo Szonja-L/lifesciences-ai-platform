@@ -70,6 +70,7 @@ This follows ADR 0019, which already leaves the version and command lines out of
 - The manifest of the fixture run holds `"download": {"available": false, ...}`, no home folder path and no run time. The report is 11 KB.
 - A dry run with the default input and made-up download files shows `--download-record` and `--reference-record` in the manifest command, and none of them on the fixture. That test found a real mistake: the two record paths were not converted to paths relative to the working folder, so a default-input run would have failed with a missing file.
 - Pipeline tests: 18 passed. Unit tests: 416 passed. ruff and mypy: clean.
+- CI on the pull request (commit 3fcc703, every rule environment built cold because the cache key changed): `pipeline` job 106 s against the five-minute limit, `check` job 83 s; both green.
 
 ## Dependencies
 
