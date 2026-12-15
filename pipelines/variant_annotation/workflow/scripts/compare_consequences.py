@@ -55,6 +55,7 @@ NOTE = (
 )
 EXAMPLES_PER_CATEGORY = 3
 TOP_PATTERNS = 15
+TOP_BREAKDOWN = 6
 KINDS = ("transcript", "gene_biotype")
 
 Feature = tuple[str, str]  # ("transcript", "ENST...") or ("gene_biotype", "GENE|biotype")
@@ -87,6 +88,7 @@ class VepTranscript:
     entries: int = 0
     gene: str = ""
     biotype: str = ""
+    raw: set[str] = field(default_factory=set)  # VEP's own terms, before mapping
 
 
 @dataclass
@@ -108,6 +110,7 @@ class VepFeatures:
     gene: dict[Feature, str] = field(default_factory=dict)
     biotype: dict[Feature, str] = field(default_factory=dict)
     gap_text: dict[Feature, str] = field(default_factory=dict)
+    raw: dict[Feature, set[str]] = field(default_factory=dict)  # VEP terms behind `terms`
     entries: Counter[Feature] = field(default_factory=Counter)
 
 
@@ -197,6 +200,7 @@ def _vep_call(result: Mapping[str, Any]) -> VepCall:
         transcript.modifiers += translation.modifiers
         transcript.unknown += translation.unknown
         transcript.entries += 1
+        transcript.raw.update(item["consequence_terms"])
         transcript.gene = item.get("gene_symbol") or item.get("gene_id", "")
         transcript.biotype = item.get("biotype", "")
     for key in ("intergenic_consequences", "regulatory_feature_consequences"):
@@ -228,6 +232,7 @@ def vep_features(call: VepCall) -> VepFeatures:
             out.gene[feature], out.biotype[feature] = transcript.gene, transcript.biotype
             out.gap_text[feature] = _signature(transcript.gaps + transcript.modifiers, empty="")
             out.entries[feature] = transcript.entries
+            out.raw[feature] = _raw_behind(transcript.raw, transcript_terms)
         gene_terms = transcript.mapped & GENE_LEVEL_TERMS
         if gene_terms:
             biotype = csq_biotype(transcript.biotype)
@@ -235,8 +240,14 @@ def vep_features(call: VepCall) -> VepFeatures:
             out.terms.setdefault(feature, set()).update(gene_terms)
             out.gene[feature], out.biotype[feature] = transcript.gene, biotype
             out.gap_text.setdefault(feature, "")
+            out.raw.setdefault(feature, set()).update(_raw_behind(transcript.raw, gene_terms))
             out.entries[feature] += transcript.entries
     return out
+
+
+def _raw_behind(raw: set[str], mapped: set[str]) -> set[str]:
+    """The VEP terms that map onto these csq terms."""
+    return {term for term in raw if translate([term]).mapped & mapped}
 
 
 # ------------------------------------------------------------------ counting
@@ -262,6 +273,28 @@ def pair_category(csq: set[str], vep: set[str]) -> str:
 
 def _signature(terms: Sequence[str] | set[str], empty: str = "(none)") -> str:
     return "+".join(sorted(set(terms))) or empty
+
+
+def _breakdown(rows: Sequence[Mapping[str, str]]) -> dict[str, dict[str, dict[str, int]]]:
+    """For each kind of disagreement: where it happens (biotype, gene) and which VEP terms."""
+    groups: dict[str, dict[str, Counter[str]]] = {}
+    for row in rows:
+        if row["category"] == "agree":
+            continue
+        group = groups.setdefault(
+            f"{row['kind']}/{row['category']}",
+            {"biotype": Counter(), "gene": Counter(), "vep_terms_raw": Counter()},
+        )
+        group["biotype"][row["csq_biotype"] or row["vep_biotype"] or "(none)"] += 1
+        group["gene"][row["gene"] or "(none)"] += 1
+        group["vep_terms_raw"][row["vep_terms_raw"] or "(none)"] += 1
+    return {
+        name: {
+            field_name: dict(sorted(counter.items(), key=lambda i: (-i[1], i[0]))[:TOP_BREAKDOWN])
+            for field_name, counter in fields.items()
+        }
+        for name, fields in sorted(groups.items())
+    }
 
 
 def _agreement(tally: Mapping[tuple[str, str], int], kinds: Sequence[str]) -> dict[str, Any]:
@@ -368,6 +401,7 @@ def compare(
                     "vep_biotype": vf.biotype.get(feature, ""),
                     "csq_terms": _signature(c_terms, empty=""),
                     "vep_terms_mapped": _signature(v_terms, empty=""),
+                    "vep_terms_raw": _signature(vf.raw.get(feature, set()), empty=""),
                     "vep_terms_gap_or_modifier": vf.gap_text.get(feature, ""),
                     "category": category,
                 }
@@ -423,6 +457,7 @@ def compare(
             }
             for (kind, category), counter in sorted(patterns.items())
         },
+        "breakdown": _breakdown(rows),
     }
     return summary, rows
 
@@ -618,6 +653,13 @@ def _block(title: str, summary: Mapping[str, Any]) -> list[str]:
             *[f"| `{e['csq']}` | `{e['vep']}` | {e['features']:,} |" for e in block["most_common"]],
             "",
         ]
+    out += ["### Where the disagreements are (top entries; biotype as csq prints it)", ""]
+    for name, fields in summary["breakdown"].items():
+        out.append(f"- `{name}`")
+        for field_name, counts in fields.items():
+            listed = ", ".join(f"{key} {count:,}" for key, count in counts.items())
+            out.append(f"  - {field_name}: {listed}")
+    out.append("")
     return out
 
 

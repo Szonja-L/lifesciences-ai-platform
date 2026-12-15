@@ -375,3 +375,20 @@ def test_the_command_line_stops_with_one_error_line_on_a_missing_input(
     captured = capsys.readouterr()
     assert code == 1
     assert captured.err.startswith("error:") and "Traceback" not in captured.err
+
+
+def test_the_breakdown_names_the_vep_terms_and_the_biotype_behind_a_disagreement(
+    tmp_path: Path,
+) -> None:
+    (summary, rows), _ = counts(
+        tmp_path,
+        {A: bcsq()},
+        [vep_result(A, [("ENST1", ["intron_variant", "splice_polypyrimidine_tract_variant"])])],
+    )
+    row = next(r for r in rows if r["kind"] == "transcript")
+    assert row["category"] == "only_vep"
+    assert row["vep_terms_raw"] == "splice_polypyrimidine_tract_variant"
+    group = summary["breakdown"]["transcript/only_vep"]
+    assert group["vep_terms_raw"] == {"splice_polypyrimidine_tract_variant": 1}
+    assert group["biotype"] == {"protein_coding": 1}
+    assert group["gene"] == {"GENE1": 1}
