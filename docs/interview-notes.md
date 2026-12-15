@@ -38,6 +38,14 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 
 ## Phase 2
 
+### 2.2 PDF ingestion with page provenance (2026-12-15)
+
+- Built: every corpus PDF stored as a `documents` row plus one `document_pages` row per page (PyMuPDF text, 727 pages from 45 papers), keyed by SHA-256 so a rerun changes nothing; refusals keep a stored reason; ADR 0015.
+- Why: later answers must cite "document, page", so the page is the unit of storage, and page numbers are the position in the PDF file, not the journal's printed label.
+- Trade-off: text is kept exactly as extracted (ligatures, no normalisation) so "CO₂" stays "CO₂"; the price is that keyword search must normalise at query time.
+- Would break otherwise: a truncated PDF is silently "repaired" by MuPDF into blank pages that look scanned; without the `is_repaired` check it would be stored as a scanned document with a wrong reason.
+- Interviewer question: "How do you handle scanned PDFs?" I flag pages with almost no text and mark a mostly-scanned document unsupported instead of guessing; OCR is out of scope, and the 50-character threshold has only been tested on synthetic pages, which I say openly.
+
 ### 2.3 LLMClient (2026-12-15)
 
 - Built: one entry point for every Claude call, with a content-hash response cache, a per-call cost log in Postgres (migration 0002), a monthly EUR cap that fails closed, versioned prompt files and an explicit outcome for every `stop_reason`; ADR 0014. First live call: 383 input and 50 output tokens on Haiku 5.5, 0.000063 USD; the repeat came from the cache at 0.

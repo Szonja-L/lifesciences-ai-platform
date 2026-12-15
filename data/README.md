@@ -24,6 +24,16 @@ Each file must match the SHA-256 in the manifest. A file that does not match is 
 
 The 45 files total about 168 MiB.
 
+### Ingest the corpus (page text in the database)
+
+With the database running and migrated (`alembic upgrade head`, README "Database"):
+
+```
+python scripts/ingest_corpus.py
+```
+
+Each file is checked against the manifest's SHA-256 first; a missing or different file is reported and not ingested. The text of every page goes into `documents` and `document_pages` ([ADR 0015](../docs/decisions/0015-document-ingestion.md)); the PDFs themselves stay on disk. Running it again changes nothing. The exit code is 1 if any paper was not verified, failed or is unsupported (mostly scanned), and 2 if the manifest or database cannot be used. Measured page counts and characters per page are in [docs/evaluation/ingestion.md](../docs/evaluation/ingestion.md), regenerated with `python -m lifesciences_platform.documents.corpus.ingestion_report`.
+
 ### Change the papers or the topic
 
 1. Edit `corpus/selection.csv`. `topic` is a free label in lower case with hyphens.

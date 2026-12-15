@@ -8,7 +8,7 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 
 ## Current task
 
-3.4 Annotation rule: done on `task/3.4-annotation` (pull request open, not merged); next Track C task 3.5. Phase 2: 2.1 and 2.3 are merged; next is 2.2.
+3.4 Annotation rule: done on `task/3.4-annotation` (pull request open, not merged); next Track C task 3.5. Phase 2: 2.1 and 2.3 are merged; 2.2 PDF ingestion is done on `task/2.2-ingestion` (not merged); next in Phase 2 is 2.4 (Opus).
 
 ## Done
 
@@ -39,10 +39,11 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 | 2.3 LLMClient: cache, cost log (migration 0002), fail-closed EUR budget, versioned prompts, ADR 0014; live smoke call 0.000063 USD, repeat a cache hit at 0 | 2026-12-15 | e9e2136 | |
 | 2.3 merged through pull request #6 (CI green); shared database upgraded to 0002 | 2026-12-15 | d547a79 | |
 | 2.1 Paper corpus (45 CC BY papers, pinned manifest, download script), ADR 0012; run ahead of Phase 1 closing; merged through a pull request on 2026-12-15 | 2026-12-03 | 760c3b6 | |
+| 2.2 PDF ingestion: PyMuPDF (AGPL, accepted), migration 0003 `documents` and `document_pages`, 45 papers / 727 pages ingested, `docs/evaluation/ingestion.md`, ADR 0015 | 2026-12-15 | this commit | |
 
 ## Next task
 
-Track C: 3.5 summary tables, HTML report, provenance manifest (Sonnet), after the 3.4 pull request is merged. Phase 2: 2.2 PDF ingestion (Sonnet). 2.1 and 2.3 are merged and the shared database is at 0002. State of the branches on 2026-12-15, against `main` at 68a905e (read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
+Track C: 3.5 summary tables, HTML report, provenance manifest (Sonnet), after the 3.4 pull request is merged. Phase 2: 2.4 paper record schema and single-paper extraction (Opus), after the 2.2 pull request is merged and the shared database is upgraded to 0003. 2.1 and 2.3 are merged. State of the branches on 2026-12-15, against `main` at 68a905e (read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
 
 | Branch (worktree `../lsp-task-*`) | Head | Behind / ahead | Checks after the merge |
 |---|---|---|---|
@@ -54,8 +55,8 @@ Track C: 3.5 summary tables, HTML report, provenance manifest (Sonnet), after th
 | `task/5.4-dashboard` | 5406b30 | 4 / 7 | not rechecked |
 
 - Proposed merge order (Szonja merges, each through a pull request so CI runs, with a merge commit so the recorded hashes stay valid): 3.1 and 3.2 went first, together, through pull request #2; 3.3 went through pull request #3 (merged 2026-12-14); then 2.1, then 5.1 (pull request #1; `.gitattributes` conflict with 3.2: keep both lines), then 2.3 once committed and brought up to date with `main`. Paste each `docs/handoff/*.md` into the shared files, then delete it.
-- ADR numbers: 0012 (2.1), 0013 (5.1), 0014 (2.3) on branches; 0015-0018 reserved for Phase 2 (see `prompts/phase-2.md`); 0019 is 3.3's (on `main`); 0020 and 0021 are on the 5.2 and 5.3 branches; 0022 is 3.4's; next free: 0023.
-- Migrations: 2.3 owns 0002, 2.2 takes 0003, then each task takes the next number from `main`. The 2.3 worktree uses its own database `lifesciences_llm` (at 0002); the shared `lifesciences` is at 0001 and is upgraded only from `main`.
+- ADR numbers: 0012 (2.1), 0013 (5.1), 0014 (2.3) on branches; 0015 is 2.2's (on its branch); 0016-0018 reserved for Phase 2 (see `prompts/phase-2.md`); 0019 is 3.3's (on `main`); 0020 and 0021 are on the 5.2 and 5.3 branches; 0022 is 3.4's; next free: 0023.
+- Migrations: 0002 is 2.3's (on `main`), 0003 is 2.2's (on its branch); then each task takes the next number from `main`. A test now fails when Alembic has more than one head. The 2.3 worktree uses its own database `lifesciences_llm` (at 0002); the shared `lifesciences` is at 0001 and is upgraded only from `main`.
 - The 3.1, 3.2 and 3.3 handoff notes are in the shared files and their files are deleted.
 
 ## Open questions for Szonja
@@ -79,6 +80,11 @@ Track C: 3.5 summary tables, HTML report, provenance manifest (Sonnet), after th
 - Ensembl release drift (ADR 0022): VEP REST serves only the current release (116 on 2026-12-15). If 117 appears before task 3.7 takes its VEP snapshot, move the pins to 117 (new config version and hashes) or record the mismatch. Take the 3.7 snapshot soon?
 - ADR 0022 is marked accepted, on Szonja's approval of the design on 2026-12-15. Say if it should read proposed.
 - WSL still runs as root: task 3.3 stayed on root. Create a normal user later? It needs its own Miniforge; the environments rebuild from the committed files.
+
+- PyMuPDF is AGPL-3.0 (accepted by Szonja on 2026-12-15 for this public repository, ADR 0015). The repository has no LICENSE file: decide on one, with the AGPL dependency in mind?
+- 2.2 changed the approved design in two places while testing (ADR 0015, "Refusals"): owner-password-only PDFs are refused as encrypted, and a PDF MuPDF had to repair is refused as damaged. Say if you disagree. ADR 0015 is marked accepted; say if it should read proposed.
+- The `needs_ocr` threshold (50 non-whitespace characters) has never met a real scanned page: the 45 papers have none (thinnest page 132). Add one scanned sample to the 2.11 tests?
+- Uploads (2.11) go straight to MuPDF, a C parser. Run extraction in a separate process and cap the page count there (ADR 0015, consequences).
 
 ## Blockers
 
@@ -110,6 +116,7 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - On 2026-12-05 the first full test run on the merged 2.1 branch had 7 errors in `tests/integration/test_db.py`; they did not recur alone or in a full rerun (391 passed). Cause not established.
 - 2.1 ran on Sonnet 5.5 as the block says. Database tests were skipped in that session (no DATABASE_URL in the worktree).
 - Corpus PDFs live in `data/raw/corpus/` (git-ignored, about 168 MiB); each checkout fetches its own with `python scripts/download_corpus.py`.
+- 2.2 ran on Sonnet 5.5 as the block says. Ingesting the 45 papers took 62 s, a rerun 18 s; `pytest` on the branch: 644 passed, 13 skipped (snakemake, WSL only), baseline 598 passed. Worktree database `lifesciences_docs` (at 0003); the shared `lifesciences` is still at 0002.
 - 2.3 ran on Opus 5.5: the block names Opus because every later API call goes through this client, so budget and cache logic must be right.
 - The Anthropic account was on the free evaluation plan, which does not allow API calls: the first live call got HTTP 400 "credit balance too low" (logged as `failed`, 0 cost) until funds were added.
 - Naming Clementine: on 2026-12-05 Szonja confirmed that the README keeps naming them.

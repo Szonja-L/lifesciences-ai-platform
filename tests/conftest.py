@@ -5,14 +5,17 @@ When the database is not reachable the tests are skipped with instructions, unle
 REQUIRE_DB=1 (set in CI), which turns the skip into a failure.
 
 `app` and `client` are the API wired to that transaction and a temporary upload folder.
+`make_pdf` builds small synthetic PDFs, so no test needs a real paper.
 """
 
 import os
-from collections.abc import Iterator
+import textwrap
+from collections.abc import Callable, Iterator, Sequence
 from datetime import date
 from pathlib import Path
 from typing import NoReturn
 
+import pymupdf
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -107,3 +110,32 @@ def app(db_connection: Connection, settings: Settings) -> FastAPI:
 @pytest.fixture
 def client(app: FastAPI) -> TestClient:
     return TestClient(app)
+
+
+@pytest.fixture
+def make_pdf() -> Callable[..., bytes]:
+    """A PDF with one page per string ("" gives a page with no text), Latin-1 text only.
+
+    With `password`, the file is encrypted: a password is needed to open it. With only
+    `owner_password` it opens without one (the owner password restricts permissions).
+    """
+
+    def build(
+        pages: Sequence[str], *, password: str | None = None, owner_password: str | None = None
+    ) -> bytes:
+        document = pymupdf.open()  # type: ignore[no-untyped-call]
+        for page_text in pages:
+            page = document.new_page()
+            for line_number, line in enumerate(textwrap.wrap(page_text, width=80)):
+                page.insert_text((72, 72 + 12 * line_number), line, fontsize=9)
+        if password is None and owner_password is None:
+            return bytes(document.tobytes())  # type: ignore[no-untyped-call]
+        return bytes(
+            document.tobytes(  # type: ignore[no-untyped-call]
+                encryption=pymupdf.PDF_ENCRYPT_AES_256,
+                user_pw=password or "",
+                owner_pw=owner_password or password or "",
+            )
+        )
+
+    return build
