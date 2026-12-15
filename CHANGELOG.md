@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ### Added
 
+- LLMClient over the official Claude SDK (`anthropic>=2.16,<3`) with response cache, per-call cost log (migration 0002: `llm_calls`, `llm_cache`), fail-closed monthly EUR budget cap and versioned prompt files; ADR 0014 (task 2.3). New settings in `.env.example`: `ANTHROPIC_API_KEY`, `LLM_MONTHLY_BUDGET_EUR`, `LLM_EUR_PER_USD`, `LLM_DEFAULT_MODEL`, `LLM_COMPARISON_MODEL`, `LLM_MAX_TOKENS`, `LLM_EFFORT`.
 - Track C pipeline rules: VCF and sample table validation, `bcftools stats` before and after filtering, config-driven filtering (config schema 2), one conda environment per rule, a CI job that runs the fixture and compares output hashes, and ADR 0019 (task 3.3). No new dependency in `pyproject.toml`.
 - Track C annotation: rule `annotate_variants` runs `bcftools csq` against Ensembl release 116 (config schema 3), `download_reference.py` fetches and checks the chr22 FASTA and GFF3, a committed reference cut lets CI annotate offline, and ADR 0022 records why csq and not VEP REST (task 3.4). No new dependency in `pyproject.toml`.
 
