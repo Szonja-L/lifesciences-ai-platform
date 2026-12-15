@@ -8,7 +8,7 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 
 ## Current task
 
-3.4 Annotation rule: done on `task/3.4-annotation` (pull request open, not merged); next Track C task 3.5. Phase 2 task 2.3 is done (see Done) and goes to `main` through a pull request.
+3.4 Annotation rule: done on `task/3.4-annotation` (pull request open, not merged); next Track C task 3.5. Phase 2: 2.1 and 2.3 are merged; next is 2.2.
 
 ## Done
 
@@ -37,15 +37,17 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 | 3.3 handoff applied to the shared files; pull request #4 merged by Claude at Szonja's request (7a546e7) | 2026-12-15 | 204c46d | |
 | 3.4 Annotation with `bcftools csq` against Ensembl release 116, reference download with BSD sum and SHA-256 checks, committed reference cut for CI (ADR 0022) | 2026-12-15 | this commit | |
 | 2.3 LLMClient: cache, cost log (migration 0002), fail-closed EUR budget, versioned prompts, ADR 0014; live smoke call 0.000063 USD, repeat a cache hit at 0 | 2026-12-15 | e9e2136 | |
+| 2.3 merged through pull request #6 (CI green); shared database upgraded to 0002 | 2026-12-15 | d547a79 | |
+| 2.1 Paper corpus (45 CC BY papers, pinned manifest, download script), ADR 0012; run ahead of Phase 1 closing; merged through a pull request on 2026-12-15 | 2026-12-03 | 760c3b6 | |
 
 ## Next task
 
-Track C: 3.5 summary tables, HTML report, provenance manifest (Sonnet), after the 3.4 pull request is merged. Phase 2: after 2.3, 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged; after 2.3 is merged, run `alembic upgrade head` from `main` to move the shared database to 0002. State of the branches on 2026-12-15, against `main` at 68a905e (read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
+Track C: 3.5 summary tables, HTML report, provenance manifest (Sonnet), after the 3.4 pull request is merged. Phase 2: 2.2 PDF ingestion (Sonnet). 2.1 and 2.3 are merged and the shared database is at 0002. State of the branches on 2026-12-15, against `main` at 68a905e (read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
 
 | Branch (worktree `../lsp-task-*`) | Head | Behind / ahead | Checks after the merge |
 |---|---|---|---|
-| `task/2.1-corpus` | b2bc31f, pushed | 3 / 3 | ruff, mypy clean; 391 tests passed locally |
-| `task/2.3-llmclient` | done 2026-12-15, pushed; `main` a4681fb merged in | 0 behind | ruff, mypy clean; 364 passed locally (on 4fea9ae) |
+| `task/2.1-corpus` | merged 2026-12-15 | - | CI green on its pull request |
+| `task/2.3-llmclient` | merged 2026-12-15 (pull request #6, d547a79) | - | CI green on its pull request |
 | `task/5.1-batch` (pull request #1) | c464fd3, pushed | 3 / 4 | ruff, mypy clean; 323 passed locally; CI green |
 | `task/5.2-baseline` | e231fd7, pushed | 3 / 5 | ruff, mypy clean; 355 passed locally |
 | `task/5.3-kpis` | 5406b30 | 4 / 7 | not rechecked |
@@ -67,6 +69,7 @@ Track C: 3.5 summary tables, HTML report, provenance manifest (Sonnet), after th
 - API spend so far in Phase 2: 0.000063 USD (one 2.3 smoke call, `llm_calls` in `lifesciences_llm`). The API key expires about 2027-01-14; create a new one before 2.4.
 - The cost log stores a failed call's error class and HTTP status only, so a billing refusal ("credit balance too low") looks the same as a malformed request. Also store the API's error type and message (Anthropic's text, not document text)? Small change for 2.4 or 2.6.
 - Anthropic console spend limit: 10 USD a month (set by Szonja on 2026-12-15).
+- 2.1 corpus: skim the titles in `data/README.md` and swap any paper you could not label confidently (they were selected from titles and listing details, not read). Topic stays provisional until the mentor conversation.
 - Phase 2 time: skim the 2.1 corpus titles; about 10 hours of labelling after 2.5; 50 questions after 2.9; judging 100 answers after 2.10.
 - `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken. Renumber when Phase 4 is planned (next free: 0023).
 - A semicolon-separated file fails with `MISSING_COLUMN` errors that never mention the separator (`docs/evaluation/intake-mvp.md`). Worth a future task?
@@ -105,6 +108,8 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - 3.4 in WSL2 on 2026-12-15: reference download 67 s (data/raw/reference/ensembl-116, 14 MB); one fixture run 243 s including building the annotate_variants environment.
 - This machine's time zone is UTC+8 (W. Australia Standard Time); provenance times are UTC.
 - On 2026-12-05 the first full test run on the merged 2.1 branch had 7 errors in `tests/integration/test_db.py`; they did not recur alone or in a full rerun (391 passed). Cause not established.
+- 2.1 ran on Sonnet 5.5 as the block says. Database tests were skipped in that session (no DATABASE_URL in the worktree).
+- Corpus PDFs live in `data/raw/corpus/` (git-ignored, about 168 MiB); each checkout fetches its own with `python scripts/download_corpus.py`.
 - 2.3 ran on Opus 5.5: the block names Opus because every later API call goes through this client, so budget and cache logic must be right.
 - The Anthropic account was on the free evaluation plan, which does not allow API calls: the first live call got HTTP 400 "credit balance too low" (logged as `failed`, 0 cost) until funds were added.
 - Naming Clementine: on 2026-12-05 Szonja confirmed that the README keeps naming them.
