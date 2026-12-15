@@ -110,6 +110,8 @@ jobs:
           --directory pipelines/variant_annotation --dry-run --cores 2
           --config input_vcf=tests/fixtures/variants/chr22_30300000_30399999.7samples.vcf
           sample_table=tests/fixtures/variants/7samples_ped_population.txt
+          reference_fasta=tests/fixtures/variants/reference/Homo_sapiens.GRCh38.dna.chromosome.22.fixture.fa.gz
+          reference_gff=tests/fixtures/variants/reference/Homo_sapiens.GRCh38.116.chromosome.22.fixture.gff3
 
       - name: Build the rule environments
         run: >-
@@ -118,6 +120,8 @@ jobs:
           --cores 2
           --config input_vcf=tests/fixtures/variants/chr22_30300000_30399999.7samples.vcf
           sample_table=tests/fixtures/variants/7samples_ped_population.txt
+          reference_fasta=tests/fixtures/variants/reference/Homo_sapiens.GRCh38.dna.chromosome.22.fixture.fa.gz
+          reference_gff=tests/fixtures/variants/reference/Homo_sapiens.GRCh38.116.chromosome.22.fixture.gff3
 
       # Saved here and not after the job, which would only happen if everything after it
       # passed within the time limit.

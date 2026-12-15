@@ -9,6 +9,7 @@ From the repository root:
 `--noconftest` because tests/conftest.py needs the web application's packages.
 """
 
+import gzip
 import json
 import os
 import shutil
@@ -30,7 +31,15 @@ FIXTURES = ROOT / "tests/fixtures/variants"
 VCF = FIXTURES / "chr22_30300000_30399999.7samples.vcf"
 TABLE = FIXTURES / "7samples_ped_population.txt"
 EXPECTED = FIXTURES / "expected_outputs.sha256"
-RULES = ("validate_vcf", "validate_samples", "qc_stats_input", "filter_variants")
+FASTA = FIXTURES / "reference/Homo_sapiens.GRCh38.dna.chromosome.22.fixture.fa.gz"
+GFF = FIXTURES / "reference/Homo_sapiens.GRCh38.116.chromosome.22.fixture.gff3"
+RULES = (
+    "validate_vcf",
+    "validate_samples",
+    "qc_stats_input",
+    "filter_variants",
+    "annotate_variants",
+)
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -47,6 +56,7 @@ def snakemake(
     *options: str,
     vcf: Path = VCF,
     table: Path = TABLE,
+    fasta: Path = FASTA,
     extra: tuple[str, ...] = (),
 ) -> subprocess.CompletedProcess[str]:
     command = [
@@ -63,6 +73,8 @@ def snakemake(
         "--config",
         f"input_vcf={vcf}",
         f"sample_table={table}",
+        f"reference_fasta={fasta}",
+        f"reference_gff={GFF}",
         f"results_dir={results}",
         *extra,
     ]
@@ -150,6 +162,23 @@ def test_fixture_filter_counts(fixture_run: Path) -> None:
     assert sorted(keys) == sorted((r[0], r[1], r[3], r[4]) for r in variants(VCF))
 
 
+def test_fixture_annotation(fixture_run: Path) -> None:
+    report = json.loads(
+        (fixture_run / "annotated/annotation_report.json").read_text(encoding="utf-8")
+    )
+    assert report["input_records"] == 277
+    assert report["records_with_consequence"] + report["records_without_consequence"] == 277
+    assert report["ensembl_release"] == 116
+    assert set(report["records_per_gene"]) == {"TBC1D10A", "SF3A1", "CCDC157", "RNF215", "SEC14L2"}
+    assert {"missense", "synonymous", "intron"} <= set(report["records_per_consequence"])
+    annotated = variants(fixture_run / "annotated/annotated.vcf.gz")
+    filtered = variants(fixture_run / "filtered/filtered.vcf.gz")
+    # csq adds INFO/BCSQ and changes nothing else: same records, same genotypes.
+    assert [r[:7] + r[8:] for r in annotated] == [r[:7] + r[8:] for r in filtered]
+    with_tag = sum("BCSQ=" in r[7] for r in annotated)
+    assert with_tag == report["records_with_consequence"]
+
+
 def test_outputs_match_the_committed_hashes(fixture_run: Path) -> None:
     expected = parse_hashes(EXPECTED.read_text(encoding="utf-8"))
     assert differences(expected, hash_outputs(fixture_run)) == []
@@ -202,3 +231,16 @@ def test_bad_vcf_stops_the_pipeline(tmp_path: Path) -> None:
     output = failed(snakemake(tmp_path / "results", vcf=vcf))
     assert "the VCF is invalid" in output and "looks cut off" in output
     assert not (tmp_path / "results/qc/input.stats.txt").exists()
+
+
+def test_reference_that_does_not_match_stops_annotation(tmp_path: Path) -> None:
+    # Swapping bases stands in for a reference of another genome build.
+    text = gzip.decompress(FASTA.read_bytes()).decode("ascii")
+    header, _, body = text.partition("\n")
+    swapped = tmp_path / "swapped.fa.gz"
+    swapped.write_bytes(
+        gzip.compress(f"{header}\n{body.translate(str.maketrans('ACGT', 'CATG'))}".encode())
+    )
+    output = failed(snakemake(tmp_path / "results", fasta=swapped))
+    assert "does not match the VCF REF allele" in output
+    assert not (tmp_path / "results/annotated/annotated.vcf.gz").exists()

@@ -42,6 +42,39 @@ def parse_manifest(text: str) -> dict[str, str]:
     return entries
 
 
+def bsd_sum(path: Path) -> str:
+    """The BSD checksum of `sum` (GNU coreutils' default): '<16-bit sum> <1 KiB blocks>'.
+
+    Ensembl's CHECKSUMS files list this value. It detects damage, not tampering.
+    """
+    checksum = 0
+    size = 0
+    with path.open("rb") as handle:
+        while chunk := handle.read(1 << 20):
+            size += len(chunk)
+            for byte in chunk:
+                checksum = (((checksum >> 1) | ((checksum & 1) << 15)) + byte) & 0xFFFF
+    return f"{checksum} {-(-size // 1024)}"
+
+
+def parse_bsd_checksums(text: str) -> dict[str, str]:
+    """Read Ensembl's `<sum> <blocks> <file name>` lines into {name: '<sum> <blocks>'}."""
+    entries: dict[str, str] = {}
+    for number, line in enumerate(text.splitlines(), start=1):
+        if not line.strip():
+            continue
+        fields = line.split()
+        if len(fields) != 3 or not (fields[0].isdigit() and fields[1].isdigit()):
+            raise ChecksumError(f"CHECKSUMS line {number} is not '<sum> <blocks> <file name>'")
+        checksum, blocks, name = fields
+        if name in entries:
+            raise ChecksumError(f"CHECKSUMS lists {name} more than once")
+        entries[name] = f"{int(checksum)} {int(blocks)}"
+    if not entries:
+        raise ChecksumError("CHECKSUMS is empty")
+    return entries
+
+
 def require_match(what: str, expected: str, actual: str) -> None:
     if actual != expected:
         raise ChecksumError(f"{what} does not match: expected {expected}, got {actual}")
@@ -117,6 +150,31 @@ class ProvenanceRecord(_Record):
     outputs: list[OutputFile]
     sample_table: SampleTable
     command: list[str]
+    tool_versions: dict[str, str]
+    config: ConfigUsed
+
+
+class ReferenceFileRecord(_Record):
+    url: str
+    file_name: str
+    size_bytes: int
+    checksums_url: str
+    bsd_sum_listed: str
+    bsd_sum_computed: str
+    sha256: str
+    last_modified: str | None
+
+
+class ReferenceProvenanceRecord(_Record):
+    """What was fetched for annotation, and how it was checked (docs/decisions/0022)."""
+
+    record_version: Literal[1] = 1
+    retrieved_at: AwareDatetime
+    source: str
+    ensembl_release: int
+    genome_build: str
+    citation: str
+    files: list[ReferenceFileRecord]
     tool_versions: dict[str, str]
     config: ConfigUsed
 

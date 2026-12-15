@@ -4,6 +4,14 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 
 ## Phase 3
 
+### 3.4 Variant annotation with bcftools csq (2026-12-15)
+
+- Built: a Snakemake rule that runs `bcftools csq` against Ensembl release 116, a download script that checks Ensembl's BSD sums and pinned SHA-256 values, and a 420 KB cut of the reference so CI annotates the fixture offline (263 of 277 records get a consequence).
+- Why: VEP REST cannot be pinned to a release and would make the task 3.7 comparison with Ensembl's consequences circular; csq is an independent tool on the same gene models, runs offline and gives identical bytes on a rerun.
+- Trade-off: csq predicts transcript consequences only, so no SIFT, PolyPhen, regulatory or intergenic terms; task 3.7 must count those as a coverage gap, not as disagreement.
+- Would break otherwise: Ensembl's FASTA is plain gzip, which htslib cannot index, and Ensembl calls the chromosome `22` where the VCF says `chr22`; without decompressing and `--unify-chr-names` csq finds no sequence.
+- Interviewer question: "How do you know your small CI reference gives the same answers as the real one?" The cut keeps the chromosome's real length and every overlapping gene whole, with the rest set to N, and csq's output on the fixture was byte-identical with both. A test also checks the coordinates and genes of the committed cut.
+
 ### 3.3 Validation, QC and filtering in Snakemake (2026-12-05)
 
 - Built: five Snakemake jobs with a conda environment per rule that validate a VCF and its sample table, run bcftools stats before and after, and filter from a versioned config; CI runs them on a 282-record fixture and compares output hashes.

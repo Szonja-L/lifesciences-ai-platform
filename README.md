@@ -28,7 +28,7 @@ It runs locally only and has no authentication. Other limits are listed in [docs
 
 **How to run it:** [set up](#running-locally), start the [database](#database), the [API](#starting-the-api) and the [screen](#the-screen).
 
-**Track C since 0.1.1:** the input download (task 3.2, in 0.1.1) and, on `main`, a Snakemake pipeline that validates, summarises and filters the variants, run on a small public-genotype fixture in CI (task 3.3); annotation is next. See [pipelines/variant_annotation/README.md](pipelines/variant_annotation/README.md).
+**Track C since 0.1.1:** the input download (task 3.2, in 0.1.1) and, on `main`, a Snakemake pipeline that validates, summarises and filters the variants (task 3.3) and predicts consequences with `bcftools csq` against Ensembl release 116 (task 3.4), run on a small public-genotype fixture in CI; the report is next. See [pipelines/variant_annotation/README.md](pipelines/variant_annotation/README.md).
 
 **What is next:** Phase 2, document intelligence for Track B: a corpus of open-access papers, typed extraction with page references, search, and answers with citations, measured against hand labels. Running state: [PROGRESS.md](PROGRESS.md). Month 1 evidence: [docs/evidence/month-1.md](docs/evidence/month-1.md).
 

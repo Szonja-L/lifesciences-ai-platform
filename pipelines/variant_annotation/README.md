@@ -3,8 +3,10 @@
 **Research and educational prototype. Not clinical decision support: no diagnoses, no
 treatment recommendations, no controlled-access data.**
 
-It fetches the input, validates it, collects QC statistics and filters it. Annotation
-comes in task 3.4.
+It fetches the input, validates it, collects QC statistics, filters it and predicts the
+consequence of each variant with `bcftools csq` against Ensembl release 116
+([ADR 0022](../../docs/decisions/0022-variant-annotation-tool.md)). Consequences are
+predictions from gene models, not clinical interpretations.
 
 ## Layout
 
@@ -15,11 +17,14 @@ comes in task 3.4.
 | `workflow/envs/` | One conda environment per rule; `snakemake.yaml` runs Snakemake itself, `download.yaml` the download |
 | `workflow/scripts/validate_vcf.py`, `validate_samples.py` | Input checks |
 | `workflow/scripts/filter_variants.py` | Config-driven filtering with a count per filter |
+| `workflow/scripts/annotate_variants.py` | Consequence annotation with `bcftools csq` and its report |
 | `workflow/scripts/output_hashes.py` | Content hashes of the outputs |
 | `workflow/scripts/pipeline_io.py` | Helpers shared by the rules |
 | `workflow/scripts/variant_config.py` | Schema of the config |
 | `workflow/scripts/provenance.py` | Checksums, MD5 manifest, provenance record |
 | `workflow/scripts/download_region.py` | Command-line download of one region |
+| `workflow/scripts/download_reference.py` | Command-line download of the Ensembl FASTA and GFF3 |
+| `workflow/scripts/make_reference_fixture.py` | Cuts the small reference that CI uses |
 
 Downloaded data goes below `data/raw/`, which git ignores. A tiny committed cut of it
 is in [tests/fixtures/variants/](../../tests/fixtures/variants/).
@@ -39,15 +44,19 @@ On the committed fixture (the rule environments are built on the first run):
 snakemake --snakefile pipelines/variant_annotation/workflow/Snakefile \
   --directory pipelines/variant_annotation --sdm conda --cores 2 \
   --config input_vcf=tests/fixtures/variants/chr22_30300000_30399999.7samples.vcf \
-           sample_table=tests/fixtures/variants/7samples_ped_population.txt
+           sample_table=tests/fixtures/variants/7samples_ped_population.txt \
+           reference_fasta=tests/fixtures/variants/reference/Homo_sapiens.GRCh38.dna.chromosome.22.fixture.fa.gz \
+           reference_gff=tests/fixtures/variants/reference/Homo_sapiens.GRCh38.116.chromosome.22.fixture.gff3
 ```
 
-Without `--config` the input is the downloaded region below `data/raw/`. Add `--dry-run`
-to see the jobs without running them.
+Without `--config` the input is the downloaded region below `data/raw/variants/` and the
+downloaded reference below `data/raw/reference/` (see the two download sections). Add
+`--dry-run` to see the jobs without running them.
 
 | `--config` key | Meaning | Default |
 |---|---|---|
 | `input_vcf`, `sample_table` | Input, relative to the repository root; give both or neither | The downloaded region |
+| `reference_fasta`, `reference_gff` | Reference for annotation; give both or neither | The downloaded Ensembl files |
 | `results_dir` | Where outputs go | `pipelines/variant_annotation/results/<VCF name>/` |
 | `pipeline_config` | Another config file | `config/config.yaml` |
 
@@ -74,6 +83,7 @@ about strict channel priority with it set.
 | `validate_samples` | The sample table lists exactly the samples of the VCF | `validation/samples.json` |
 | `qc_stats_input`, `qc_stats_filtered` | `bcftools stats` with per-sample counts, before and after filtering | `qc/input.stats.txt`, `qc/filtered.stats.txt` |
 | `filter_variants` | Applies the config and counts what each filter removes | `filtered/filtered.vcf.gz` and `.tbi`, `filtered/structural.vcf.gz`, `filtered/filter_report.json` |
+| `annotate_variants` | `bcftools csq` on the kept records; counts per consequence and gene | `annotated/annotated.vcf.gz` and `.tbi`, `annotated/annotation_report.json` |
 
 A failed check stops the run and the later rules do not start. The pipeline asks for
 more than the VCF format does: one ALT allele per row, `INFO/SVTYPE` on every symbolic
@@ -94,6 +104,23 @@ committed settings and the alternatives are in
 
 The frequency is `INFO/AF` of the 3202-sample panel, not of the samples in the file.
 Records equal to a bound stay.
+
+## Annotation
+
+`bcftools csq --local-csq --samples -`: each record on its own, genotypes ignored, which is
+how Ensembl VEP predicts. Each affected transcript adds one `INFO/BCSQ` entry,
+`consequence|gene|transcript|biotype|strand|amino_acid_change|dna_change`. Records outside
+every transcript get none. On the fixture, 263 of the 277 kept records get a consequence,
+in 5 genes.
+
+- The VCF says `chr22`, Ensembl `22`; `--unify-chr-names chr,-,-` handles that.
+- csq stops when a REF allele differs from the reference where it reads the sequence, so a
+  reference of another build fails the run. It does not check every record.
+- Structural variants stay set aside: csq does not support symbolic alleles.
+- Not predicted: SIFT, PolyPhen, regulatory, upstream/downstream and intergenic terms.
+
+The release and both files are pinned in `config/config.yaml` (`annotation:`). Moving to
+another release means new pins, a new `config_version` and new expected hashes.
 
 ## Tests
 
@@ -167,6 +194,24 @@ Output in `data/raw/variants/chr22_30000000_30500000/`:
 
 Options: `--force` replaces an earlier download. `--verify-parent-md5` also streams the
 whole 425 MB chromosome file through MD5 without saving it.
+
+## Download the reference (any system with Python)
+
+```bash
+conda run --no-capture-output -n lsp-variant-download \
+  python pipelines/variant_annotation/workflow/scripts/download_reference.py
+```
+
+It needs only Python, pydantic and pyyaml, so the download environment works. It writes
+`Homo_sapiens.GRCh38.dna.chromosome.22.fa.gz` (11 MB), `Homo_sapiens.GRCh38.116.chromosome.22.gff3.gz`
+(2.5 MB), the two Ensembl `CHECKSUMS` files and `provenance.json` to
+`data/raw/reference/ensembl-116/`. Each file must match its size, the BSD `sum` that
+Ensembl lists (which must equal the pin) and the pinned SHA-256. Ensembl publishes only
+BSD sums, which catch damage but not a deliberate change; the SHA-256 pin closes that.
+Ran on 2026-12-15 in WSL2 in 67 s. `--force` replaces an earlier download.
+
+The CI reference in `tests/fixtures/variants/reference/` is cut from this download with
+`make_reference_fixture.py`; see [the fixture README](../../tests/fixtures/variants/README.md).
 
 ## What the checksums do and do not prove
 

@@ -25,6 +25,8 @@ OUTPUTS = (
     "filtered/filtered.vcf.gz",
     "filtered/structural.vcf.gz",
     "filtered/filter_report.json",
+    "annotated/annotated.vcf.gz",
+    "annotated/annotation_report.json",
 )
 
 
