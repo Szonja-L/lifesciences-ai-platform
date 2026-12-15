@@ -8,7 +8,7 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 
 ## Current task
 
-2.3 LLMClient (Opus 5.5): continue in `../lsp-task-2.3` on `task/2.3-llmclient`, work in progress pushed as c2790b1 on 2026-12-05 (not merged). The live smoke call waits on Szonja's three actions (key, console spend limit, key in `.env` only).
+None in progress. 2.3 is done on `task/2.3-llmclient` (pushed, not merged); Szonja merges it through a pull request.
 
 ## Done
 
@@ -32,15 +32,16 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 | 3.2 Variant region download, config schema, pipeline layout, fixture VCF (ADR 0011), run ahead of Phase 1 | 2026-12-04 | 0ae664d | |
 | Evidence 1 follow-up: scripted browser check (closes the open 1.5 item), screenshot, demo GIF | 2026-12-05 | 48ce828 | |
 | Release 0.1.1: dependency limit, version bump, changelog (tag after green CI) | 2026-12-05 | the commit tagged `v0.1.1` | v0.1.1 |
+| 2.3 LLMClient: cache, cost log (migration 0002), fail-closed EUR budget, versioned prompts, ADR 0014; live smoke call 0.000063 USD, repeat a cache hit at 0 | 2026-12-15 | (recorded in the next commit) | |
 
 ## Next task
 
-After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the branches on 2026-12-04, `main` at 848a6d9 (read again before relying on it):
+2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. After merging 2.3, run `alembic upgrade head` from `main` to move the shared database to 0002. State of the branches on 2026-12-04, `main` at 848a6d9 (read again before relying on it):
 
 | Branch (worktree `../lsp-task-*`) | Ahead / behind `main` | On GitHub | Uncommitted in its worktree |
 |---|---|---|---|
 | `task/2.1-corpus` (57035d5) | 2 / 1 | yes | none |
-| `task/2.3-llmclient` (c2790b1, updated 2026-12-05) | not recounted; based on v0.1-era `main` | yes | none on 2026-12-05; work in progress |
+| `task/2.3-llmclient` (done 2026-12-15) | `main` 4edcbd6 merged in; 0 behind then | yes | none |
 | `task/5.1-batch` (49aec3b) | 2 / 1 | yes | none |
 
 - Proposed merge order (Szonja merges, each through a pull request so CI runs, with a merge commit so the recorded hashes stay valid): 3.1 and 3.2 went first, together, through pull request #2; then 2.1, then 5.1 (pull request #1; `.gitattributes` conflict with 3.2: keep both lines), then 2.3 once committed and brought up to date with `main`. Paste each `docs/handoff/*.md` into the shared files, then delete it.
@@ -55,7 +56,9 @@ After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the
 - `pyproject.toml` limits `opentelemetry-api` to below 1.46 (2026-12-05): with 1.46.0, FastAPI 0.165 raised `TypeError` on requests and CI failed. Remove the limit once a FastAPI release works with it. Branches need `main` merged in to get the fix. Tag `v0.1` does not have it; `v0.1.1` does.
 - Evidence 1 drafts: finish the CV bullets in the Job Scout workspace; read the LinkedIn post before posting it.
 - Mentor conversation (plan section 3): date not yet booked. Until it happens, corpus topic, document language (English) and sample documents stay provisional. Mentor review 1 (task 2.12) also needs a date.
-- Before the 2.3 live call: API key, spend limit in the Anthropic console, key in `.env` only; also `LLM_MONTHLY_BUDGET_EUR` (suggested 20) and `LLM_EUR_PER_USD` from a source you choose.
+- API spend so far in Phase 2: 0.000063 USD (one 2.3 smoke call, `llm_calls` in `lifesciences_llm`). The API key expires about 2027-01-14; create a new one before 2.4.
+- The cost log stores a failed call's error class and HTTP status only, so a billing refusal ("credit balance too low") looks the same as a malformed request. Also store the API's error type and message (Anthropic's text, not document text)? Small change for 2.4 or 2.6.
+- Spend limit in the Anthropic console: set one under Settings → Limits if not done yet.
 - Phase 2 time: skim the 2.1 corpus titles; about 10 hours of labelling after 2.5; 50 questions after 2.9; judging 100 answers after 2.10.
 - `prompts/phase-3.md` calls the Track C records "ADR 0005" and "ADR 0006"; they are 0009 and 0010. `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken. Renumber when those phases are planned (next free: 0019).
 - A semicolon-separated file fails with `MISSING_COLUMN` errors that never mention the separator (`docs/evaluation/intake-mvp.md`). Worth a future task?
@@ -85,6 +88,8 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - 1.7 ran on Sonnet 5.5 as the block says.
 - 3.1 ran on Opus 5.5: the block names Opus because the dataset and engine choices fix the shape of Track C.
 - 3.2 ran on Sonnet 5.5 as the task table says.
+- 2.3 ran on Opus 5.5: the block names Opus because every later API call goes through this client, so budget and cache logic must be right.
+- The Anthropic account was on the free evaluation plan, which does not allow API calls: the first live call got HTTP 400 "credit balance too low" (logged as `failed`, 0 cost) until funds were added.
 - Naming Clementine: on 2026-12-05 Szonja confirmed that the README keeps naming them.
 - The evidence 1 browser check used Playwright with the installed Edge, in a throwaway environment outside the repository (not a project dependency), against a temporary database that was dropped afterwards.
 - WSL2 (Ubuntu 24.04, user root): Miniforge in /root/miniforge3, installed without `conda init`, so call /root/miniforge3/bin/conda. Environment lsp-variant-download holds bcftools 1.25.

@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- LLMClient over the official Claude SDK (`anthropic>=2.16,<3`) with response cache, per-call cost log (migration 0002: `llm_calls`, `llm_cache`), fail-closed monthly EUR budget cap and versioned prompt files; ADR 0014 (task 2.3). New settings in `.env.example`: `ANTHROPIC_API_KEY`, `LLM_MONTHLY_BUDGET_EUR`, `LLM_EUR_PER_USD`, `LLM_DEFAULT_MODEL`, `LLM_COMPARISON_MODEL`, `LLM_MAX_TOKENS`, `LLM_EFFORT`.
+
 ## [0.1.1] - 2026-12-05
 
 Fixes a fresh install of the intake MVP (tag `v0.1.1`). Also contains the work merged to `main` since `v0.1`.
