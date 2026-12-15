@@ -114,11 +114,12 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - WSL2: environment lsp-variant-snakemake (snakemake-minimal 9.27.2) in /root/miniforge3; rule environments in /root/.snakemake-conda (set with SNAKEMAKE_CONDA_PREFIX, 733 MB on 2026-12-05). Still no conda init and still user root.
 - CI on 68a905e: `pipeline` job 92 s, `check` job 75 s.
 - CI on 3fcc703 (pull request #8, cold rule environments, new `report` environment included): `pipeline` job 106 s, `check` job 83 s; both green.
+- CI on fcbcb4f (pull request #11, rule environments restored from the cache, 33 workflow tests): `pipeline` job 102 s, of which the test step 68 s; `check` job 82 s; both green. No earlier warm run exists to subtract, so what the 15 new tests add is not isolated; the job limit is 300 s.
 - 3.4 ran on Opus 5.5: the task table names Opus because the annotation route fixes what task 3.7 can compare.
 - 3.4 in WSL2 on 2026-12-15: reference download 67 s (data/raw/reference/ensembl-116, 14 MB); one fixture run 243 s including building the annotate_variants environment.
 - 3.5 ran on Sonnet 5.5 as the task table says.
 - 3.6 ran on Sonnet 5.5 as the task table says.
-- 3.6 in WSL2 (clean Ubuntu 24.04 distro, normal user, 2026-12-15): Miniforge 126 s, Snakemake environment 298 s, first fixture run including rule environments 827 s, `tests/workflow/test_variant_pipeline.py` 33 passed in 570 s, `tests/unit/test_variant_*.py` 310 passed in 14 s. The 15 new workflow tests take about 115 s on this machine (5 to 16 s each, measured with `--durations`); CI time: see the line below.
+- 3.6 in WSL2 (clean Ubuntu 24.04 distro, normal user, 2026-12-15): Miniforge 126 s, Snakemake environment 298 s, first fixture run including rule environments 827 s, `tests/workflow/test_variant_pipeline.py` 33 passed in 570 s, `tests/unit/test_variant_*.py` 310 passed in 14 s. The 15 new workflow tests take about 115 s on this machine (5 to 16 s each, measured with `--durations`); CI time: next line.
 - 3.5 in WSL2 on 2026-12-15: fixture run 256 s including building the new `report` environment; `tests/workflow/test_variant_pipeline.py` 18 passed in 407 s (165 s in an earlier run, the machine is uneven).
 - This machine's time zone is UTC+8 (W. Australia Standard Time); provenance times are UTC.
 - On 2026-12-05 the first full test run on the merged 2.1 branch had 7 errors in `tests/integration/test_db.py`; they did not recur alone or in a full rerun (391 passed). Cause not established.
