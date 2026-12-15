@@ -32,7 +32,7 @@ None in progress. 2.3 is done on `task/2.3-llmclient` (pushed, not merged); Szon
 | 3.2 Variant region download, config schema, pipeline layout, fixture VCF (ADR 0011), run ahead of Phase 1 | 2026-12-04 | 0ae664d | |
 | Evidence 1 follow-up: scripted browser check (closes the open 1.5 item), screenshot, demo GIF | 2026-12-05 | 48ce828 | |
 | Release 0.1.1: dependency limit, version bump, changelog (tag after green CI) | 2026-12-05 | the commit tagged `v0.1.1` | v0.1.1 |
-| 2.3 LLMClient: cache, cost log (migration 0002), fail-closed EUR budget, versioned prompts, ADR 0014; live smoke call 0.000063 USD, repeat a cache hit at 0 | 2026-12-15 | (recorded in the next commit) | |
+| 2.3 LLMClient: cache, cost log (migration 0002), fail-closed EUR budget, versioned prompts, ADR 0014; live smoke call 0.000063 USD, repeat a cache hit at 0 | 2026-12-15 | e9e2136 | |
 
 ## Next task
 
