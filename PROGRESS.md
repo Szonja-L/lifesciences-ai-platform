@@ -8,7 +8,7 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 
 ## Current task
 
-3.4 Annotation rule (Opus 5.5), next after the 3.3 housekeeping commit. Phase 2 task 2.3 is unchanged: code and ADR 0014 on `task/2.3-llmclient` (4fea9ae, pushed, not merged); the live smoke call waits on Szonja's three actions (key, console spend limit, key in `.env` only); state in `docs/handoff/2.3.md` on that branch.
+3.4 Annotation rule: done on `task/3.4-annotation` (pull request open, not merged); next Track C task 3.5. Phase 2 task 2.3 is unchanged: code and ADR 0014 on `task/2.3-llmclient` (4fea9ae, pushed, not merged); the live smoke call waits on Szonja's three actions (key, console spend limit, key in `.env` only); state in `docs/handoff/2.3.md` on that branch.
 
 ## Done
 
@@ -34,10 +34,12 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 | Release 0.1.1: dependency limit, version bump, changelog (tag after green CI) | 2026-12-05 | 4edcbd6 | v0.1.1 |
 | `main` (v0.1.1) merged into branches 2.1, 5.1, 5.2; 2.3 by its own session; month 1 CV bullets stored in Job Scout | 2026-12-06 | 572b52f | |
 | 3.3 Variant validation, QC statistics, config-driven filtering, per-rule environments, pipeline CI job (ADR 0019), run ahead of Phase 3 planning; merged through pull request #3 (68a905e) on 2026-12-14 | 2026-12-05 | eec3aee | |
+| 3.3 handoff applied to the shared files; pull request #4 merged by Claude at Szonja's request (7a546e7) | 2026-12-15 | 204c46d | |
+| 3.4 Annotation with `bcftools csq` against Ensembl release 116, reference download with BSD sum and SHA-256 checks, committed reference cut for CI (ADR 0022) | 2026-12-15 | this commit | |
 
 ## Next task
 
-After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the branches on 2026-12-15, against `main` at 68a905e (read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
+Track C: 3.5 summary tables, HTML report, provenance manifest (Sonnet), after the 3.4 pull request is merged. Phase 2: after 2.3, 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the branches on 2026-12-15, against `main` at 68a905e (read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
 
 | Branch (worktree `../lsp-task-*`) | Head | Behind / ahead | Checks after the merge |
 |---|---|---|---|
@@ -49,7 +51,7 @@ After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the
 | `task/5.4-dashboard` | 5406b30 | 4 / 7 | not rechecked |
 
 - Proposed merge order (Szonja merges, each through a pull request so CI runs, with a merge commit so the recorded hashes stay valid): 3.1 and 3.2 went first, together, through pull request #2; 3.3 went through pull request #3 (merged 2026-12-14); then 2.1, then 5.1 (pull request #1; `.gitattributes` conflict with 3.2: keep both lines), then 2.3 once committed and brought up to date with `main`. Paste each `docs/handoff/*.md` into the shared files, then delete it.
-- ADR numbers: 0012 (2.1), 0013 (5.1), 0014 (2.3) on branches; 0015-0018 reserved for Phase 2 (see `prompts/phase-2.md`); 0019 is 3.3's (on `main`); 0020 and 0021 are on the 5.2 and 5.3 branches; next free: 0022 (task 3.4).
+- ADR numbers: 0012 (2.1), 0013 (5.1), 0014 (2.3) on branches; 0015-0018 reserved for Phase 2 (see `prompts/phase-2.md`); 0019 is 3.3's (on `main`); 0020 and 0021 are on the 5.2 and 5.3 branches; 0022 is 3.4's; next free: 0023.
 - Migrations: 2.3 owns 0002, 2.2 takes 0003, then each task takes the next number from `main`. The 2.3 worktree uses its own database `lifesciences_llm` (at 0002); the shared `lifesciences` is at 0001 and is upgraded only from `main`.
 - The 3.1, 3.2 and 3.3 handoff notes are in the shared files and their files are deleted.
 
@@ -63,11 +65,13 @@ After 2.3: 2.2 PDF ingestion (Sonnet), once 2.1 and 2.3 are merged. State of the
 - Mentor conversation (plan section 3): date not yet booked. Until it happens, corpus topic, document language (English) and sample documents stay provisional. Mentor review 1 (task 2.12) also needs a date.
 - Before the 2.3 live call: API key, spend limit in the Anthropic console, key in `.env` only; also `LLM_MONTHLY_BUDGET_EUR` (suggested 20) and `LLM_EUR_PER_USD` from a source you choose.
 - Phase 2 time: skim the 2.1 corpus titles; about 10 hours of labelling after 2.5; 50 questions after 2.9; judging 100 answers after 2.10.
-- `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken. Renumber when Phase 4 is planned (next free: 0022).
+- `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken. Renumber when Phase 4 is planned (next free: 0023).
 - A semicolon-separated file fails with `MISSING_COLUMN` errors that never mention the separator (`docs/evaluation/intake-mvp.md`). Worth a future task?
 - PROJECT_PLAN.md section 19 (status tracker) is out of date.
 - ADR 0009 and 0010 are "proposed": accept them, or say what to change.
 - Should one run with `--verify-parent-md5` (streams the 425 MB chr22 file, saves nothing) be recorded before Phase 3 closes? It has not been run.
+- Ensembl release drift (ADR 0022): VEP REST serves only the current release (116 on 2026-12-15). If 117 appears before task 3.7 takes its VEP snapshot, move the pins to 117 (new config version and hashes) or record the mismatch. Take the 3.7 snapshot soon?
+- ADR 0022 is marked accepted, on Szonja's approval of the design on 2026-12-15. Say if it should read proposed.
 - WSL still runs as root: task 3.3 stayed on root. Create a normal user later? It needs its own Miniforge; the environments rebuild from the committed files.
 
 ## Blockers
@@ -94,6 +98,9 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - 3.3 ran on Sonnet 5.5 as the task table says.
 - WSL2: environment lsp-variant-snakemake (snakemake-minimal 9.27.2) in /root/miniforge3; rule environments in /root/.snakemake-conda (set with SNAKEMAKE_CONDA_PREFIX, 733 MB on 2026-12-05). Still no conda init and still user root.
 - CI on 68a905e: `pipeline` job 92 s, `check` job 75 s.
+- 3.4 ran on Opus 5.5: the task table names Opus because the annotation route fixes what task 3.7 can compare.
+- 3.4 in WSL2 on 2026-12-15: reference download 67 s (data/raw/reference/ensembl-116, 14 MB); one fixture run 243 s including building the annotate_variants environment.
+- This machine's time zone is UTC+8 (W. Australia Standard Time); provenance times are UTC.
 - On 2026-12-05 the first full test run on the merged 2.1 branch had 7 errors in `tests/integration/test_db.py`; they did not recur alone or in a full rerun (391 passed). Cause not established.
 - Naming Clementine: on 2026-12-05 Szonja confirmed that the README keeps naming them.
 - The evidence 1 browser check used Playwright with the installed Edge, in a throwaway environment outside the repository (not a project dependency), against a temporary database that was dropped afterwards.

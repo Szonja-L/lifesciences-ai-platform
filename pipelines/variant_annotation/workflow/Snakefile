@@ -1,10 +1,12 @@
-# Variant QC pipeline (Track C): validate the input, QC statistics, config-driven filtering.
+# Variant pipeline (Track C): validate the input, QC statistics, config-driven filtering,
+# consequence annotation with bcftools csq against an Ensembl release.
 # Research and educational prototype. Not clinical decision support.
 #
 #   snakemake --snakefile pipelines/variant_annotation/workflow/Snakefile \
 #             --directory pipelines/variant_annotation --sdm conda --cores 2
 #
-# Without --config the input is the downloaded region. See ../README.md.
+# Without --config the input is the downloaded region and the downloaded Ensembl
+# reference. See ../README.md.
 
 import os
 import sys
@@ -25,7 +27,14 @@ from variant_config import ConfigError, load_config
 workdir: str(PIPELINE)
 
 
-RUN_KEYS = ("pipeline_config", "input_vcf", "sample_table", "results_dir")
+RUN_KEYS = (
+    "pipeline_config",
+    "input_vcf",
+    "sample_table",
+    "reference_fasta",
+    "reference_gff",
+    "results_dir",
+)
 if unknown := sorted(set(config) - set(RUN_KEYS)):
     # A misspelt key would otherwise leave the run on the default input without a word.
     raise WorkflowError(
@@ -50,12 +59,19 @@ except ConfigError as error:
 
 if ("input_vcf" in config) != ("sample_table" in config):
     raise WorkflowError("give input_vcf and sample_table together, or neither")
+if ("reference_fasta" in config) != ("reference_gff" in config):
+    raise WorkflowError("give reference_fasta and reference_gff together, or neither")
 
 DOWNLOAD = f"{SETTINGS.output_dir}/{SETTINGS.region.slug}"
 VCF = local(config.get("input_vcf", f"{DOWNLOAD}/{SETTINGS.region.slug}.vcf.gz"))
 SAMPLES = local(
     config.get("sample_table", f"{DOWNLOAD}/{SETTINGS.dataset.sample_metadata.name}")
 )
+REFERENCE = SETTINGS.annotation.download_dir
+FASTA = local(
+    config.get("reference_fasta", f"{REFERENCE}/{SETTINGS.annotation.fasta.name}")
+)
+GFF = local(config.get("reference_gff", f"{REFERENCE}/{SETTINGS.annotation.gff3.name}"))
 RUN_NAME = Path(VCF).name.removesuffix(".gz").removesuffix(".vcf")
 RESULTS = local(config.get("results_dir", PIPELINE / "results" / RUN_NAME))
 
@@ -66,6 +82,8 @@ FILTERED_STATS = f"{RESULTS}/qc/filtered.stats.txt"
 FILTERED = f"{RESULTS}/filtered/filtered.vcf.gz"
 STRUCTURAL = f"{RESULTS}/filtered/structural.vcf.gz"
 FILTER_REPORT = f"{RESULTS}/filtered/filter_report.json"
+ANNOTATED = f"{RESULTS}/annotated/annotated.vcf.gz"
+ANNOTATION_REPORT = f"{RESULTS}/annotated/annotation_report.json"
 
 
 def script(name):
@@ -82,6 +100,8 @@ rule all:
         FILTERED,
         STRUCTURAL,
         FILTER_REPORT,
+        ANNOTATED,
+        ANNOTATION_REPORT,
 
 
 rule validate_vcf:
@@ -149,3 +169,23 @@ rule filter_variants:
         "python {input.script:q} --config {input.config:q} --vcf {input.vcf:q} "
         "--filtered {output.filtered:q} --structural {output.structural:q} "
         "--report {output.report:q}"
+
+
+# Structural variants stay set aside: csq does not support symbolic alleles.
+rule annotate_variants:
+    input:
+        vcf=FILTERED,
+        fasta=FASTA,
+        gff=GFF,
+        config=CONFIG,
+        script=script("annotate_variants.py"),
+    output:
+        annotated=ANNOTATED,
+        index=f"{ANNOTATED}.tbi",
+        report=ANNOTATION_REPORT,
+    conda:
+        "envs/annotate_variants.yaml"
+    shell:
+        "python {input.script:q} --config {input.config:q} --vcf {input.vcf:q} "
+        "--fasta {input.fasta:q} --gff {input.gff:q} "
+        "--annotated {output.annotated:q} --report {output.report:q}"

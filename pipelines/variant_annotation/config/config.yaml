@@ -4,8 +4,8 @@
 # schema_version: layout of this file. Changes only when the schema changes.
 # config_version: the values. Bump it whenever a value below changes, because the
 #                 provenance record carries it together with this file's SHA-256.
-schema_version: 2
-config_version: "2.0.0"
+schema_version: 3
+config_version: "3.0.0"
 
 # The call set chosen in docs/decisions/0009-variant-dataset.md.
 dataset:
@@ -52,6 +52,31 @@ filters:
   panel_allele_frequency:
     min: null
     max: null
+
+# Consequence prediction (docs/decisions/0022). bcftools csq against one Ensembl release:
+# the chromosome's DNA sequence and its gene models. Both files are pinned, because a
+# different release gives different transcripts and so different consequences.
+annotation:
+  tool: bcftools_csq
+  # One record at a time, samples ignored: the same model as Ensembl VEP.
+  mode: local
+  ensembl_release: 116
+  base_url: https://ftp.ensembl.org/pub/release-116
+  # Size from the server, BSD sum as listed in the folder's CHECKSUMS file, and SHA-256
+  # of the copy retrieved on 2026-12-15.
+  fasta:
+    path: fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.chromosome.22.fa.gz
+    size_bytes: 11389810
+    bsd_sum: "31309 11123"
+    sha256: 974f97ac8ef7ffae971b63b47608feda327403be40c27e391ee4a1a78b800df5
+  gff3:
+    path: gff3/homo_sapiens/Homo_sapiens.GRCh38.116.chromosome.22.gff3.gz
+    size_bytes: 2597491
+    bsd_sum: "59078 2537"
+    sha256: 5f7d3b2dc44a4fa77c0f395be359510a00490932fbcdda667f8da26a2d42a857
+  citation: "Ensembl release 116; Dyer et al., Nucleic Acids Research, 2025 (PMID 39656687); bcftools csq: Danecek and McCarthy, Bioinformatics, 2017 (PMID 28205675)"
+  # Relative to the repository root. Must stay below data/raw/, which git ignores.
+  output_dir: data/raw/reference
 
 # Relative to the repository root. Must stay below data/raw/, which git ignores.
 output_dir: data/raw/variants

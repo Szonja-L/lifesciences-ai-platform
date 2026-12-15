@@ -7,6 +7,7 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 ### Added
 
 - Track C pipeline rules: VCF and sample table validation, `bcftools stats` before and after filtering, config-driven filtering (config schema 2), one conda environment per rule, a CI job that runs the fixture and compares output hashes, and ADR 0019 (task 3.3). No new dependency in `pyproject.toml`.
+- Track C annotation: rule `annotate_variants` runs `bcftools csq` against Ensembl release 116 (config schema 3), `download_reference.py` fetches and checks the chr22 FASTA and GFF3, a committed reference cut lets CI annotate offline, and ADR 0022 records why csq and not VEP REST (task 3.4). No new dependency in `pyproject.toml`.
 
 ### Changed
 

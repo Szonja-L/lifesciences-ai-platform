@@ -1,5 +1,7 @@
 # Test fixtures are compared byte for byte (SHA-256 in upload tests): keep LF on every platform.
 tests/fixtures/** text eol=lf
 tests/fixtures/**/*.csv text eol=lf
+# Compressed fixtures are bytes: no line-ending conversion, no text diff.
+tests/fixtures/**/*.gz binary
 # The pipeline runs in Linux or WSL, and provenance records hash its config.
 pipelines/** text eol=lf

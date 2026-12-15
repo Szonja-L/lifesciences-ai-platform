@@ -238,7 +238,13 @@ def test_every_rule_has_its_own_environment() -> None:
     snakefile = (PIPELINE / "workflow/Snakefile").read_text(encoding="utf-8")
     used = re.findall(r'"envs/([a-z_]+)\.yaml"', snakefile)
     # qc_stats_filtered reuses the rule qc_stats_input, environment included.
-    assert used == ["validate_vcf", "validate_samples", "qc_stats", "filter_variants"]
+    assert used == [
+        "validate_vcf",
+        "validate_samples",
+        "qc_stats",
+        "filter_variants",
+        "annotate_variants",
+    ]
     for name in used:
         assert (PIPELINE / f"workflow/envs/{name}.yaml").is_file()
 

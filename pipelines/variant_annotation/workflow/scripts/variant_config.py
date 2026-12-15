@@ -1,7 +1,8 @@
 """Schema of `config/config.yaml`, the versioned configuration of the variant pipeline.
 
-Every value that decides which bytes are downloaded, where they are written and which
-records are filtered out comes from this file, so it is validated strictly: unknown
+Every value that decides which bytes are downloaded, where they are written, which
+records are filtered out and which annotation they get comes from this file, so it is
+validated strictly: unknown
 keys, malformed checksums, an oversized region, an output folder that git would track or
 filter settings that contradict each other are all rejected.
 """
@@ -175,21 +176,92 @@ class Filters(_Strict):
         return values
 
 
-class PipelineConfig(_Strict):
-    schema_version: Literal[2]
-    config_version: Annotated[str, StringConstraints(pattern=r"^\d+\.\d+\.\d+$")]
-    dataset: Dataset
-    region: Region
-    filters: Filters
+def _check_data_dir(value: str) -> str:
+    _check_relative(value)
+    if PurePosixPath(value).parts[: len(DATA_ROOT)] != DATA_ROOT:
+        raise ValueError(f"must be below {'/'.join(DATA_ROOT)}/, which git ignores")
+    return value
+
+
+class ReferenceFile(_Strict):
+    """A file on the Ensembl FTP site, pinned by size and two checksums.
+
+    Ensembl publishes only BSD `sum` values (a 16-bit checksum and a count of 1 KiB
+    blocks) in its CHECKSUMS files. That catches damage but not deliberate change, so the
+    SHA-256 of the copy retrieved for this config is pinned as well.
+    """
+
+    path: str
+    size_bytes: PositiveInt
+    bsd_sum: Annotated[str, StringConstraints(pattern=r"^\d{1,5} \d+$")]
+    sha256: Sha256
+
+    @field_validator("path")
+    @classmethod
+    def _relative_path(cls, value: str) -> str:
+        _check_relative(value)
+        if not value.endswith(".gz"):
+            raise ValueError("must be a .gz file, as Ensembl publishes them")
+        return value
+
+    @property
+    def name(self) -> str:
+        return PurePosixPath(self.path).name
+
+    @property
+    def folder(self) -> str:
+        return str(PurePosixPath(self.path).parent)
+
+
+class Annotation(_Strict):
+    """Consequence prediction with `bcftools csq` against an Ensembl release (ADR 0022)."""
+
+    tool: Literal["bcftools_csq"]
+    # local: one record at a time, samples ignored (`--local-csq --samples -`), which is
+    # how Ensembl VEP predicts and keeps the reference comparison of task 3.7 like for like.
+    mode: Literal["local"]
+    ensembl_release: Annotated[int, Field(ge=100, strict=True)]
+    base_url: HttpsUrl
+    fasta: ReferenceFile
+    gff3: ReferenceFile
+    citation: NonEmpty
     output_dir: str
 
     @field_validator("output_dir")
     @classmethod
     def _ignored_by_git(cls, value: str) -> str:
-        _check_relative(value)
-        if PurePosixPath(value).parts[: len(DATA_ROOT)] != DATA_ROOT:
-            raise ValueError(f"must be below {'/'.join(DATA_ROOT)}/, which git ignores")
-        return value
+        return _check_data_dir(value)
+
+    @model_validator(mode="after")
+    def _one_release(self) -> Self:
+        if not self.base_url.endswith(f"/release-{self.ensembl_release}"):
+            raise ValueError(f"base_url does not end with /release-{self.ensembl_release}")
+        if f".{self.ensembl_release}." not in self.gff3.name:
+            raise ValueError(f"gff3 file is not from release {self.ensembl_release}")
+        return self
+
+    def url(self, path: str) -> str:
+        return f"{self.base_url}/{path}"
+
+    @property
+    def download_dir(self) -> str:
+        """Where the reference of this release is kept, relative to the repository root."""
+        return f"{self.output_dir}/ensembl-{self.ensembl_release}"
+
+
+class PipelineConfig(_Strict):
+    schema_version: Literal[3]
+    config_version: Annotated[str, StringConstraints(pattern=r"^\d+\.\d+\.\d+$")]
+    dataset: Dataset
+    region: Region
+    filters: Filters
+    annotation: Annotation
+    output_dir: str
+
+    @field_validator("output_dir")
+    @classmethod
+    def _ignored_by_git(cls, value: str) -> str:
+        return _check_data_dir(value)
 
     @model_validator(mode="after")
     def _region_matches_file(self) -> Self:
@@ -199,6 +271,11 @@ class PipelineConfig(_Strict):
                 f"region contig {self.region.contig} does not match the file "
                 f"{self.dataset.vcf.name}"
             )
+        # Ensembl names chromosomes without "chr" ("22"), in file names and inside files.
+        chromosome = f".chromosome.{self.region.contig.removeprefix('chr')}."
+        for name in (self.annotation.fasta.name, self.annotation.gff3.name):
+            if chromosome not in name:
+                raise ValueError(f"reference file {name} is not for {self.region.contig}")
         return self
 
 

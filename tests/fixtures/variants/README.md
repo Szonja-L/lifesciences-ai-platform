@@ -11,8 +11,11 @@ clinical information about anyone.
 | `chr22_30300000_30399999.7samples.vcf` | 282 records, 7 samples, GRCh38 | `00bba610aa9ed44e7a23fc6ee88dfd92bfb5fd4068c91f291622373adbd2fba6` |
 | `7samples_ped_population.txt` | Family, parents, sex and population of the 7 samples | `9060c2056b56cedcce11ae67852961128cca6eac4e8553d9a4383630025b4c5f` |
 
-`expected_outputs.sha256` lists content hashes of the pipeline's outputs for these two
-files and the committed config; see
+`reference/` holds the reference that CI annotates them with (section "Annotation
+reference" below).
+
+`expected_outputs.sha256` lists content hashes of the pipeline's outputs for these files
+and the committed config; see
 [the pipeline README](../../../pipelines/variant_annotation/README.md).
 
 ## Source
@@ -89,3 +92,38 @@ this file.
 Do not edit these files by hand. To change them, rerun the commands, update the
 checksums above, update `tests/unit/test_variant_fixture.py`, and rewrite
 `expected_outputs.sha256` from a fresh pipeline run.
+
+## Annotation reference
+
+**Derived, not a real genome sequence.** Cut from Ensembl release 116 so that CI can run
+`bcftools csq` without the network ([ADR 0022](../../../docs/decisions/0022-variant-annotation-tool.md)).
+Ensembl "imposes no restrictions on access to, or use of, the data".
+
+| File | Contents | SHA-256 |
+|---|---|---|
+| `reference/Homo_sapiens.GRCh38.dna.chromosome.22.fixture.fa.gz` | chr22 at its full GRCh38 length (50,818,468 bp); bases outside 30,290,990-30,426,303 replaced by N; gzip | `b54e3956cddfbbf1c56107d1dc49e4c526154a796f92ab06c59369e485b48cbb` |
+| `reference/Homo_sapiens.GRCh38.116.chromosome.22.fixture.gff3` | Header, chromosome row and the 1,428 rows of the five genes that overlap the window (TBC1D10A, SF3A1, CCDC157, RNF215, SEC14L2) | `445228e9e4b1fc80cf2e0f9c3b1f07c55717366ea9a88f94082e70a994ad1be5` |
+
+Source files, as pinned in `config/config.yaml` and fetched on 2026-12-15 with
+`download_reference.py`:
+
+- https://ftp.ensembl.org/pub/release-116/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.chromosome.22.fa.gz,
+  SHA-256 `974f97ac8ef7ffae971b63b47608feda327403be40c27e391ee4a1a78b800df5`
+- https://ftp.ensembl.org/pub/release-116/gff3/homo_sapiens/Homo_sapiens.GRCh38.116.chromosome.22.gff3.gz,
+  SHA-256 `5f7d3b2dc44a4fa77c0f395be359510a00490932fbcdda667f8da26a2d42a857`
+
+Made with (from the repository root):
+
+```bash
+python pipelines/variant_annotation/workflow/scripts/download_reference.py
+R=data/raw/reference/ensembl-116
+python pipelines/variant_annotation/workflow/scripts/make_reference_fixture.py \
+  --fasta $R/Homo_sapiens.GRCh38.dna.chromosome.22.fa.gz \
+  --gff $R/Homo_sapiens.GRCh38.116.chromosome.22.gff3.gz \
+  --window chr22:30300000-30399999 --margin 1000 --out-dir tests/fixtures/variants/reference
+```
+
+The cut keeps every gene overlapping the window whole, plus 1 kb on each side. On the
+fixture VCF, `bcftools csq` 1.25 gave byte-identical output with this cut and with the
+full release files (2026-12-15). Do not edit these files by hand; rerun the commands,
+update the checksums above and rewrite `expected_outputs.sha256`.

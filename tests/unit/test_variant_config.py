@@ -40,7 +40,20 @@ def test_committed_config_is_valid() -> None:
     assert config.dataset.index_url == f"{config.dataset.vcf_url}.tbi"
     assert config.dataset.sample_metadata.name == "20130606_g1k_3202_samples_ped_population.txt"
     assert config.output_dir == "data/raw/variants"
-    assert (config.schema_version, config.config_version) == (2, "2.0.0")
+    assert (config.schema_version, config.config_version) == (3, "3.0.0")
+    annotation = config.annotation
+    assert (annotation.tool, annotation.mode, annotation.ensembl_release) == (
+        "bcftools_csq",
+        "local",
+        116,
+    )
+    assert annotation.url(annotation.fasta.path) == (
+        "https://ftp.ensembl.org/pub/release-116/fasta/homo_sapiens/dna/"
+        "Homo_sapiens.GRCh38.dna.chromosome.22.fa.gz"
+    )
+    assert annotation.fasta.folder == "fasta/homo_sapiens/dna"
+    assert annotation.gff3.name == "Homo_sapiens.GRCh38.116.chromosome.22.gff3.gz"
+    assert annotation.download_dir == "data/raw/reference/ensembl-116"
     assert config.filters.structural_variants == "set_aside"
     assert config.filters.allowed_filter_values == [".", "PASS"]
     frequency = config.filters.panel_allele_frequency
@@ -60,7 +73,28 @@ def setting(*keys: str, value: object) -> Change:
 @pytest.mark.parametrize(
     ("change", "message"),
     [
-        (setting("schema_version", value=1), "schema_version"),
+        (setting("schema_version", value=2), "schema_version"),
+        (setting("annotation", "tool", value="vep_rest"), "tool"),
+        (setting("annotation", "mode", value="haplotype"), "mode"),
+        (setting("annotation", "ensembl_release", value="116"), "ensembl_release"),
+        (setting("annotation", "ensembl_release", value=117), "release-117"),
+        (
+            setting("annotation", "base_url", value="http://ftp.ensembl.org/pub/release-116"),
+            "base_url",
+        ),
+        (setting("annotation", "fasta", "path", value="../x.chromosome.22.fa.gz"), "relative path"),
+        (setting("annotation", "fasta", "path", value="fasta/x.chromosome.22.fa"), ".gz file"),
+        (setting("annotation", "fasta", "bsd_sum", value="31309"), "bsd_sum"),
+        (setting("annotation", "fasta", "sha256", value="abc"), "sha256"),
+        (
+            setting("annotation", "fasta", "path", value="fasta/x.dna.chromosome.21.fa.gz"),
+            "is not for chr22",
+        ),
+        (
+            setting("annotation", "gff3", "path", value="gff3/x.115.chromosome.22.gff3.gz"),
+            "not from release 116",
+        ),
+        (setting("annotation", "output_dir", value="reference"), "which git ignores"),
         (setting("config_version", value="latest"), "config_version"),
         (setting("surprise", value=True), "Extra inputs"),
         (setting("region", "regoin", value=1), "Extra inputs"),
@@ -107,7 +141,7 @@ def test_invalid_values_are_rejected(tmp_path: Path, change: Change, message: st
         load_config(write(tmp_path, data))
 
 
-@pytest.mark.parametrize("section", ["region", "filters"])
+@pytest.mark.parametrize("section", ["region", "filters", "annotation"])
 def test_missing_section_is_rejected(tmp_path: Path, section: str) -> None:
     data = committed()
     del data[section]
