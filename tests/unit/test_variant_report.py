@@ -48,6 +48,7 @@ from summary_tables import (
     summary_tables,
     write_tsv,
 )
+from summary_tables import main as tables_main
 from variant_config import PipelineConfig, load_config
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -616,3 +617,122 @@ def test_the_committed_template_wraps_the_tool_versions_in_the_marker_comments()
     start = template.index("hash_exclude_start")
     end = template.index("hash_exclude_end")
     assert start < template.index("manifest.tool_versions") < end
+
+
+# --- missing and empty input files ----------------------------------------------------
+
+
+def unusable(
+    root: Path, content: bytes | None, *, name: str = "unusable", directory: bool = False
+) -> Path:
+    """Something that does not exist (None) or is empty (b"", or an empty folder).
+
+    A name ending in .gz makes the pipeline read the file as bgzip, as it does for the real one.
+    """
+    path = root / name
+    if content is not None and directory:
+        path.mkdir()
+    elif content is not None:
+        path.write_bytes(content)
+    return path
+
+
+def arguments_of(inputs: dict[str, Path]) -> list[str]:
+    return [item for option, path in inputs.items() for item in (option, str(path))]
+
+
+def assert_clean_failure(code: int, capsys: pytest.CaptureFixture[str]) -> None:
+    error = capsys.readouterr().err
+    assert code == 1 and error.startswith("error: ") and "Traceback" not in error
+
+
+MISSING_OR_EMPTY = pytest.mark.parametrize("content", [None, b""], ids=["missing", "empty"])
+
+
+@MISSING_OR_EMPTY
+@pytest.mark.parametrize(
+    "option",
+    ["--input-stats", "--filtered-stats", "--filter-report", "--annotation-report", "--annotated"],
+)
+def test_tables_command_stops_on_a_missing_or_empty_input(
+    scene: Scene, capsys: pytest.CaptureFixture[str], option: str, content: bytes | None
+) -> None:
+    scene.tables()  # leaves every input of the command in the scene's folder
+    root = scene.root
+    inputs = {
+        "--input-stats": root / "in.stats",
+        "--filtered-stats": root / "out.stats",
+        "--filter-report": root / "filters.json",
+        "--annotation-report": root / "annotation.json",
+        "--annotated": scene.annotated,
+    }
+    inputs[option] = unusable(root, content, name="unusable.vcf.gz")
+    out = root / "again"
+    assert_clean_failure(tables_main([*arguments_of(inputs), "--out-dir", str(out)]), capsys)
+    assert not out.exists()
+
+
+@MISSING_OR_EMPTY
+@pytest.mark.parametrize(
+    "option",
+    [
+        "--config",
+        "--vcf",
+        "--samples",
+        "--annotated",
+        "--vcf-report",
+        "--samples-report",
+        "--annotation-report",
+    ],
+)
+def test_manifest_command_stops_on_a_missing_or_empty_input(
+    scene: Scene, capsys: pytest.CaptureFixture[str], option: str, content: bytes | None
+) -> None:
+    root = scene.root
+    reports = {"vcf": root / "vcf.json", **scene.report_paths()}
+    for name, path in reports.items():
+        path.write_text(json.dumps(scene.reports[name]), encoding="utf-8")
+    inputs = {
+        "--config": CONFIG_PATH,
+        "--vcf": scene.vcf,
+        "--samples": scene.samples,
+        "--annotated": scene.annotated,
+        "--vcf-report": reports["vcf"],
+        "--samples-report": reports["samples"],
+        "--annotation-report": reports["annotation"],
+    }
+    inputs[option] = unusable(root, content, name="unusable.vcf.gz")
+    out = root / "manifest.json"
+    code = manifest_main([*arguments_of(inputs), "--manifest", str(out)], run=fake_bcftools)
+    assert_clean_failure(code, capsys)
+    assert not out.exists()
+
+
+@MISSING_OR_EMPTY
+@pytest.mark.parametrize(
+    "option",
+    [
+        "--tables-dir",
+        "--manifest",
+        "--samples-report",
+        "--filter-report",
+        "--annotation-report",
+        "--template",
+    ],
+)
+def test_report_command_stops_on_a_missing_or_empty_input(
+    scene: Scene, capsys: pytest.CaptureFixture[str], option: str, content: bytes | None
+) -> None:
+    paths = scene.report_paths()
+    inputs = {
+        "--tables-dir": scene.tables(),
+        "--manifest": write_manifest(scene),
+        "--samples-report": paths["samples"],
+        "--filter-report": paths["filters"],
+        "--annotation-report": paths["annotation"],
+        "--template": TEMPLATE,
+    }
+    inputs[option] = unusable(scene.root, content, directory=option == "--tables-dir")
+    out = scene.root / "report/report.html"
+    assert_clean_failure(html_main([*arguments_of(inputs), "--output", str(out)]), capsys)
+    assert not out.exists()

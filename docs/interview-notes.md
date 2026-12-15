@@ -180,3 +180,11 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 - Interviewer question: "Why not call the LLM better?" 45 papers, one run, overlapping intervals and, under masking, 9 papers one way and 6 the other; the LLM's run-to-run spread was not measured, so I can say what happened, not what generalises.
 - Interviewer question: "Why not compare the LLM's confidence with the baseline's?" Claude gives no token probabilities, so its confidence is a stated number, not a probability.
 - A bug CI found: hashing the corpus manifest gave different values on Windows (CRLF) and Linux (LF), so the check passed locally and failed in CI; the hash now reads CRLF as LF.
+
+### 3.6 Per-rule tests and the Windows route (2026-12-15)
+
+- Built: tests that run each of the nine Snakemake rules alone from only its declared inputs and compare its outputs with the committed hashes, missing and empty input cases for every script, real-bcftools failure tests, `windows-wsl2.md` run in a throwaway Ubuntu distribution, ADR 0025.
+- Why: the full-run hash test cannot say which rule is wrong or whether a rule needs a file it never declared; staging only the declared inputs and running `--allowed-rules` makes both visible, and the `qc_stats` rules, which are one shell line, get their only test this way.
+- Trade-off: the table `RULE_FILES` repeats each rule's inputs and outputs from the Snakefile, in exchange for a plain test; a test checks that the outputs cover all 15 hashed files, but a changed input list must still be edited by hand.
+- Would break otherwise: if the note had been written from the machine that already had everything installed, a missing step (for example the environment variables living only in my shell) would only show on someone else's computer; the clean distribution found none, because the steps were run from the note's own code blocks.
+- Interviewer question: "Why not just containerise it?" On Windows, Docker Desktop itself runs on WSL2, so a container adds a file nobody tests in CI without helping anyone who cannot use WSL; I recorded it as not supported and what would reopen it.

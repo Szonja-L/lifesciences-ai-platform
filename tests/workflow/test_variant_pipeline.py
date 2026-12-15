@@ -23,7 +23,7 @@ from typing import Any
 import pytest
 import yaml
 
-from output_hashes import differences, hash_outputs, parse_hashes
+from output_hashes import OUTPUTS, content_hash, differences, hash_outputs, parse_hashes
 from pipeline_io import vcf_lines
 from summary_tables import read_tsv
 
@@ -36,6 +36,64 @@ TABLE = FIXTURES / "7samples_ped_population.txt"
 EXPECTED = FIXTURES / "expected_outputs.sha256"
 FASTA = FIXTURES / "reference/Homo_sapiens.GRCh38.dna.chromosome.22.fixture.fa.gz"
 GFF = FIXTURES / "reference/Homo_sapiens.GRCh38.116.chromosome.22.fixture.gff3"
+TABLES = (
+    "tables/qc_counts.tsv",
+    "tables/filter_steps.tsv",
+    "tables/consequences.tsv",
+    "tables/consequences_per_gene.tsv",
+)
+# Per rule: what it reads from earlier rules and what it writes, below the results folder.
+# Indexes (.tbi) are written next to their VCF and are not listed. The Snakefile is the
+# source of truth; test_rule_files_cover_every_output keeps this table from drifting.
+RULE_FILES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "validate_vcf": ((), ("validation/vcf.json",)),
+    "validate_samples": ((), ("validation/samples.json",)),
+    "qc_stats_input": (
+        ("validation/vcf.json", "validation/samples.json"),
+        ("qc/input.stats.txt",),
+    ),
+    "filter_variants": (
+        ("validation/vcf.json", "validation/samples.json"),
+        ("filtered/filtered.vcf.gz", "filtered/structural.vcf.gz", "filtered/filter_report.json"),
+    ),
+    "qc_stats_filtered": (
+        ("filtered/filtered.vcf.gz", "filtered/filter_report.json"),
+        ("qc/filtered.stats.txt",),
+    ),
+    "annotate_variants": (
+        ("filtered/filtered.vcf.gz",),
+        ("annotated/annotated.vcf.gz", "annotated/annotation_report.json"),
+    ),
+    "summary_tables": (
+        (
+            "qc/input.stats.txt",
+            "qc/filtered.stats.txt",
+            "filtered/filter_report.json",
+            "annotated/annotation_report.json",
+            "annotated/annotated.vcf.gz",
+        ),
+        TABLES,
+    ),
+    "provenance_manifest": (
+        (
+            "validation/vcf.json",
+            "validation/samples.json",
+            "annotated/annotated.vcf.gz",
+            "annotated/annotation_report.json",
+        ),
+        ("provenance/manifest.json",),
+    ),
+    "html_report": (
+        (
+            *TABLES,
+            "provenance/manifest.json",
+            "validation/samples.json",
+            "filtered/filter_report.json",
+            "annotated/annotation_report.json",
+        ),
+        ("report/report.html",),
+    ),
+}
 RULES = (
     "validate_vcf",
     "validate_samples",
@@ -63,6 +121,7 @@ def snakemake(
     vcf: Path = VCF,
     table: Path = TABLE,
     fasta: Path = FASTA,
+    gff: Path = GFF,
     extra: tuple[str, ...] = (),
 ) -> subprocess.CompletedProcess[str]:
     command = [
@@ -80,7 +139,7 @@ def snakemake(
         f"input_vcf={vcf}",
         f"sample_table={table}",
         f"reference_fasta={fasta}",
-        f"reference_gff={GFF}",
+        f"reference_gff={gff}",
         f"results_dir={results}",
         *extra,
     ]
@@ -342,3 +401,92 @@ def test_reference_that_does_not_match_stops_annotation(tmp_path: Path) -> None:
     output = failed(snakemake(tmp_path / "results", fasta=swapped))
     assert "does not match the VCF REF allele" in output
     assert not (tmp_path / "results/annotated/annotated.vcf.gz").exists()
+
+
+# ----------------------------------------------------------------- one rule at a time
+
+
+def snakemake_rule(
+    results: Path, rule: str, *, vcf: Path = VCF, gff: Path = GFF
+) -> subprocess.CompletedProcess[str]:
+    """Run one rule and nothing else; whatever it needs must already be in `results`."""
+    outputs = RULE_FILES[rule][1]
+    targets = [os.path.relpath(results / name, PIPELINE) for name in outputs]
+    return snakemake(results, *targets, "--allowed-rules", rule, vcf=vcf, gff=gff)
+
+
+def stage(source: Path, results: Path, names: tuple[str, ...]) -> None:
+    """Copy the files a rule reads from a finished run into a fresh results folder."""
+    for name in names:
+        (results / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source / name, results / name)
+
+
+def test_rule_files_cover_every_output() -> None:
+    assert {name for _, written in RULE_FILES.values() for name in written} == set(OUTPUTS)
+    assert set(RULE_FILES) == {*RULES, "qc_stats_filtered"}
+
+
+@pytest.mark.parametrize("rule", list(RULE_FILES))
+def test_rule_alone_reproduces_its_hashes(rule: str, fixture_run: Path, tmp_path: Path) -> None:
+    read, written = RULE_FILES[rule]
+    results = tmp_path / "results"
+    stage(fixture_run, results, read)
+    output = succeeded(snakemake_rule(results, rule))
+    assert f"rule {rule}:" in output
+    expected = parse_hashes(EXPECTED.read_text(encoding="utf-8"))
+    assert {name: content_hash(results / name) for name in written} == {
+        name: expected[name] for name in written
+    }
+    # Only what the rule declares: nothing else appeared next to the staged files.
+    found = {p.relative_to(results).as_posix() for p in results.rglob("*") if p.is_file()}
+    assert {name for name in found if not name.endswith(".tbi")} == {*read, *written}
+
+
+@pytest.mark.parametrize("rule", ["qc_stats_input", "qc_stats_filtered"])
+def test_qc_stats_stops_on_an_empty_vcf_and_leaves_no_report(
+    rule: str, fixture_run: Path, tmp_path: Path
+) -> None:
+    # These two rules are one bcftools command in the Snakefile, with no script to test.
+    read, written = RULE_FILES[rule]
+    results = tmp_path / "results"
+    stage(fixture_run, results, read)
+    empty = tmp_path / "empty.vcf"
+    empty.write_bytes(b"")
+    if rule == "qc_stats_input":
+        failed(snakemake_rule(results, rule, vcf=empty))
+    else:
+        (results / "filtered/filtered.vcf.gz").write_bytes(b"")
+        failed(snakemake_rule(results, rule))
+    assert not (results / written[0]).exists()
+
+
+@pytest.mark.parametrize(
+    ("rule", "empty_input", "message"),
+    [
+        ("filter_variants", "vcf", "bcftools failed with exit code"),  # bcftools refuses it
+        ("annotate_variants", "filtered", "not a complete bgzip file"),  # the script does first
+        ("annotate_variants", "gff", "bcftools failed with exit code"),
+    ],
+)
+def test_bcftools_rules_stop_on_an_empty_input(
+    rule: str, empty_input: str, message: str, fixture_run: Path, tmp_path: Path
+) -> None:
+    # Whoever notices, the rule says why and leaves nothing behind.
+    read, written = RULE_FILES[rule]
+    results = tmp_path / "results"
+    stage(fixture_run, results, read)
+    empty = tmp_path / "empty.file"
+    empty.write_bytes(b"")
+    if empty_input == "filtered":
+        (results / "filtered/filtered.vcf.gz").write_bytes(b"")
+    output = failed(
+        snakemake_rule(
+            results,
+            rule,
+            vcf=empty if empty_input == "vcf" else VCF,
+            gff=empty if empty_input == "gff" else GFF,
+        )
+    )
+    assert message in output
+    assert not any((results / name).exists() for name in written)
