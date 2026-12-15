@@ -1,4 +1,4 @@
-"""Command line for the variant burden analysis (task 5.6, ADR 0026).
+"""Command line for the variant burden analysis (task 5.6, ADR 0027).
 
     python -m lifesciences_platform.analysis.variant_burden split      # 1. from metadata only
     python -m lifesciences_platform.analysis.variant_burden extract    # 2. after the pipeline run

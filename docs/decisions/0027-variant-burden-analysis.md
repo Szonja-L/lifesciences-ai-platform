@@ -1,4 +1,4 @@
-# ADR 0026: Variant burden by superpopulation, the analytical question of task 5.6
+# ADR 0027: Variant burden by superpopulation, the analytical question of task 5.6
 
 - Status: proposed
 - Date: 2026-12-15

@@ -1,4 +1,4 @@
-"""How much between-sample variation in burden does superpopulation explain (ADR 0026)?
+"""How much between-sample variation in burden does superpopulation explain (ADR 0027)?
 
 Run for three per-sample counts (counts.py): protein-altering sites (primary), annotated
 sites (broader, defined in advance) and all non-reference sites. Every setting here was

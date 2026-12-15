@@ -1,4 +1,4 @@
-"""Three per-sample burden counts from the pipeline's annotated VCF (ADR 0026).
+"""Three per-sample burden counts from the pipeline's annotated VCF (ADR 0027).
 
 All three count records of the filtered region (SNVs and indels, `config_version` 3.0.0;
 structural variants set aside by the 3.3 filters) where the sample's genotype carries the

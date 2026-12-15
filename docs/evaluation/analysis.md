@@ -1,6 +1,6 @@
 # Variant burden by superpopulation (task 5.6)
 
-Date: 2026-12-15. Task 5.6, [ADR 0026](../decisions/0026-variant-burden-analysis.md). Public 1000 Genomes data only.
+Date: 2026-12-15. Task 5.6, [ADR 0027](../decisions/0027-variant-burden-analysis.md). Public 1000 Genomes data only.
 
 **This is descriptive population structure in one region of public reference data. It says nothing about the health, disease risk or traits of any person or group, and nothing here is clinical decision support. "Protein-altering" is a software prediction about a sequence change, not a statement that the change is harmful.**
 
@@ -15,7 +15,7 @@ Date: 2026-12-15. Task 5.6, [ADR 0026](../decisions/0026-variant-burden-analysis
 
 **Question (fixed in Szonja's brief).** In the 1000 Genomes high-coverage chr22 region that Track C uses, how much of the between-sample variation in the number of protein-altering variants per sample is explained by the sample's superpopulation, measured on samples the model has not seen? Compare the held-out error of "predict the group mean" with "predict the overall mean", with an interval.
 
-**Outcomes, all defined before any of their counts existed** (ADR 0026 has the full rules and the order of events). Each counts records of the filtered region (10,773 SNV and indel records after the task 3.3 filters, `config_version` 3.0.0; 16 structural variants set aside) where the sample carries the record's non-reference allele, once per record whatever the number of copies:
+**Outcomes, all defined before any of their counts existed** (ADR 0027 has the full rules and the order of events). Each counts records of the filtered region (10,773 SNV and indel records after the task 3.3 filters, `config_version` 3.0.0; 16 structural variants set aside) where the sample carries the record's non-reference allele, once per record whatever the number of copies:
 
 | Outcome | Role | A record counts when |
 |---|---|---|

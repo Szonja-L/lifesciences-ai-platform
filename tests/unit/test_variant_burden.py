@@ -1,4 +1,4 @@
-"""Task 5.6: variant burden by superpopulation (ADR 0026).
+"""Task 5.6: variant burden by superpopulation (ADR 0027).
 
 The committed-result tests read only files in evaluation/variant_burden/v1/, so they run
 anywhere, with no download, pipeline or database.
