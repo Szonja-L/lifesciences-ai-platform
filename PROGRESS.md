@@ -46,7 +46,7 @@ Phase 2: document intelligence (plan weeks 5-8); Phase 3 (Track C) is finished w
 | 3.6 Per-rule tests (51 unit cases, 15 workflow tests: each rule alone through Snakemake), Windows note run in a clean Ubuntu 24.04 WSL distro, ADR 0025 (WSL2 only, no container); merged through pull request #11 (cdcd5e1) | 2026-12-15 | 1a4eeab | |
 | 2.2 PDF ingestion: PyMuPDF (AGPL, accepted), migration 0003 `documents` and `document_pages`, 45 papers / 727 pages ingested, `docs/evaluation/ingestion.md`, ADR 0015; merged through pull request #12 (0396f23) | 2026-12-15 | 1216cde | |
 | 3.7 Reference comparison: cached VEP REST snapshot of 10,773 variants (release 116 before and after), term mapping fixed before any response was read, coverage and agreement per feature, runtime and memory, `docs/evaluation/variant-pipeline.md`, ADR 0026 (with an amendment made before the snapshot); merged through pull request #13 (4ff2f78) | 2026-12-15 | 24d3566 | |
-| 3.8 Evidence package 3: `docs/evidence/month-3.md` (built, measured with denominators, learned, limitations), demo steps, LinkedIn and CV bullet drafts, README status, CHANGELOG `0.3.0`; tag `v0.3` left to Szonja | 2026-12-16 | 785e92c | v0.3 (pending) |
+| 3.8 Evidence package 3: `docs/evidence/month-3.md` (built, measured with denominators, learned, limitations), demo steps, LinkedIn and CV bullet drafts, README status, CHANGELOG `0.3.0`; tag `v0.3` created and pushed on 1b8cef2 on 2026-12-16 | 2026-12-16 | 785e92c | v0.3 |
 
 ## Next task
 
