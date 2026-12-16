@@ -359,6 +359,25 @@ def test_api_error_releases_the_reservation(
     [row] = calls(session)
     assert row.status == LLMCallStatus.FAILED.value
     assert row.cost_eur == 0  # an error status is not billed
+    assert row.api_error_type == "invalid_request_error"
+    assert row.api_error_message == "simulated error"
+
+
+def test_billing_error_is_told_apart_from_a_malformed_request(
+    sessions: sessionmaker[Session], session: Session, api: FakeClaudeAPI
+) -> None:
+    api.script(
+        FakeReply(status=400, error_type="billing_error", error_message="credit balance too low")
+    )
+    with pytest.raises(LLMServiceError, match="billing_error"):
+        ask(make_client(sessions, api))
+    [row] = calls(session)
+    assert row.error_type == "BadRequestError (HTTP 400)"
+    assert (row.api_error_type, row.api_error_message) == (
+        "billing_error",
+        "credit balance too low",
+    )
+    assert DOCUMENT not in (row.api_error_message or "")
 
 
 def test_connection_failure_keeps_the_reservation(

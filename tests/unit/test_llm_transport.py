@@ -8,9 +8,11 @@ from pydantic import BaseModel, SecretStr
 
 from lifesciences_platform.common.llm.fake_api import FAKE_REQUEST_ID, FakeClaudeAPI, FakeReply
 from lifesciences_platform.common.llm.transport import (
+    API_ERROR_MESSAGE_MAX_CHARS,
     AnthropicTransport,
     StructuredRequest,
     TransportFailure,
+    api_error_details,
     structured_output_format,
 )
 
@@ -114,6 +116,47 @@ def test_api_error_status_is_not_billed() -> None:
     assert "HTTP 400" in caught.value.error_type
     assert FAKE_KEY not in str(caught.value)
     assert len(api.requests) == 1  # a 400 is not retried
+
+
+def test_api_error_keeps_anthropics_error_type_and_message() -> None:
+    api = FakeClaudeAPI()
+    api.script(
+        FakeReply(
+            status=400,
+            error_type="billing_error",
+            error_message="Your credit balance is too low to access the Anthropic API.",
+        )
+    )
+    with pytest.raises(TransportFailure) as caught:
+        send(api)
+    assert caught.value.api_error_type == "billing_error"
+    assert caught.value.api_error_message == (
+        "Your credit balance is too low to access the Anthropic API."
+    )
+
+
+def test_api_error_message_is_cut_to_the_cap() -> None:
+    api = FakeClaudeAPI()
+    api.script(FakeReply(status=400, error_message="x" * 1_000))
+    with pytest.raises(TransportFailure) as caught:
+        send(api)
+    assert caught.value.api_error_message == "x" * API_ERROR_MESSAGE_MAX_CHARS
+
+
+@pytest.mark.parametrize(
+    "body",
+    [None, "text", {"type": "error"}, {"error": "flat"}, {"error": {"type": 3, "message": ""}}],
+)
+def test_unexpected_error_bodies_give_no_details(body: object) -> None:
+    assert api_error_details(body) == (None, None)
+
+
+def test_connection_failure_has_no_api_error_details() -> None:
+    api = FakeClaudeAPI()
+    api.script(FakeReply(connection_error=True))
+    with pytest.raises(TransportFailure) as caught:
+        send(api)
+    assert (caught.value.api_error_type, caught.value.api_error_message) == (None, None)
 
 
 def test_connection_failure_may_have_been_billed() -> None:

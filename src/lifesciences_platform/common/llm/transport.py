@@ -51,15 +51,56 @@ class RawResponse:
     usage: TokenUsage
 
 
-class TransportFailure(Exception):
-    """The call failed without a usable response. Carries no request or response content."""
+# Longest API error message kept in the cost log. Anthropic's messages are short and
+# describe the request ("credit balance is too low", "prompt is too long: ..."); the cap
+# bounds the row even if one ever is not.
+API_ERROR_MESSAGE_MAX_CHARS = 300
 
-    def __init__(self, error_type: str, *, may_have_been_billed: bool):
+
+class TransportFailure(Exception):
+    """The call failed without a usable response. Carries no request or document content.
+
+    `api_error_type` and `api_error_message` are Anthropic's own `error.type` and
+    `error.message` from an error response (for example `billing_error`), so a billing
+    refusal can be told apart from a malformed request. Both are None when there was no
+    error body (a dropped connection, or a body in an unexpected shape).
+    """
+
+    def __init__(
+        self,
+        error_type: str,
+        *,
+        may_have_been_billed: bool,
+        api_error_type: str | None = None,
+        api_error_message: str | None = None,
+    ):
         self.error_type = error_type
         # A dropped connection or timeout may have happened after the API did the work,
         # so its reservation is kept. An error status from the API is not billed.
         self.may_have_been_billed = may_have_been_billed
+        self.api_error_type = api_error_type
+        self.api_error_message = api_error_message
         super().__init__(error_type)
+
+
+def api_error_details(body: object) -> tuple[str | None, str | None]:
+    """Anthropic's (error.type, error.message) from an error body, or Nones.
+
+    The body shape is `{"type": "error", "error": {"type": ..., "message": ...}}`. Anything
+    else gives (None, None) rather than guessing. The message is cut to
+    API_ERROR_MESSAGE_MAX_CHARS.
+    """
+    if not isinstance(body, dict):
+        return None, None
+    error = body.get("error")
+    if not isinstance(error, dict):
+        return None, None
+    error_type = error.get("type")
+    message = error.get("message")
+    return (
+        error_type[:64] if isinstance(error_type, str) and error_type else None,
+        message[:API_ERROR_MESSAGE_MAX_CHARS] if isinstance(message, str) and message else None,
+    )
 
 
 def structured_output_format(output_model: type[BaseModel]) -> dict[str, Any]:
@@ -101,8 +142,12 @@ class AnthropicTransport:
         except anthropic.APIConnectionError as error:  # includes APITimeoutError
             raise TransportFailure(type(error).__name__, may_have_been_billed=True) from None
         except anthropic.APIStatusError as error:
+            api_type, api_message = api_error_details(error.body)
             raise TransportFailure(
-                f"{type(error).__name__} (HTTP {error.status_code})", may_have_been_billed=False
+                f"{type(error).__name__} (HTTP {error.status_code})",
+                may_have_been_billed=False,
+                api_error_type=api_type,
+                api_error_message=api_message,
             ) from None
         return _to_raw_response(message)
 

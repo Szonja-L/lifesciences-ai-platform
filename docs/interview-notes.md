@@ -38,6 +38,14 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 
 ## Phase 2
 
+### 2.4 Paper record schema and evidence check (2026-12-16)
+
+- Built: a Pydantic record in which every field is `found` with items (value, PDF page, verbatim quote) or an explicit `unknown`, filled by one Opus call on page-tagged text and checked in code: a quote that is not on its stated page, after collapsing whitespace, marks the item `unverified`.
+- Why: citations cannot be combined with structured outputs, and the model must not grade itself, so provenance is checked deterministically against the stored page text.
+- Trade-off: the match is strict (no Unicode or hyphen normalisation), so some correct quotes can fail; a diagnostic counts how many would pass a looser rule without changing the verdict.
+- Would break otherwise: correcting the page when the quote turns up elsewhere would hide the model's mistakes and make the verified rate meaningless.
+- Interviewer question: "100 % verified - so the extraction is perfect?" No: verified only means the quote really is on that page; some quotes supported only part of their value. Accuracy is measured separately against hand labels on 30 test papers the prompt never saw.
+
 ### 2.2 PDF ingestion with page provenance (2026-12-15)
 
 - Built: every corpus PDF stored as a `documents` row plus one `document_pages` row per page (PyMuPDF text, 727 pages from 45 papers), keyed by SHA-256 so a rerun changes nothing; refusals keep a stored reason; ADR 0015.
