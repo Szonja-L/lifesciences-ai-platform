@@ -72,7 +72,7 @@ Track C: nothing further planned in Phase 3 (3.8 done). Phase 2: 2.5 dev/test sp
 ## Open questions for Szonja
 
 - 3.8: the tag `v0.3` will not match the package version (`pyproject.toml` still 0.1.1, so `/health` says 0.1.1), because the task allowed no code change. Bump it in a small later task? `v0.2` was never tagged and Phase 2 is unfinished, so `main` at `v0.3` also holds 2.1 to 2.3 and 5.5; the CHANGELOG lists them under a separate heading. Tag `v0.2` when Phase 2 closes, or never?
-- 3.8: you record `docs/evidence/month-3.gif` yourself (steps in `docs/evidence/month-3-demo.md`; the link in `month-3.md` is broken until the file is committed) and post the LinkedIn text yourself (`month-3-linkedin.md`; it does not name Clementine because they review Track B, not this pipeline). The two CV bullets in `month-3-cv-bullets.md` are drafts for the Job Scout workspace.
+- 3.8: `docs/evidence/month-3.gif` was built on 2026-12-17 as a slideshow from the real fixture-run outputs, not a screen recording (`month-3-demo.md` says which frames are screenshots and which are rendered); you post the LinkedIn text yourself (`month-3-linkedin.md`; it does not name Clementine because they review Track B, not this pipeline). The two CV bullets in `month-3-cv-bullets.md` are stored in the Job Scout bullet bank as LW-03 and LW-04 with the flag `check` (Snakemake is `touched` there; bcftools, VEP and conda are not in its skills file).
 - 3.8: the interview notes for 3.5 to 3.8 sit at the end of `docs/interview-notes.md`, after Phase 0, not under the "Phase 3" heading. Move them?
 - The first upload after an API start failed in two of three observations on 2026-12-05 (`docs/evidence/month-1.md`, known limitations). Worth a task to find the cause?
 - The HTML report says "1 warnings". Fix in a later task?
@@ -92,7 +92,6 @@ Track C: nothing further planned in Phase 3 (3.8 done). Phase 2: 2.5 dev/test sp
 - A semicolon-separated file fails with `MISSING_COLUMN` errors that never mention the separator (`docs/evaluation/intake-mvp.md`). Worth a future task?
 - PROJECT_PLAN.md section 19 (status tracker) is out of date.
 - A downloaded VCF whose `provenance.json` was deleted will not run by default (ADR 0023): give it with `--config input_vcf` and the manifest says no record was read. Acceptable, or should a missing record be a warning?
-- Should one run with `--verify-parent-md5` (streams the 425 MB chr22 file, saves nothing) be recorded before Phase 3 closes? It has not been run.
 - Ensembl release drift (ADR 0022): settled for 3.7. The snapshot was taken on 2026-12-15 on release 116, read before and after (manifest). If 117 appears later, the committed snapshot and the pins both still describe 116; moving the pipeline to 117 would need a new snapshot, new pins, new `config_version` and hashes.
 - ADR 0022 is marked accepted, on Szonja's approval of the design on 2026-12-15. Say if it should read proposed. Task 3.7 added an erratum to it (BCSQ entries are not all per transcript).
 - 3.7: ADR 0026 is marked accepted on your approval of the design. Its amendment 1 changed the unit of comparison (csq prints `intron` and `non_coding` with gene and biotype and no transcript) and was written before any VEP request was sent. Say if it should read proposed.

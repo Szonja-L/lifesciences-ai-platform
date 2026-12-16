@@ -4,7 +4,7 @@ Written 2026-12-16. Covers Track C, tasks 3.1 to 3.7. **Research and educational
 
 Phase 2 (Track B) and task 5.5 work that was merged this month is not part of this evidence. One line about it is under "Next month".
 
-Demo, 60 seconds: [month-3.gif](month-3.gif), recorded by hand from the steps in [month-3-demo.md](month-3-demo.md).
+Demo, 60 seconds: [month-3.gif](month-3.gif), a slideshow of 10 frames at 1 fps built on 2026-12-17 from the real fixture-run outputs (the report frames are screenshots of the real `report.html`; the manifest, tables, terminal and CI frames are rendered from the real files and results and say so on the frame). It is not a screen recording. How it was made: [month-3-demo.md](month-3-demo.md).
 
 ## What was built
 
@@ -115,11 +115,10 @@ The full list, with how each is known, is in [variant-pipeline.md](../evaluation
 - **VEP was run at the server's defaults.** Other settings were not tried.
 - **Not compared:** SIFT, PolyPhen, HGVS strings, amino-acid changes, and structural variants (csq does not support them; 16 were set aside).
 - **Runtime and memory come from one machine** and were taken from the WSL file system with 5 and 3 repeats, so they are ranges of what that machine did on 2026-12-15, not a benchmark. The machine is uneven: an earlier first full run of that session took 167 s and is not in `runtime.tsv`. The memory peak of the process tree is sampled and is a lower bound.
-- **The downloaded slice is not checked against the provider's MD5** of the whole file. `--verify-parent-md5` exists and has not been run. The provenance record says `parent_md5_verified: false`.
+- **The slice itself is not checked against the provider's MD5**, which covers the whole file. On 2026-12-16 a separate run with `--verify-parent-md5` streamed the whole 425 MB chromosome file through MD5 and it matched the provider's manifest (`a2653cc7a1c8d03a96ca4f14d0fabdd2`; `parent_md5_verified: true`), and the re-extracted region had the same content SHA-256 as the one in the fixture README (took 29 min on this connection). That shows the bytes on the server matched the manifest at that moment; the check and the extraction are still separate requests, and the committed run records and the CI fixture say `parent_md5_verified: false`.
 - **The environment is not locked completely.** Only the main tools are version-pinned; library versions float within their pins, which is why tool versions are left out of the hash comparison.
 - **The CI reference is a cut** of the real one, so the manifest reports `matches_pinned_release_file: false` for it. The cut gave output identical to the full reference on the extract.
 - **Windows:** only WSL2 is supported, there is no container route, and the Ubuntu distribution on the development machine still runs as root. Editing the Linux clone from Windows tools was not checked.
-- **ADR 0009 and 0010 are still marked proposed.** The others of the track are accepted.
 - The pipeline has not been run on any machine other than the development machine, apart from CI and a clean Ubuntu 24.04 distribution on the same computer.
 
 Not done in month 3:

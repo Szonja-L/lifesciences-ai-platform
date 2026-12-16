@@ -1,6 +1,16 @@
 # Month 3 demo: 60-second GIF
 
-For evidence package 3. Record it yourself with ScreenToGif and save it as `docs/evidence/month-3.gif`; [month-3.md](month-3.md) already links that name, so the link is broken until the file is committed. Not recorded or checked by Claude: the steps below were written from the repository, and the screens were not opened in this task.
+For evidence package 3. [month-3.gif](month-3.gif) (1100 x 760, 60 s, 10 frames at 1 fps, about 0.3 MB) was built by Claude on 2026-12-17, not recorded from a screen. It uses the fixture run of 2026-12-15 in WSL2, whose 15 output hashes were checked against `expected_outputs.sha256` (all matched) on the day of the build.
+
+| Seconds | Frame | What it is |
+|---|---|---|
+| 0-23 | `report.html`, four slices | Screenshots of the real HTML report, rendered with headless Edge |
+| 23-35 | `manifest.json`, two frames | The real file, pretty-printed (long text fields left out of the second frame) |
+| 35-50 | `tables.md`, coverage and agreement | The two real tables, rendered as HTML (breakdown rows left out of the agreement frame) |
+| 50-55 | Terminal | The hash check command and its result (exit code 0), rendered as text, not captured |
+| 55-60 | CI | Job names, results and durations of run 49635994255, from the GitHub API, rendered as a table |
+
+Every frame carries the line "Public 1000 Genomes genotypes. Research and educational use only." The first and last frames were checked for a user name and local paths: none. The report holds no local paths and no sample identifiers. If you want a real screen recording instead, replace the file with one made from the steps below; the link in [month-3.md](month-3.md) stays the same, but its sentence about how the GIF was made must change too.
 
 The pipeline runs in WSL2 (Ubuntu), in a clone inside the Linux file system ([windows-wsl2.md](../../pipelines/variant_annotation/windows-wsl2.md), [ADR 0025](../decisions/0025-windows-route-wsl2-only.md)). Everything except the first step is a file you open in a Windows browser or editor.
 
