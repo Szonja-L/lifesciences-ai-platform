@@ -8,7 +8,9 @@ Phase 2: document intelligence (plan weeks 5-8); Phase 3 (Track C) is finished w
 
 ## Current task
 
-3.8 Evidence package 3 (Track C): done on `task/3.8-evidence-3` (pull request @@PR_NUM@@, not merged). Documentation only: `docs/evidence/month-3*.md`, README status section, CHANGELOG `0.3.0`, interview notes; no code, config, fixture, Snakefile or output changed (15 hashes unchanged). Tag `v0.3` is not created: Szonja runs `git tag -a v0.3` and `git push --tags` on `main` after CI is green. 3.7 is merged (pull request #13, 4ff2f78: `check` job 92 s, `pipeline` job 110 s on that commit). `v0.2` was never tagged. Next Phase 2 task: 2.4 (Opus).
+3.8 Evidence package 3 (Track C): done on `task/3.8-evidence-3` (pull request @@PR_NUM@@, not merged). Documentation only: `docs/evidence/month-3*.md`, README status section, CHANGELOG `0.3.0`, interview notes; no code, config, fixture, Snakefile or output changed (15 hashes unchanged). Tag `v0.3` is not created: Szonja runs `git tag -a v0.3` and `git push --tags` on `main` after CI is green. CI on `main` at 4ff2f78 (3.7 merged): `check` job 92 s, `pipeline` job 110 s (job start to end, from the GitHub API). `v0.2` was never tagged. Next Phase 2 task: 2.4 (Opus).
+
+3.7 Reference comparison: merged through pull request #13 (4ff2f78, 2026-12-16). CI on 6869350: `check` job 92 s (lint, type-check and test step 40 s), `pipeline` job 131 s with a warm environment cache (fixture run step 90 s); the 5-minute limit holds. Earlier `pipeline` timings were 102 s warm and 106 s cold; the 3.7 unit tests run in `check`, not in `pipeline`, and the 131 s is one run, so the difference is not explained. 3.6 is merged (pull request #11, cdcd5e1), 3.5 (pull request #8, abbffe4) and 3.4 (pull request #5, a4681fb) too; next Track C task 3.8. Phase 2: 2.1, 2.2 (pull request #12, 0396f23) and 2.3 are merged; next in Phase 2 is 2.4 (Opus). Task 5.5 (document classification) was run ahead of Phase 5 and is merged (pull request #9, ebbceca).
 
 ## Done
 
@@ -43,7 +45,7 @@ Phase 2: document intelligence (plan weeks 5-8); Phase 3 (Track C) is finished w
 | 5.5 Document classification: TF-IDF + logistic regression against Claude Haiku 5.5 on the 45 corpus titles, 5x10 stratified cross-validation, confusion matrix, calibration, committed predictions, ADR 0024 (written as 0023, renumbered because 3.5 merged first); run ahead of Phase 5; merged through pull request #9 (ebbceca) | 2026-12-15 | 3fcbc6e | |
 | 3.6 Per-rule tests (51 unit cases, 15 workflow tests: each rule alone through Snakemake), Windows note run in a clean Ubuntu 24.04 WSL distro, ADR 0025 (WSL2 only, no container); merged through pull request #11 (cdcd5e1) | 2026-12-15 | 1a4eeab | |
 | 2.2 PDF ingestion: PyMuPDF (AGPL, accepted), migration 0003 `documents` and `document_pages`, 45 papers / 727 pages ingested, `docs/evaluation/ingestion.md`, ADR 0015; merged through pull request #12 (0396f23) | 2026-12-15 | 1216cde | |
-| 3.7 Reference comparison: cached VEP REST snapshot of 10,773 variants (release 116 before and after), term mapping fixed before any response was read, coverage and agreement per feature, runtime and memory, `docs/evaluation/variant-pipeline.md`, ADR 0026 (with an amendment made before the snapshot) | 2026-12-15 | 24d3566 | |
+| 3.7 Reference comparison: cached VEP REST snapshot of 10,773 variants (release 116 before and after), term mapping fixed before any response was read, coverage and agreement per feature, runtime and memory, `docs/evaluation/variant-pipeline.md`, ADR 0026 (with an amendment made before the snapshot); merged through pull request #13 (4ff2f78) | 2026-12-15 | 24d3566 | |
 | 3.8 Evidence package 3: `docs/evidence/month-3.md` (built, measured with denominators, learned, limitations), demo steps, LinkedIn and CV bullet drafts, README status, CHANGELOG `0.3.0`; tag `v0.3` left to Szonja | 2026-12-16 | @@COMMIT@@ | v0.3 (pending) |
 
 ## Next task
