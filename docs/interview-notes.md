@@ -196,3 +196,21 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 - Trade-off: the table `RULE_FILES` repeats each rule's inputs and outputs from the Snakefile, in exchange for a plain test; a test checks that the outputs cover all 15 hashed files, but a changed input list must still be edited by hand.
 - Would break otherwise: if the note had been written from the machine that already had everything installed, a missing step (for example the environment variables living only in my shell) would only show on someone else's computer; the clean distribution found none, because the steps were run from the note's own code blocks.
 - Interviewer question: "Why not just containerise it?" On Windows, Docker Desktop itself runs on WSL2, so a container adds a file nobody tests in CI without helping anyone who cannot use WSL; I recorded it as not supported and what would reopen it.
+
+### 3.7 Reference comparison with Ensembl VEP (2026-12-15)
+
+- Built: a cached, resumable VEP REST snapshot of 10,773 variants (54 requests, only CHROM, POS, REF, ALT sent), a term mapping written and committed before any response was read, a comparison that counts agreement per feature with every denominator, a runtime and memory script, and an evaluation page.
+- Why: two tools on one Ensembl release is a fair comparison, but only if the rules are fixed first; otherwise the mapping drifts towards whatever makes the number look good.
+- Result: 9,364 of 9,365 transcript features agree where both tools report one, but csq `non_coding` against VEP `intron` splits 4,163 gene-level features, and 801 features only csq reports sit in two genes without a symbol. The 82.2% overall figure is mostly a statement about vocabulary, not about gene models.
+- Trade-off: the unit changed after I saw csq's own output (it prints `intron` and `non_coding` without a transcript id); I recorded that as an amendment before any VEP request was sent, instead of quietly changing the rules after seeing agreement figures.
+- Would break otherwise: comparing per transcript only would have dropped 14,746 gene-level features from the denominator without saying so, and "100% agreement" would have been the headline.
+- Interviewer question: "Does 82% agreement mean csq is 82% right?" No: both tools could share one wrong gene model, the mapping is my judgement, and the window is 500 kb of one chromosome; it says how often two tools give the same label under one stated mapping.
+- Interviewer question: "Why did memory not grow with the input?" It was about 89 MB in the largest process for 282 and for 10,789 records; the tools stream, and the largest process is probably Snakemake itself, which I did not check.
+
+### 3.8 Evidence package 3, Track C (2026-12-16)
+
+- Built: the month 3 evidence page, demo steps, a LinkedIn draft and two CV bullet drafts, a README status section for the pipeline, and a 0.3.0 changelog heading; no code, config, fixture or output changed, so the 15 hashes are untouched.
+- Why: every figure on the page is copied from a file a script wrote (`tables.md`, `summary.json`, `runtime.tsv`, the CI run) and carries its denominator, so a reader can check it and I cannot drift from the data by remembering it.
+- Trade-off: `v0.3` is tagged on a `main` that also holds unfinished Phase 2 work and `v0.2` was never created; I kept the Track C claims separate in the changelog and the page instead of waiting, at the cost of a tag that does not match the package version (0.1.1).
+- Would break otherwise: the first full run of the comparison session took 167 s and is not in `runtime.tsv`; written from memory it would have become the headline runtime instead of the 56 to 59 s range of the three recorded runs.
+- Interviewer question: "You report 100% and 71% agreement for the same tools; which is it?" Both, for different units: 9,364 of 9,365 for transcript features and 10,464 of 14,746 for gene-and-biotype features, where most of the gap is two words (`non_coding`, `intron`) for the same position; neither says either tool is right.

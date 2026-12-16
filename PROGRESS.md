@@ -4,11 +4,13 @@ Claude reads this file first in every session and updates it at the end of every
 
 ## Current phase
 
-Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.md`, expanded 2026-12-04; tasks run in the order of its table, not in id order. Phase 1 closed with tag `v0.1` on 848a6d9 (CI green); patch release `v0.1.1` (2026-12-05) is the one to install. Phase 0 closed with tag `v0.0.1` on 2026-11-25.
+Phase 2: document intelligence (plan weeks 5-8); Phase 3 (Track C) is finished with task 3.8, tag `v0.3` to be created by Szonja after CI is green on `main`. Task blocks: `prompts/phase-2.md`, expanded 2026-12-04; tasks run in the order of its table, not in id order. Phase 1 closed with tag `v0.1` on 848a6d9 (CI green); patch release `v0.1.1` (2026-12-05) is the one to install. Phase 0 closed with tag `v0.0.1` on 2026-11-25.
 
 ## Current task
 
-3.6 Per-rule tests and the Windows note: done on `task/3.6-rule-tests` (pull request #11, merged); 3.5 is merged (pull request #8, abbffe4) and so is 3.4 (pull request #5, a4681fb); next Track C task 3.7. Phase 2: 2.1 and 2.3 are merged; 2.2 PDF ingestion is done on `task/2.2-ingestion` (pull request #12, not merged); next in Phase 2 is 2.4 (Opus). Task 5.5 (document classification) was run ahead of Phase 5 and is merged (pull request #9, ebbceca).
+3.8 Evidence package 3 (Track C): merged through pull request #16 (merge commit, 2026-12-16). Documentation only: `docs/evidence/month-3*.md`, README status section, CHANGELOG `0.3.0`, interview notes; no code, config, fixture, Snakefile or output changed (15 hashes unchanged). Tag `v0.3` is not created: Szonja runs `git tag -a v0.3` and `git push --tags` on `main` after CI is green. CI on `main` at 4ff2f78 (3.7 merged): `check` job 92 s, `pipeline` job 110 s (job start to end, from the GitHub API). `v0.2` was never tagged. Next Phase 2 task: 2.4 (Opus).
+
+3.7 Reference comparison: merged through pull request #13 (4ff2f78, 2026-12-16). CI on 6869350: `check` job 92 s (lint, type-check and test step 40 s), `pipeline` job 131 s with a warm environment cache (fixture run step 90 s); the 5-minute limit holds. Earlier `pipeline` timings were 102 s warm and 106 s cold; the 3.7 unit tests run in `check`, not in `pipeline`, and the 131 s is one run, so the difference is not explained. 3.6 is merged (pull request #11, cdcd5e1), 3.5 (pull request #8, abbffe4) and 3.4 (pull request #5, a4681fb) too; next Track C task 3.8. Phase 2: 2.1, 2.2 (pull request #12, 0396f23) and 2.3 are merged; next in Phase 2 is 2.4 (Opus). Task 5.5 (document classification) was run ahead of Phase 5 and is merged (pull request #9, ebbceca).
 
 ## Done
 
@@ -41,12 +43,14 @@ Phase 2: document intelligence (plan weeks 5-8). Task blocks: `prompts/phase-2.m
 | 2.1 Paper corpus (45 CC BY papers, pinned manifest, download script), ADR 0012; run ahead of Phase 1 closing; merged through a pull request on 2026-12-15 | 2026-12-03 | 760c3b6 | |
 | 3.5 Summary tables, provenance manifest, HTML report (Jinja), `report.yaml` environment, hashes of the new outputs (ADR 0023) | 2026-12-15 | 564d9d4 | |
 | 5.5 Document classification: TF-IDF + logistic regression against Claude Haiku 5.5 on the 45 corpus titles, 5x10 stratified cross-validation, confusion matrix, calibration, committed predictions, ADR 0024 (written as 0023, renumbered because 3.5 merged first); run ahead of Phase 5; merged through pull request #9 (ebbceca) | 2026-12-15 | 3fcbc6e | |
-| 3.6 Per-rule tests (51 unit cases, 15 workflow tests: each rule alone through Snakemake), Windows note run in a clean Ubuntu 24.04 WSL distro, ADR 0025 (WSL2 only, no container) | 2026-12-15 | 1a4eeab | |
-| 2.2 PDF ingestion: PyMuPDF (AGPL, accepted), migration 0003 `documents` and `document_pages`, 45 papers / 727 pages ingested, `docs/evaluation/ingestion.md`, ADR 0015 | 2026-12-15 | 1216cde | |
+| 3.6 Per-rule tests (51 unit cases, 15 workflow tests: each rule alone through Snakemake), Windows note run in a clean Ubuntu 24.04 WSL distro, ADR 0025 (WSL2 only, no container); merged through pull request #11 (cdcd5e1) | 2026-12-15 | 1a4eeab | |
+| 2.2 PDF ingestion: PyMuPDF (AGPL, accepted), migration 0003 `documents` and `document_pages`, 45 papers / 727 pages ingested, `docs/evaluation/ingestion.md`, ADR 0015; merged through pull request #12 (0396f23) | 2026-12-15 | 1216cde | |
+| 3.7 Reference comparison: cached VEP REST snapshot of 10,773 variants (release 116 before and after), term mapping fixed before any response was read, coverage and agreement per feature, runtime and memory, `docs/evaluation/variant-pipeline.md`, ADR 0026 (with an amendment made before the snapshot); merged through pull request #13 (4ff2f78) | 2026-12-15 | 24d3566 | |
+| 3.8 Evidence package 3: `docs/evidence/month-3.md` (built, measured with denominators, learned, limitations), demo steps, LinkedIn and CV bullet drafts, README status, CHANGELOG `0.3.0`; tag `v0.3` left to Szonja | 2026-12-16 | 785e92c | v0.3 (pending) |
 
 ## Next task
 
-Track C: 3.7 reference comparison (Sonnet). Phase 2: 2.4 paper record schema and single-paper extraction (Opus), after the 2.2 pull request (#12) is merged and the shared database is upgraded to 0003. 2.1 and 2.3 are merged. State of the branches on 2026-12-15, against `main` at 68a905e (read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
+Track C: nothing further planned in Phase 3 (3.8 done). Phase 2: 2.4 paper record schema and single-paper extraction (Opus); the shared database is to be upgraded to 0003 from `main` first. 2.1, 2.2 and 2.3 are merged. State of the branches on 2026-12-15, against `main` at 68a905e (not rechecked in 3.8; read again before relying on it; checks are from 2026-12-06, against 4edcbd6):
 
 | Branch (worktree `../lsp-task-*`) | Head | Behind / ahead | Checks after the merge |
 |---|---|---|---|
@@ -58,12 +62,15 @@ Track C: 3.7 reference comparison (Sonnet). Phase 2: 2.4 paper record schema and
 | `task/5.4-dashboard` | 5406b30 | 4 / 7 | not rechecked |
 
 - Proposed merge order (Szonja merges, each through a pull request so CI runs, with a merge commit so the recorded hashes stay valid): 3.1 and 3.2 went first, together, through pull request #2; 3.3 went through pull request #3 (merged 2026-12-14); then 2.1, then 5.1 (pull request #1; `.gitattributes` conflict with 3.2: keep both lines), then 2.3 once committed and brought up to date with `main`. Paste each `docs/handoff/*.md` into the shared files, then delete it.
-- ADR numbers: 0012 (2.1), 0013 (5.1), 0014 (2.3) on branches; 0015 is 2.2's (on its branch, task/2.2-ingestion); 0016-0018 reserved for Phase 2 (see `prompts/phase-2.md`); 0019 is 3.3's (on `main`); 0020 and 0021 are on the 5.2 and 5.3 branches; 0022 is 3.4's; 0023 is 3.5's; 0024 is 5.5's (written as 0023, renumbered because 3.5 merged first); 0025 is 3.6's (written as 0024, renumbered because the 5.5 handoff merged first); next free: 0026. Two files are numbered 0022: `0022-variant-annotation-tool.md` on `main` and `0022-kpi-dashboard.md` on `task/5.4-dashboard`; renumber the latter before it merges.
-- Migrations: 0002 is 2.3's (on `main`), 0003 is 2.2's (pull request #12); then each task takes the next number from `main`. A test fails when Alembic has more than one head. The 2.3 worktree uses its own database `lifesciences_llm` (at 0002); the 2.2 worktree uses `lifesciences_docs` (at 0003); the shared `lifesciences` is upgraded only from `main`.
+- ADR numbers: 0012 (2.1), 0013 (5.1), 0014 (2.3) on branches; 0015 is 2.2's (on `main`); 0016-0018 reserved for Phase 2 (see `prompts/phase-2.md`); 0019 is 3.3's (on `main`); 0020 and 0021 are on the 5.2 and 5.3 branches; 0022 is 3.4's; 0023 is 3.5's; 0024 is 5.5's (written as 0023, renumbered because 3.5 merged first); 0025 is 3.6's (written as 0024, renumbered because the 5.5 handoff merged first); 0026 is 3.7's; next free: 0027. Two files are numbered 0022: `0022-variant-annotation-tool.md` on `main` and `0022-kpi-dashboard.md` on `task/5.4-dashboard`; renumber the latter before it merges.
+- Migrations: 0002 is 2.3's and 0003 is 2.2's (both on `main`); then each task takes the next number from `main`. A test fails when Alembic has more than one head. The 2.3 worktree uses its own database `lifesciences_llm` (at 0002); the 2.2 worktree uses `lifesciences_docs` (at 0003); the shared `lifesciences` is upgraded only from `main`.
 - The 3.1, 3.2 and 3.3 handoff notes are in the shared files and their files are deleted.
 
 ## Open questions for Szonja
 
+- 3.8: the tag `v0.3` will not match the package version (`pyproject.toml` still 0.1.1, so `/health` says 0.1.1), because the task allowed no code change. Bump it in a small later task? `v0.2` was never tagged and Phase 2 is unfinished, so `main` at `v0.3` also holds 2.1 to 2.3 and 5.5; the CHANGELOG lists them under a separate heading. Tag `v0.2` when Phase 2 closes, or never?
+- 3.8: you record `docs/evidence/month-3.gif` yourself (steps in `docs/evidence/month-3-demo.md`; the link in `month-3.md` is broken until the file is committed) and post the LinkedIn text yourself (`month-3-linkedin.md`; it does not name Clementine because they review Track B, not this pipeline). The two CV bullets in `month-3-cv-bullets.md` are drafts for the Job Scout workspace.
+- 3.8: the interview notes for 3.5 to 3.8 sit at the end of `docs/interview-notes.md`, after Phase 0, not under the "Phase 3" heading. Move them?
 - The first upload after an API start failed in two of three observations on 2026-12-05 (`docs/evidence/month-1.md`, known limitations). Worth a task to find the cause?
 - The HTML report says "1 warnings". Fix in a later task?
 - `pyproject.toml` limits `opentelemetry-api` to below 1.46 (2026-12-05): with 1.46.0, FastAPI 0.165 raised `TypeError` on requests and CI failed. Remove the limit once a FastAPI release works with it. Branches need `main` merged in to get the fix. Tag `v0.1` does not have it; `v0.1.1` does.
@@ -77,17 +84,20 @@ Track C: 3.7 reference comparison (Sonnet). Phase 2: 2.4 paper record schema and
 - 5.5 classification: the labels are the two selection topics and the text is the title, so the result is a pipeline check and a ceiling (`docs/evaluation/classification.md`). A reader's label (about 1 to 1.5 hours) plus abstracts from 2.2 would make it informative; that would be a `v2/`.
 - ADR 0024 is marked accepted, on Szonja's approval of the design and the merge on 2026-12-15. Say if it should read proposed.
 - Phase 2 time: skim the 2.1 corpus titles; about 10 hours of labelling after 2.5; 50 questions after 2.9; judging 100 answers after 2.10.
-- `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken. Renumber when Phase 4 is planned (next free: 0026).
+- `prompts/phase-4.md` gives task 4.1 "ADR 0007", which is taken. Renumber when Phase 4 is planned (next free: 0027).
 - A semicolon-separated file fails with `MISSING_COLUMN` errors that never mention the separator (`docs/evaluation/intake-mvp.md`). Worth a future task?
 - PROJECT_PLAN.md section 19 (status tracker) is out of date.
 - A downloaded VCF whose `provenance.json` was deleted will not run by default (ADR 0023): give it with `--config input_vcf` and the manifest says no record was read. Acceptable, or should a missing record be a warning?
 - ADR 0009 and 0010 are "proposed": accept them, or say what to change.
 - Should one run with `--verify-parent-md5` (streams the 425 MB chr22 file, saves nothing) be recorded before Phase 3 closes? It has not been run.
-- Ensembl release drift (ADR 0022): VEP REST serves only the current release (116 on 2026-12-15). If 117 appears before task 3.7 takes its VEP snapshot, move the pins to 117 (new config version and hashes) or record the mismatch. Take the 3.7 snapshot soon?
-- ADR 0022 is marked accepted, on Szonja's approval of the design on 2026-12-15. Say if it should read proposed.
+- Ensembl release drift (ADR 0022): settled for 3.7. The snapshot was taken on 2026-12-15 on release 116, read before and after (manifest). If 117 appears later, the committed snapshot and the pins both still describe 116; moving the pipeline to 117 would need a new snapshot, new pins, new `config_version` and hashes.
+- ADR 0022 is marked accepted, on Szonja's approval of the design on 2026-12-15. Say if it should read proposed. Task 3.7 added an erratum to it (BCSQ entries are not all per transcript).
+- 3.7: ADR 0026 is marked accepted on your approval of the design. Its amendment 1 changed the unit of comparison (csq prints `intron` and `non_coding` with gene and biotype and no transcript) and was written before any VEP request was sent. Say if it should read proposed.
+- 3.7 results to decide about: (a) the term mapping is a judgement and three rows carry most of the disagreement (csq `non_coding` against VEP `intron`, and the newer VEP splice terms mapped to `splice_region`). A second mapping could be run as a sensitivity analysis and reported next to the first, never in its place. Want that? (b) Two causes are not established: the two genes without a symbol that only csq annotates (801 features), and the biotypes (`protein_coding_CDS_not_defined`, `TEC`) that csq never writes. Reading csq's source or the GFF3 attributes would answer both; a small task?
+- 3.7 and the older text: `PROJECT_PLAN.md` 7.4 says "agreement with Ensembl's published consequences"; the page says VEP REST release 116 and calls the result agreement between two tools, not accuracy. Change the plan's wording?
 - The existing WSL distro `Ubuntu` still runs as root. `windows-wsl2.md` was run as a normal user in a throwaway distro (removed afterwards), so the route works for both. Switch this machine to a normal user, or leave it? It would need its own Miniforge.
 - Plan 7.1 says Track C is "containerised"; the pipeline uses per-rule conda environments and ADR 0025 says no container route is supported. Change the plan's wording, or schedule a container task later?
-- Every earlier WSL timing here (3.3 to 3.5) was taken with the repository on `/mnt/c`: one fixture run took 738 s there and 65 s from a clone in the WSL file system (2026-12-15, one run each, environments built). Move the working copy for pipeline runs into Ubuntu?
+- Every earlier WSL timing here (3.3 to 3.5) was taken with the repository on `/mnt/c`: one fixture run took 738 s there and 65 s from a clone in the WSL file system (2026-12-15, one run each, environments built). Task 3.7 ran everything from a clone at `/root/lsp-3.7` in the Ubuntu distro (fixture 12 to 14 s, full region 56 to 59 s, 5 and 3 repeats): move the working copy for pipeline runs into Ubuntu for good?
 - Editing the Ubuntu clone from Windows tools (VS Code's WSL extension) was not checked; the note says so.
 
 - PyMuPDF is AGPL-3.0 (accepted by Szonja on 2026-12-15 for this public repository, ADR 0015). The repository has no LICENSE file: decide on one, with the AGPL dependency in mind?
@@ -125,6 +135,10 @@ Default model Sonnet 5.5. Record here when a task needed Opus 5.5 and why.
 - 3.4 in WSL2 on 2026-12-15: reference download 67 s (data/raw/reference/ensembl-116, 14 MB); one fixture run 243 s including building the annotate_variants environment.
 - 3.5 ran on Sonnet 5.5 as the task table says.
 - 3.6 ran on Sonnet 5.5 as the task table says.
+- 3.7 ran on Sonnet 5.5 as the task table says.
+- 3.8 ran on Sonnet 5.5 as the task table says. Local checks on 2026-12-16 (Windows, worktree `../lsp-task-3.8`): ruff clean, mypy strict no issues in 125 files, pytest 780 passed, 126 skipped (database tests: no `DATABASE_URL` in the worktree; Snakemake tests: WSL only), 303.7 s. CI on pull request #16 (commit 4f4b716): `check` job 127 s (lint, type-check and test step 50 s), `pipeline` job 107 s (fixture run and tests step 71 s); the 5-minute limit holds.
+
+- 3.7 in WSL2 (clone at /root/lsp-3.7 in the existing Ubuntu distro, user root, 2026-12-15): first full-region run 167 s wall (largest process 88,796 kB), then 5 fixture and 3 full-region repeats in `evaluation/variant_pipeline/v1/runtime.tsv`; the VEP fetch took 53 requests in 18 minutes (about 13 s each, the server's time) after a one-request trial. The 15 hashes were checked identical on a fixture run from the branch.
 - 3.6 in WSL2 (clean Ubuntu 24.04 distro, normal user, 2026-12-15): Miniforge 126 s, Snakemake environment 298 s, first fixture run including rule environments 827 s, `tests/workflow/test_variant_pipeline.py` 33 passed in 570 s, `tests/unit/test_variant_*.py` 310 passed in 14 s. The 15 new workflow tests take about 115 s on this machine (5 to 16 s each, measured with `--durations`); CI time: next line.
 - 3.5 in WSL2 on 2026-12-15: fixture run 256 s including building the new `report` environment; `tests/workflow/test_variant_pipeline.py` 18 passed in 407 s (165 s in an earlier run, the machine is uneven).
 - This machine's time zone is UTC+8 (W. Australia Standard Time); provenance times are UTC.

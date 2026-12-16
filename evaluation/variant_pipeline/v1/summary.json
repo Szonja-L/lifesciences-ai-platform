@@ -1,0 +1,817 @@
+{
+  "schema_version": 2,
+  "note": "Research and educational use only. Agreement between two tools on one Ensembl release is not evidence that either is right. Consequences are predictions from gene models, not clinical interpretations.",
+  "inputs": {
+    "annotated_vcf_content_sha256": "20e6b9de1e7ceed9da23d53f5aee355b1cc3604c6db373ae51e7107be04691ef",
+    "snapshot_manifest_sha256": "0ec0dd3f4ff579c491c639d40c9637cc630077cee4d1ff69b75da977e6ce9a18",
+    "snapshot_variants_sha256": "f78dd5125517a751af505ba120879583bfeac2c71c761adf99572bd53bcac292",
+    "term_mapping_sha256": "0c8310e20b53ddb216cbb6055e2eb0ea2c2657de19c1ef5a3fc4d9efff772137",
+    "ensembl_release_before": 116,
+    "ensembl_release_after": 116
+  },
+  "vep_rejected_variants": [],
+  "all": {
+    "variants": 10773,
+    "vep_answered": 10773,
+    "vep_no_answer": 0,
+    "coverage": {
+      "denominator": 10773,
+      "denominator_of_the_four_way_split": 10773,
+      "csq_any_consequence": {
+        "n": 9166,
+        "of": 10773,
+        "fraction": 0.8508
+      },
+      "csq_mapped_consequence": {
+        "n": 9166,
+        "of": 10773,
+        "fraction": 0.8508
+      },
+      "vep_any_consequence": {
+        "n": 10773,
+        "of": 10773,
+        "fraction": 1.0
+      },
+      "vep_mapped_consequence": {
+        "n": 9118,
+        "of": 10773,
+        "fraction": 0.8464
+      },
+      "both_mapped": {
+        "n": 9118,
+        "of": 10773,
+        "fraction": 0.8464
+      },
+      "only_csq_mapped": {
+        "n": 48,
+        "of": 10773,
+        "fraction": 0.0045
+      },
+      "only_vep_mapped": {
+        "n": 0,
+        "of": 10773,
+        "fraction": 0.0
+      },
+      "neither_mapped": {
+        "n": 1607,
+        "of": 10773,
+        "fraction": 0.1492
+      },
+      "neither_mapped_but_vep_names_a_gap_or_modifier_term": {
+        "n": 1607,
+        "of": 1607,
+        "fraction": 1.0
+      },
+      "variants_with_csq_own_intergenic_term": 0
+    },
+    "gap_terms_not_producible_by_csq": {
+      "TFBS_ablation": {
+        "variants": 1,
+        "entries": 2
+      },
+      "TF_binding_site_variant": {
+        "variants": 65,
+        "entries": 80
+      },
+      "downstream_gene_variant": {
+        "variants": 5863,
+        "entries": 29972
+      },
+      "intergenic_variant": {
+        "variants": 441,
+        "entries": 441
+      },
+      "regulatory_region_variant": {
+        "variants": 1359,
+        "entries": 1365
+      },
+      "upstream_gene_variant": {
+        "variants": 5017,
+        "entries": 22320
+      }
+    },
+    "transcript_property_terms_set_aside": {
+      "csq:NMD_transcript": 2491,
+      "vep:NMD_transcript_variant": 18902,
+      "vep:non_coding_transcript_variant": 16265
+    },
+    "unknown_terms": {},
+    "agreement": {
+      "transcript": {
+        "features_where_both_report_a_mapped_term": 9365,
+        "agree": {
+          "n": 9364,
+          "of": 9365,
+          "fraction": 0.9999
+        },
+        "vep_superset": {
+          "n": 0,
+          "of": 9365,
+          "fraction": 0.0
+        },
+        "csq_superset": {
+          "n": 1,
+          "of": 9365,
+          "fraction": 0.0001
+        },
+        "different": {
+          "n": 0,
+          "of": 9365,
+          "fraction": 0.0
+        },
+        "features_reported_by_either": 10011,
+        "reported_by_both": {
+          "n": 9365,
+          "of": 10011,
+          "fraction": 0.9355
+        },
+        "only_vep": {
+          "n": 410,
+          "of": 10011,
+          "fraction": 0.041
+        },
+        "only_csq": {
+          "n": 236,
+          "of": 10011,
+          "fraction": 0.0236
+        }
+      },
+      "gene_biotype": {
+        "features_where_both_report_a_mapped_term": 14746,
+        "agree": {
+          "n": 10464,
+          "of": 14746,
+          "fraction": 0.7096
+        },
+        "vep_superset": {
+          "n": 119,
+          "of": 14746,
+          "fraction": 0.0081
+        },
+        "csq_superset": {
+          "n": 0,
+          "of": 14746,
+          "fraction": 0.0
+        },
+        "different": {
+          "n": 4163,
+          "of": 14746,
+          "fraction": 0.2823
+        },
+        "features_reported_by_either": 18746,
+        "reported_by_both": {
+          "n": 14746,
+          "of": 18746,
+          "fraction": 0.7866
+        },
+        "only_vep": {
+          "n": 3435,
+          "of": 18746,
+          "fraction": 0.1832
+        },
+        "only_csq": {
+          "n": 565,
+          "of": 18746,
+          "fraction": 0.0301
+        }
+      },
+      "all_features": {
+        "features_where_both_report_a_mapped_term": 24111,
+        "agree": {
+          "n": 19828,
+          "of": 24111,
+          "fraction": 0.8224
+        },
+        "vep_superset": {
+          "n": 119,
+          "of": 24111,
+          "fraction": 0.0049
+        },
+        "csq_superset": {
+          "n": 1,
+          "of": 24111,
+          "fraction": 0.0
+        },
+        "different": {
+          "n": 4163,
+          "of": 24111,
+          "fraction": 0.1727
+        },
+        "features_reported_by_either": 28757,
+        "reported_by_both": {
+          "n": 24111,
+          "of": 28757,
+          "fraction": 0.8384
+        },
+        "only_vep": {
+          "n": 3845,
+          "of": 28757,
+          "fraction": 0.1337
+        },
+        "only_csq": {
+          "n": 801,
+          "of": 28757,
+          "fraction": 0.0279
+        }
+      }
+    },
+    "variant_level": {
+      "denominator_either_tool_gives_a_mapped_term": 9166,
+      "agree": {
+        "n": 4110,
+        "of": 9166,
+        "fraction": 0.4484
+      },
+      "disagree": {
+        "n": 5056,
+        "of": 9166,
+        "fraction": 0.5516
+      }
+    },
+    "collapsed": {
+      "csq_transcript_features_with_several_entries_or_terms": 86,
+      "vep_gene_biotype_features_with_several_entries": 12211
+    },
+    "patterns": {
+      "gene_biotype/different": {
+        "total": 4163,
+        "most_common": [
+          {
+            "csq": "non_coding",
+            "vep": "intron",
+            "features": 4163
+          }
+        ]
+      },
+      "gene_biotype/only_csq": {
+        "total": 565,
+        "most_common": [
+          {
+            "csq": "intron",
+            "vep": "(none)",
+            "features": 565
+          }
+        ]
+      },
+      "gene_biotype/only_vep": {
+        "total": 3435,
+        "most_common": [
+          {
+            "csq": "(none)",
+            "vep": "intron",
+            "features": 2994
+          },
+          {
+            "csq": "(none)",
+            "vep": "non_coding",
+            "features": 407
+          },
+          {
+            "csq": "(none)",
+            "vep": "intron+non_coding",
+            "features": 34
+          }
+        ]
+      },
+      "gene_biotype/vep_superset": {
+        "total": 119,
+        "most_common": [
+          {
+            "csq": "non_coding",
+            "vep": "intron+non_coding",
+            "features": 119
+          }
+        ]
+      },
+      "transcript/csq_superset": {
+        "total": 1,
+        "most_common": [
+          {
+            "csq": "frameshift+stop_retained",
+            "vep": "stop_retained",
+            "features": 1
+          }
+        ]
+      },
+      "transcript/only_csq": {
+        "total": 236,
+        "most_common": [
+          {
+            "csq": "3_prime_utr",
+            "vep": "(none)",
+            "features": 131
+          },
+          {
+            "csq": "missense",
+            "vep": "(none)",
+            "features": 53
+          },
+          {
+            "csq": "synonymous",
+            "vep": "(none)",
+            "features": 37
+          },
+          {
+            "csq": "splice_region",
+            "vep": "(none)",
+            "features": 8
+          },
+          {
+            "csq": "3_prime_utr+splice_region",
+            "vep": "(none)",
+            "features": 4
+          },
+          {
+            "csq": "frameshift",
+            "vep": "(none)",
+            "features": 1
+          },
+          {
+            "csq": "splice_region+synonymous",
+            "vep": "(none)",
+            "features": 1
+          },
+          {
+            "csq": "stop_lost",
+            "vep": "(none)",
+            "features": 1
+          }
+        ]
+      },
+      "transcript/only_vep": {
+        "total": 410,
+        "most_common": [
+          {
+            "csq": "(none)",
+            "vep": "splice_region",
+            "features": 408
+          },
+          {
+            "csq": "(none)",
+            "vep": "splice_acceptor",
+            "features": 2
+          }
+        ]
+      }
+    },
+    "breakdown": {
+      "gene_biotype/different": {
+        "biotype": {
+          "lncRNA": 2588,
+          "retained_intron": 1569,
+          "processed_pseudogene": 6
+        },
+        "gene": {
+          "HORMAD2-AS1": 1280,
+          "SEC14L2": 509,
+          "ENSG00000225676": 466,
+          "ENSG00000307561": 334,
+          "SF3A1": 314,
+          "ENSG00000181123": 305
+        },
+        "vep_terms_raw": {
+          "intron_variant": 4163
+        }
+      },
+      "gene_biotype/only_csq": {
+        "biotype": {
+          "NMD": 404,
+          "protein_coding": 161
+        },
+        "gene": {
+          "ENSG00000249590": 323,
+          "ENSG00000248751": 242
+        },
+        "vep_terms_raw": {
+          "(none)": 565
+        }
+      },
+      "gene_biotype/only_vep": {
+        "biotype": {
+          "protein_coding": 1138,
+          "protein_coding_CDS_not_defined": 994,
+          "NMD": 506,
+          "retained_intron": 466,
+          "lncRNA": 297,
+          "TEC": 34
+        },
+        "gene": {
+          "SEC14L2": 920,
+          "TBC1D10A": 795,
+          "CCDC157": 614,
+          "RNF215": 192,
+          "HORMAD2-AS1": 185,
+          "CASTOR1": 164
+        },
+        "vep_terms_raw": {
+          "intron_variant": 2994,
+          "non_coding_transcript_exon_variant": 407,
+          "intron_variant+non_coding_transcript_exon_variant": 34
+        }
+      },
+      "gene_biotype/vep_superset": {
+        "biotype": {
+          "lncRNA": 91,
+          "retained_intron": 28
+        },
+        "gene": {
+          "ENSG00000181123": 42,
+          "ENSG00000307561": 24,
+          "SF3A1": 10,
+          "RNF215": 9,
+          "LIF-AS1": 8,
+          "ENSG00000225676": 7
+        },
+        "vep_terms_raw": {
+          "intron_variant+non_coding_transcript_exon_variant": 119
+        }
+      },
+      "transcript/csq_superset": {
+        "biotype": {
+          "protein_coding": 1
+        },
+        "gene": {
+          "MTFP1": 1
+        },
+        "vep_terms_raw": {
+          "stop_retained_variant": 1
+        }
+      },
+      "transcript/only_csq": {
+        "biotype": {
+          "NMD": 155,
+          "protein_coding": 81
+        },
+        "gene": {
+          "ENSG00000248751": 170,
+          "ENSG00000249590": 66
+        },
+        "vep_terms_raw": {
+          "(none)": 236
+        }
+      },
+      "transcript/only_vep": {
+        "biotype": {
+          "protein_coding": 202,
+          "nonsense_mediated_decay": 119,
+          "retained_intron": 43,
+          "lncRNA": 32,
+          "protein_coding_CDS_not_defined": 12,
+          "processed_pseudogene": 2
+        },
+        "gene": {
+          "CASTOR1": 104,
+          "CCDC157": 62,
+          "MTMR3": 56,
+          "SEC14L4": 39,
+          "TBC1D10A": 28,
+          "SEC14L2": 20
+        },
+        "vep_terms_raw": {
+          "splice_polypyrimidine_tract_variant": 369,
+          "splice_region_variant": 20,
+          "splice_polypyrimidine_tract_variant+splice_region_variant": 12,
+          "splice_donor_region_variant": 5,
+          "splice_acceptor_variant": 2,
+          "splice_donor_5th_base_variant": 2
+        }
+      }
+    }
+  },
+  "fixture_window": {
+    "fixture_records_without_svtype": 277,
+    "found_in_the_comparison_set": 277,
+    "variants": 277,
+    "vep_answered": 277,
+    "vep_no_answer": 0,
+    "coverage": {
+      "denominator": 277,
+      "denominator_of_the_four_way_split": 277,
+      "csq_any_consequence": {
+        "n": 263,
+        "of": 277,
+        "fraction": 0.9495
+      },
+      "csq_mapped_consequence": {
+        "n": 263,
+        "of": 277,
+        "fraction": 0.9495
+      },
+      "vep_any_consequence": {
+        "n": 277,
+        "of": 277,
+        "fraction": 1.0
+      },
+      "vep_mapped_consequence": {
+        "n": 263,
+        "of": 277,
+        "fraction": 0.9495
+      },
+      "both_mapped": {
+        "n": 263,
+        "of": 277,
+        "fraction": 0.9495
+      },
+      "only_csq_mapped": {
+        "n": 0,
+        "of": 277,
+        "fraction": 0.0
+      },
+      "only_vep_mapped": {
+        "n": 0,
+        "of": 277,
+        "fraction": 0.0
+      },
+      "neither_mapped": {
+        "n": 14,
+        "of": 277,
+        "fraction": 0.0505
+      },
+      "neither_mapped_but_vep_names_a_gap_or_modifier_term": {
+        "n": 14,
+        "of": 14,
+        "fraction": 1.0
+      },
+      "variants_with_csq_own_intergenic_term": 0
+    },
+    "gap_terms_not_producible_by_csq": {
+      "TF_binding_site_variant": {
+        "variants": 2,
+        "entries": 2
+      },
+      "downstream_gene_variant": {
+        "variants": 149,
+        "entries": 718
+      },
+      "regulatory_region_variant": {
+        "variants": 32,
+        "entries": 32
+      },
+      "upstream_gene_variant": {
+        "variants": 205,
+        "entries": 1268
+      }
+    },
+    "transcript_property_terms_set_aside": {
+      "csq:NMD_transcript": 78,
+      "vep:NMD_transcript_variant": 1045,
+      "vep:non_coding_transcript_variant": 231
+    },
+    "unknown_terms": {},
+    "agreement": {
+      "transcript": {
+        "features_where_both_report_a_mapped_term": 223,
+        "agree": {
+          "n": 223,
+          "of": 223,
+          "fraction": 1.0
+        },
+        "vep_superset": {
+          "n": 0,
+          "of": 223,
+          "fraction": 0.0
+        },
+        "csq_superset": {
+          "n": 0,
+          "of": 223,
+          "fraction": 0.0
+        },
+        "different": {
+          "n": 0,
+          "of": 223,
+          "fraction": 0.0
+        },
+        "features_reported_by_either": 242,
+        "reported_by_both": {
+          "n": 223,
+          "of": 242,
+          "fraction": 0.9215
+        },
+        "only_vep": {
+          "n": 19,
+          "of": 242,
+          "fraction": 0.0785
+        },
+        "only_csq": {
+          "n": 0,
+          "of": 242,
+          "fraction": 0.0
+        }
+      },
+      "gene_biotype": {
+        "features_where_both_report_a_mapped_term": 482,
+        "agree": {
+          "n": 370,
+          "of": 482,
+          "fraction": 0.7676
+        },
+        "vep_superset": {
+          "n": 4,
+          "of": 482,
+          "fraction": 0.0083
+        },
+        "csq_superset": {
+          "n": 0,
+          "of": 482,
+          "fraction": 0.0
+        },
+        "different": {
+          "n": 108,
+          "of": 482,
+          "fraction": 0.2241
+        },
+        "features_reported_by_either": 679,
+        "reported_by_both": {
+          "n": 482,
+          "of": 679,
+          "fraction": 0.7099
+        },
+        "only_vep": {
+          "n": 197,
+          "of": 679,
+          "fraction": 0.2901
+        },
+        "only_csq": {
+          "n": 0,
+          "of": 679,
+          "fraction": 0.0
+        }
+      },
+      "all_features": {
+        "features_where_both_report_a_mapped_term": 705,
+        "agree": {
+          "n": 593,
+          "of": 705,
+          "fraction": 0.8411
+        },
+        "vep_superset": {
+          "n": 4,
+          "of": 705,
+          "fraction": 0.0057
+        },
+        "csq_superset": {
+          "n": 0,
+          "of": 705,
+          "fraction": 0.0
+        },
+        "different": {
+          "n": 108,
+          "of": 705,
+          "fraction": 0.1532
+        },
+        "features_reported_by_either": 921,
+        "reported_by_both": {
+          "n": 705,
+          "of": 921,
+          "fraction": 0.7655
+        },
+        "only_vep": {
+          "n": 216,
+          "of": 921,
+          "fraction": 0.2345
+        },
+        "only_csq": {
+          "n": 0,
+          "of": 921,
+          "fraction": 0.0
+        }
+      }
+    },
+    "variant_level": {
+      "denominator_either_tool_gives_a_mapped_term": 263,
+      "agree": {
+        "n": 105,
+        "of": 263,
+        "fraction": 0.3992
+      },
+      "disagree": {
+        "n": 158,
+        "of": 263,
+        "fraction": 0.6008
+      }
+    },
+    "collapsed": {
+      "vep_gene_biotype_features_with_several_entries": 452
+    },
+    "patterns": {
+      "gene_biotype/different": {
+        "total": 108,
+        "most_common": [
+          {
+            "csq": "non_coding",
+            "vep": "intron",
+            "features": 108
+          }
+        ]
+      },
+      "gene_biotype/only_vep": {
+        "total": 197,
+        "most_common": [
+          {
+            "csq": "(none)",
+            "vep": "intron",
+            "features": 179
+          },
+          {
+            "csq": "(none)",
+            "vep": "non_coding",
+            "features": 15
+          },
+          {
+            "csq": "(none)",
+            "vep": "intron+non_coding",
+            "features": 3
+          }
+        ]
+      },
+      "gene_biotype/vep_superset": {
+        "total": 4,
+        "most_common": [
+          {
+            "csq": "non_coding",
+            "vep": "intron+non_coding",
+            "features": 4
+          }
+        ]
+      },
+      "transcript/only_vep": {
+        "total": 19,
+        "most_common": [
+          {
+            "csq": "(none)",
+            "vep": "splice_region",
+            "features": 19
+          }
+        ]
+      }
+    },
+    "breakdown": {
+      "gene_biotype/different": {
+        "biotype": {
+          "retained_intron": 108
+        },
+        "gene": {
+          "CCDC157": 41,
+          "SF3A1": 38,
+          "RNF215": 20,
+          "SEC14L2": 9
+        },
+        "vep_terms_raw": {
+          "intron_variant": 108
+        }
+      },
+      "gene_biotype/only_vep": {
+        "biotype": {
+          "protein_coding_CDS_not_defined": 56,
+          "protein_coding": 53,
+          "NMD": 44,
+          "retained_intron": 44
+        },
+        "gene": {
+          "CCDC157": 96,
+          "TBC1D10A": 49,
+          "RNF215": 25,
+          "SEC14L2": 24,
+          "SF3A1": 3
+        },
+        "vep_terms_raw": {
+          "intron_variant": 179,
+          "non_coding_transcript_exon_variant": 15,
+          "intron_variant+non_coding_transcript_exon_variant": 3
+        }
+      },
+      "gene_biotype/vep_superset": {
+        "biotype": {
+          "retained_intron": 4
+        },
+        "gene": {
+          "RNF215": 2,
+          "SF3A1": 2
+        },
+        "vep_terms_raw": {
+          "intron_variant+non_coding_transcript_exon_variant": 4
+        }
+      },
+      "transcript/only_vep": {
+        "biotype": {
+          "protein_coding": 9,
+          "nonsense_mediated_decay": 7,
+          "retained_intron": 3
+        },
+        "gene": {
+          "CCDC157": 17,
+          "TBC1D10A": 2
+        },
+        "vep_terms_raw": {
+          "splice_polypyrimidine_tract_variant": 18,
+          "splice_polypyrimidine_tract_variant+splice_region_variant": 1
+        }
+      }
+    }
+  },
+  "fixture_run_consistency": {
+    "keys": 277,
+    "present_in_both_runs": 277,
+    "identical_consequences": 277
+  }
+}

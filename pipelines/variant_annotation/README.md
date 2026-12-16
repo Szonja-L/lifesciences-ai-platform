@@ -31,6 +31,10 @@ Consequences are predictions from gene models, not clinical interpretations.
 | `workflow/scripts/download_region.py` | Command-line download of one region |
 | `workflow/scripts/download_reference.py` | Command-line download of the Ensembl FASTA and GFF3 |
 | `workflow/scripts/make_reference_fixture.py` | Cuts the small reference that CI uses |
+| `workflow/scripts/vep_snapshot.py` | Cached, resumable VEP REST snapshot of the comparison set (task 3.7; not a rule) |
+| `workflow/scripts/consequence_mapping.py` | The frozen mapping between VEP and csq terms |
+| `workflow/scripts/compare_consequences.py` | Coverage and agreement of csq against the snapshot |
+| `workflow/scripts/measure_runtime.py` | Runtime and memory of whole runs, repeated |
 
 Downloaded data goes below `data/raw/`, which git ignores. A tiny committed cut of it
 is in [tests/fixtures/variants/](../../tests/fixtures/variants/).
@@ -143,8 +147,11 @@ Records equal to a bound stay.
 
 `bcftools csq --local-csq --samples -`: each record on its own, genotypes ignored, which is
 how Ensembl VEP predicts. Each affected transcript adds one `INFO/BCSQ` entry,
-`consequence|gene|transcript|biotype|strand|amino_acid_change|dna_change`. Records outside
-every transcript get none. On the fixture, 263 of the 277 kept records get a consequence,
+`consequence|gene|transcript|biotype|strand|amino_acid_change|dna_change`, except that
+`intron` and `non_coding` come once per gene and biotype with the transcript and the later
+fields empty (`intron|MTMR3||protein_coding`), and that entries on transcripts of biotype
+`NMD` carry `&NMD_transcript` (found in task 3.7, [ADR 0026](../../docs/decisions/0026-reference-comparison.md)).
+Records outside every transcript get none. On the fixture, 263 of the 277 kept records get a consequence,
 in 5 genes.
 
 - The VCF says `chr22`, Ensembl `22`; `--unify-chr-names chr,-,-` handles that.
@@ -186,6 +193,37 @@ python pipelines/variant_annotation/workflow/scripts/output_hashes.py \
   pipelines/variant_annotation/results/chr22_30300000_30399999.7samples \
   > tests/fixtures/variants/expected_outputs.sha256
 ```
+
+## Reference comparison (task 3.7)
+
+None of this is a rule: it runs after the pipeline, on its outputs, and changes no output hash. The
+method, the term mapping and the counting rules are in
+[ADR 0026](../../docs/decisions/0026-reference-comparison.md); the results are on
+[the evaluation page](../../docs/evaluation/variant-pipeline.md). From a full-region run (the
+Snakemake environment on PATH, as above):
+
+```bash
+RESULTS=pipelines/variant_annotation/results/chr22_30000000_30500000
+
+# 1. The only network use: 54 POSTs of at most 200 variants (CHROM, POS, REF, ALT only).
+#    Resumable; a finished snapshot makes no request. Stops if Ensembl is not on release 116.
+python pipelines/variant_annotation/workflow/scripts/vep_snapshot.py \
+  --vcf $RESULTS/filtered/filtered.vcf.gz --out evaluation/variant_pipeline/v1/vep_snapshot
+
+# 2. The comparison, from the snapshot and the annotated VCF (no network).
+python pipelines/variant_annotation/workflow/scripts/compare_consequences.py \
+  --annotated $RESULTS/annotated/annotated.vcf.gz \
+  --snapshot evaluation/variant_pipeline/v1/vep_snapshot --out evaluation/variant_pipeline/v1 \
+  --fixture-vcf tests/fixtures/variants/chr22_30300000_30399999.7samples.vcf
+
+# 3. Runtime and memory, in the Linux file system, rule environments already built.
+python pipelines/variant_annotation/workflow/scripts/measure_runtime.py \
+  --case fixture --repeats 5 --out evaluation/variant_pipeline/v1/runtime.tsv
+python pipelines/variant_annotation/workflow/scripts/measure_runtime.py \
+  --case full --repeats 3 --out evaluation/variant_pipeline/v1/runtime.tsv
+```
+
+The snapshot is committed, so step 2 and the tests need no network.
 
 ## Input
 

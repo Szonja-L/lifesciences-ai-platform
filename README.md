@@ -14,23 +14,32 @@ The full plan and roadmap are in [PROJECT_PLAN.md](PROJECT_PLAN.md). The running
 
 ## Status
 
-Version 0.1.1: the Track A submission-intake MVP, the first month of the plan, plus the first input step of Track C (below). Track B is not part of this version, and Track C has no analysis yet. Use `v0.1.1` rather than `v0.1`: a fresh install of `v0.1` picks up a newer dependency release that breaks API requests (see [CHANGELOG.md](CHANGELOG.md)).
+Release `v0.3` (2026-12-16): the Track C variant QC and annotation pipeline, on top of the Track A submission-intake MVP of `v0.1.1`. The Python package is still version 0.1.1, because this release changed no code. A fresh install of `v0.1` breaks API requests (see [CHANGELOG.md](CHANGELOG.md)); use `v0.1.1` or later. Track B (documents) has its first three building blocks but no extraction, search or answers yet, and there is no `v0.2` tag.
 
 **What works now**
 
-- Upload a sample manifest (CSV) with four metadata fields, through the API or a one-page screen.
-- The file is checked against a versioned rule set. Each issue has a severity, a stable code, a message and, where it applies, a line number and column.
-- The submission, its SHA-256 hash and its issues are stored in PostgreSQL. Uploading the same bytes again is refused.
-- A validation report can be downloaded from the screen as CSV or HTML.
-- CI runs lint, type checks and tests against a PostgreSQL service container.
+- **Track C, a Snakemake pipeline on public 1000 Genomes genotypes** (GRCh38, chr22:30,000,000-30,500,000, 3,202 samples). It validates the VCF and the sample table, collects `bcftools stats` before and after filtering, filters from a versioned config, predicts consequences with `bcftools csq` against Ensembl release 116, and writes four summary tables, a provenance manifest and a self-contained HTML report. One conda environment per rule.
+- **CI runs a committed 282-record, 7-sample extract** through all nine rules and compares 15 output hashes.
+- **A reference comparison** of `bcftools csq` against Ensembl VEP REST (release 116) on 10,773 variants, with coverage, agreement per feature, runtime and memory: [docs/evaluation/variant-pipeline.md](docs/evaluation/variant-pipeline.md). It measures agreement between two tools, not correctness. Research and educational use only; nothing here is clinical decision support.
+- **Track A, upload a sample manifest (CSV)** through the API or a one-page screen. It is checked against a versioned rule set, stored in PostgreSQL with its SHA-256 hash and issues, and a validation report can be downloaded as CSV or HTML. It runs locally only and has no authentication. Limits: [docs/evaluation/intake-mvp.md](docs/evaluation/intake-mvp.md).
+- **Track B so far:** a pinned corpus of 45 open-access papers, an LLM client with a response cache, cost log and monthly budget cap, and page-by-page PDF ingestion. Nothing reads the papers yet.
 
-It runs locally only and has no authentication. Other limits are listed in [docs/evaluation/intake-mvp.md](docs/evaluation/intake-mvp.md).
+**How to run the pipeline.** Snakemake and the bioinformatics tools are Linux-only, so on Windows 11 the one supported route is WSL2 ([windows-wsl2.md](pipelines/variant_annotation/windows-wsl2.md), [ADR 0025](docs/decisions/0025-windows-route-wsl2-only.md)). Clone the repository inside Ubuntu, not below `/mnt/c/`; one fixture run took 738 s from `/mnt/c/` and 65 s from a clone in the Linux file system (one run each, on 2026-12-15). With the Snakemake environment active, from the repository root:
 
-**How to run it:** [set up](#running-locally), start the [database](#database), the [API](#starting-the-api) and the [screen](#the-screen).
+```bash
+snakemake --snakefile pipelines/variant_annotation/workflow/Snakefile \
+  --directory pipelines/variant_annotation --sdm conda --cores 2 \
+  --config input_vcf=tests/fixtures/variants/chr22_30300000_30399999.7samples.vcf \
+           sample_table=tests/fixtures/variants/7samples_ped_population.txt \
+           reference_fasta=tests/fixtures/variants/reference/Homo_sapiens.GRCh38.dna.chromosome.22.fixture.fa.gz \
+           reference_gff=tests/fixtures/variants/reference/Homo_sapiens.GRCh38.116.chromosome.22.fixture.gff3
+```
 
-**Track C since 0.1.1:** the input download (task 3.2, in 0.1.1) and, on `main`, a Snakemake pipeline that validates, summarises and filters the variants (task 3.3) and predicts consequences with `bcftools csq` against Ensembl release 116 (task 3.4), run on a small public-genotype fixture in CI; the report is next. See [pipelines/variant_annotation/README.md](pipelines/variant_annotation/README.md).
+Results go below `pipelines/variant_annotation/results/`; open `report/report.html`. The full region needs the downloads described in [pipelines/variant_annotation/README.md](pipelines/variant_annotation/README.md).
 
-**What is next:** Phase 2, document intelligence for Track B: a corpus of open-access papers, typed extraction with page references, search, and answers with citations, measured against hand labels. Running state: [PROGRESS.md](PROGRESS.md). Month 1 evidence: [docs/evidence/month-1.md](docs/evidence/month-1.md).
+**How to run the intake MVP:** [set up](#running-locally), start the [database](#database), the [API](#starting-the-api) and the [screen](#the-screen).
+
+**What is next:** Phase 2 continues at task 2.4 (paper record schema and typed extraction with a page reference for each field), measured against hand labels. `v0.2` is not tagged yet. Running state: [PROGRESS.md](PROGRESS.md). Evidence: [month 1](docs/evidence/month-1.md), [month 3](docs/evidence/month-3.md).
 
 ## Running locally
 
