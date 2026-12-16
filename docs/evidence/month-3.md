@@ -88,7 +88,7 @@ A feature is a transcript, or for `intron` and `non_coding` a gene and biotype, 
 | Output hashes compared in CI | 15 | [expected_outputs.sha256](../../tests/fixtures/variants/expected_outputs.sha256) |
 | Hashes changed by the evidence task | 0 (no file under `pipelines/`, `tests/`, `evaluation/` or `src/` differs from `main`) | `git diff` of this pull request |
 | CI on the merged `main` commit 4ff2f78 | both jobs green; `check` 92 s, `pipeline` 110 s (limit 300 s) | [CI run](https://github.com/Szonja-L/lifesciences-ai-platform/actions/runs/49635994255) |
-| CI on this pull request | @@PR_CI@@ | @@PR_CI_LINK@@ |
+| CI on this pull request | both jobs green on commit 4f4b716 (this branch merged with `main`); `check` 127 s, `pipeline` 107 s (limit 300 s) | [CI run](https://github.com/Szonja-L/lifesciences-ai-platform/actions/runs/49711879327) |
 | Local checks on this branch (Windows, 2026-12-16) | ruff: all checks passed, 128 files formatted; mypy strict: no issues in 125 source files; pytest: 780 passed, 0 failed, 126 skipped in 303.7 s. The skips are the database tests (`DATABASE_URL` not set in this worktree) and the Snakemake workflow tests (Snakemake is not on the Windows PATH; they run in WSL and in CI) | run in this task, no log committed |
 
 ## What was learned
