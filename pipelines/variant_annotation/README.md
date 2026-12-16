@@ -311,3 +311,5 @@ Without the last option, the extracted records are **not** checked against the
 manifest's MD5 of the parent file, and `provenance.json` says so
 (`parent_md5_verified: false`). Even with it, the check and the extraction are separate
 requests. See [ADR 0011](../../docs/decisions/0011-pipeline-config-and-download-verification.md).
+
+Run once with the option on 2026-12-16 (WSL2, 29 min): the parent file's MD5 matched the manifest and the re-extracted region had the same content SHA-256 as before.
