@@ -121,6 +121,8 @@ class CallOutcome:
     stop_reason: str | None = None
     refusal_category: str | None = None
     error_type: str | None = None
+    api_error_type: str | None = None
+    api_error_message: str | None = None
     usage: TokenUsage | None = None
 
 
@@ -140,6 +142,8 @@ def finish(
         row.stop_reason = outcome.stop_reason
         row.refusal_category = outcome.refusal_category
         row.error_type = outcome.error_type
+        row.api_error_type = outcome.api_error_type
+        row.api_error_message = outcome.api_error_message
         if outcome.usage is not None:
             row.input_tokens = outcome.usage.input_tokens
             row.output_tokens = outcome.usage.output_tokens

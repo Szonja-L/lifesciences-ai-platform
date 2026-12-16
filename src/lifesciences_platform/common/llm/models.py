@@ -81,6 +81,11 @@ class LLMCall(Base):
     stop_reason: Mapped[str | None] = mapped_column(String(64))
     refusal_category: Mapped[str | None] = mapped_column(String(64))
     error_type: Mapped[str | None] = mapped_column(String(64))  # exception class name only
+    # Anthropic's error.type and error.message from an error response (migration 0005),
+    # for example "billing_error". Text written by the API about the request, never the
+    # prompt or document; the message is cut to 300 characters.
+    api_error_type: Mapped[str | None] = mapped_column(String(64))
+    api_error_message: Mapped[str | None] = mapped_column(String(300))
     input_tokens: Mapped[int | None] = mapped_column(Integer)
     output_tokens: Mapped[int | None] = mapped_column(Integer)  # thinking included
     thinking_tokens: Mapped[int | None] = mapped_column(Integer)

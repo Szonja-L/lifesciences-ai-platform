@@ -38,6 +38,14 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 
 ## Phase 2
 
+### 2.4 Paper record schema and evidence check (2026-12-16)
+
+- Built: a Pydantic record in which every field is `found` with items (value, PDF page, verbatim quote) or an explicit `unknown`, filled by one Opus call on page-tagged text and checked in code: a quote that is not on its stated page, after collapsing whitespace, marks the item `unverified`.
+- Why: citations cannot be combined with structured outputs, and the model must not grade itself, so provenance is checked deterministically against the stored page text.
+- Trade-off: the match is strict (no Unicode or hyphen normalisation), so some correct quotes can fail; a diagnostic counts how many would pass a looser rule without changing the verdict.
+- Would break otherwise: correcting the page when the quote turns up elsewhere would hide the model's mistakes and make the verified rate meaningless.
+- Interviewer question: "100 % verified - so the extraction is perfect?" No: verified only means the quote really is on that page; some quotes supported only part of their value. Accuracy is measured separately against hand labels on 30 test papers the prompt never saw.
+
 ### 2.2 PDF ingestion with page provenance (2026-12-15)
 
 - Built: every corpus PDF stored as a `documents` row plus one `document_pages` row per page (PyMuPDF text, 727 pages from 45 papers), keyed by SHA-256 so a rerun changes nothing; refusals keep a stored reason; ADR 0015.
@@ -206,3 +214,11 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 - Would break otherwise: comparing per transcript only would have dropped 14,746 gene-level features from the denominator without saying so, and "100% agreement" would have been the headline.
 - Interviewer question: "Does 82% agreement mean csq is 82% right?" No: both tools could share one wrong gene model, the mapping is my judgement, and the window is 500 kb of one chromosome; it says how often two tools give the same label under one stated mapping.
 - Interviewer question: "Why did memory not grow with the input?" It was about 89 MB in the largest process for 282 and for 10,789 records; the tools stream, and the largest process is probably Snakemake itself, which I did not check.
+
+### 3.8 Evidence package 3, Track C (2026-12-16)
+
+- Built: the month 3 evidence page, demo steps, a LinkedIn draft and two CV bullet drafts, a README status section for the pipeline, and a 0.3.0 changelog heading; no code, config, fixture or output changed, so the 15 hashes are untouched.
+- Why: every figure on the page is copied from a file a script wrote (`tables.md`, `summary.json`, `runtime.tsv`, the CI run) and carries its denominator, so a reader can check it and I cannot drift from the data by remembering it.
+- Trade-off: `v0.3` is tagged on a `main` that also holds unfinished Phase 2 work and `v0.2` was never created; I kept the Track C claims separate in the changelog and the page instead of waiting, at the cost of a tag that does not match the package version (0.1.1).
+- Would break otherwise: the first full run of the comparison session took 167 s and is not in `runtime.tsv`; written from memory it would have become the headline runtime instead of the 56 to 59 s range of the three recorded runs.
+- Interviewer question: "You report 100% and 71% agreement for the same tools; which is it?" Both, for different units: 9,364 of 9,365 for transcript features and 10,464 of 14,746 for gene-and-biotype features, where most of the gap is two words (`non_coding`, `intron`) for the same position; neither says either tool is right.
