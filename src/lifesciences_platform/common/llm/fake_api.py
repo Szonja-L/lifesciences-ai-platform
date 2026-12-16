@@ -27,6 +27,8 @@ class FakeReply:
     thinking_tokens: int = 0
     cache_read_input_tokens: int = 0
     status: int = 200  # a non-200 status returns an API error body instead
+    error_type: str = "invalid_request_error"  # error.type in that body
+    error_message: str = "simulated error"  # error.message in that body
     connection_error: bool = False
 
 
@@ -55,7 +57,7 @@ class FakeClaudeAPI:
                 reply.status,
                 json={
                     "type": "error",
-                    "error": {"type": "invalid_request_error", "message": "simulated error"},
+                    "error": {"type": reply.error_type, "message": reply.error_message},
                 },
                 headers={"request-id": FAKE_REQUEST_ID},
             )

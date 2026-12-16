@@ -235,11 +235,18 @@ class LLMClient:
             self._finish(
                 call_id,
                 store.CallOutcome(
-                    status=LLMCallStatus.FAILED, cost_eur=kept, error_type=failure.error_type
+                    status=LLMCallStatus.FAILED,
+                    cost_eur=kept,
+                    error_type=failure.error_type,
+                    api_error_type=failure.api_error_type,
+                    api_error_message=failure.api_error_message,
                 ),
             )
+            # Anthropic's error type goes in the message (billing_error reads differently
+            # from invalid_request_error); its message stays in the log row only.
+            kind = f", {failure.api_error_type}" if failure.api_error_type else ""
             raise LLMServiceError(
-                f"The Claude API call failed: {failure.error_type}", call_id=call_id
+                f"The Claude API call failed: {failure.error_type}{kind}", call_id=call_id
             ) from None
 
         # 4. Real cost, then the stop_reason decides what happens.
