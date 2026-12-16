@@ -222,3 +222,12 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 - Trade-off: `v0.3` is tagged on a `main` that also holds unfinished Phase 2 work and `v0.2` was never created; I kept the Track C claims separate in the changelog and the page instead of waiting, at the cost of a tag that does not match the package version (0.1.1).
 - Would break otherwise: the first full run of the comparison session took 167 s and is not in `runtime.tsv`; written from memory it would have become the headline runtime instead of the 56 to 59 s range of the three recorded runs.
 - Interviewer question: "You report 100% and 71% agreement for the same tools; which is it?" Both, for different units: 9,364 of 9,365 for transcript features and 10,464 of 14,746 for gene-and-biotype features, where most of the gap is two words (`non_coding`, `intron`) for the same position; neither says either tool is right.
+
+### 5.6 Analytical question, variant burden by superpopulation (2026-12-17)
+
+- Built: a held-out test of how much of the per-sample protein-altering variant count (bcftools csq) superpopulation explains, in 3202 public 1000 Genomes samples, against the overall mean.
+- Why: "do groups differ?" is easy to overstate; R^2 on unseen families with an interval says how much, and the overall mean is the honest baseline.
+- Result: R^2 0.036 (0.010 to 0.059) for protein-altering sites, against 0.21 for any annotated site; real but small, and nothing about health or individuals.
+- Trade-off: training means are held fixed in the bootstrap, so the interval shows test-sampling spread only; with 390 to 719 training samples per group I accepted that and said so.
+- Would break otherwise: a split by sample would put parents and children on both sides and leak shared variants; the split is by family, made from metadata before any count, and a test fails if a family is on both sides.
+- Interviewer question: "Why keep the all-sites result you computed under the earlier brief?" It was defined before I saw it and run once; dropping it after seeing it would be a selection, so it is reported and labelled.

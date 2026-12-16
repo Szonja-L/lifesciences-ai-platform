@@ -1,6 +1,6 @@
 # ADR 0027: Variant burden by superpopulation, the analytical question of task 5.6
 
-- Status: proposed
+- Status: accepted (Szonja, 2026-12-17, on merging pull request #15)
 - Date: 2026-12-15
 - Task: 5.6 (run ahead of its phase, with Szonja's approval for this task only)
 
