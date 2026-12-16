@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- Paper record extraction: `PaperRecord` schema (title, authors, year, organisms, techniques, data accessions, key findings; explicit `unknown`, page and verbatim quote per value), page-tagged document text from `document_pages`, prompt `paper_record/v1`, evidence check in code that marks quotes not found on their stated page `unverified`, `paper_records` table (migration 0004), `scripts/extract_papers.py` (at most 3 named papers) and `docs/evaluation/extraction-dev-sample.md`; `llm_calls` now keeps Anthropic's error type and message for failed calls (migration 0005); ADR 0016 (task 2.4).
+
 ## [0.3.0] - 2026-12-16
 
 Track C, the variant QC and annotation pipeline (Phase 3, tag `v0.3`, evidence package 3). Tag `v0.2` was never created: Phase 2 (Track B) is not finished, so the work from Phase 2 and task 5.5 that was merged to `main` before this tag is listed separately below. The package version in `pyproject.toml` is still 0.1.1; this release changes no code, so `/health` still reports 0.1.1.

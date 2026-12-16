@@ -76,6 +76,7 @@ Only `end_turn` results that pass validation are cached.
 - the status (`reserved`, `succeeded`, `cache_hit`, `refused`, `truncated`, `context_exceeded`, `invalid_output`, `unexpected_stop`, `failed`);
 - provenance: model, prompt name/version/sha256, schema name, input sha256, cache key, max_tokens, effort;
 - `request_id`, `stop_reason`, `refusal_category` and `error_type`;
+- `api_error_type` and `api_error_message` (added by migration 0005, task 2.4, ADR 0016): Anthropic's own `error.type` and `error.message` from an error response, the message cut to 300 characters, so a billing refusal is told apart from a malformed request;
 - token counts: input, output, thinking, cache read, cache write;
 - `reserved_eur`, `cost_usd`, `eur_per_usd` and `cost_eur`.
 
