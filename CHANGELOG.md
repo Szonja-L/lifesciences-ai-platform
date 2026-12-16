@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ### Added
 
+- Variant burden analysis: protein-altering, annotated and all non-reference sites per sample in the 1000 Genomes chr22 region, superpopulation mean against overall mean on held-out families, with committed split, counts and results rebuilt by `python -m lifesciences_platform.analysis.variant_burden` (task 5.6, ADR 0027). No new dependency.
 - Paper record extraction: `PaperRecord` schema (title, authors, year, organisms, techniques, data accessions, key findings; explicit `unknown`, page and verbatim quote per value), page-tagged document text from `document_pages`, prompt `paper_record/v1`, evidence check in code that marks quotes not found on their stated page `unverified`, `paper_records` table (migration 0004), `scripts/extract_papers.py` (at most 3 named papers) and `docs/evaluation/extraction-dev-sample.md`; `llm_calls` now keeps Anthropic's error type and message for failed calls (migration 0005); ADR 0016 (task 2.4).
 
 ## [0.3.0] - 2026-12-16
