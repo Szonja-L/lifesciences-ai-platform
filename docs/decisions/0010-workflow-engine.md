@@ -1,6 +1,6 @@
 # ADR 0010: Workflow engine for Track C
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-03
 - Task: 3.1
 
