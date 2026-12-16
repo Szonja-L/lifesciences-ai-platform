@@ -49,7 +49,7 @@ Phase 2: document intelligence (plan weeks 5-8); Phase 3 (Track C) is finished w
 | 2.2 PDF ingestion: PyMuPDF (AGPL, accepted), migration 0003 `documents` and `document_pages`, 45 papers / 727 pages ingested, `docs/evaluation/ingestion.md`, ADR 0015; merged through pull request #12 (0396f23) | 2026-12-15 | 1216cde | |
 | 3.7 Reference comparison: cached VEP REST snapshot of 10,773 variants (release 116 before and after), term mapping fixed before any response was read, coverage and agreement per feature, runtime and memory, `docs/evaluation/variant-pipeline.md`, ADR 0026 (with an amendment made before the snapshot); merged through pull request #13 (4ff2f78) | 2026-12-15 | 24d3566 | |
 | 2.4 PaperRecord schema with explicit `unknown`, page-tagged extraction, evidence check in code (`v1-whitespace`), migrations 0004 `paper_records` and 0005 (`llm_calls` API error type and message), ADR 0016; 3 development papers, 100/100 items verified, 0.586796 USD; merged through pull request #18 | 2026-12-16 | 55c073a | |
-| 3.8 Evidence package 3: `docs/evidence/month-3.md` (built, measured with denominators, learned, limitations), demo steps, LinkedIn and CV bullet drafts, README status, CHANGELOG `0.3.0`; tag `v0.3` left to Szonja | 2026-12-16 | 785e92c | v0.3 (pending) |
+| 3.8 Evidence package 3: `docs/evidence/month-3.md` (built, measured with denominators, learned, limitations), demo steps, LinkedIn and CV bullet drafts, README status, CHANGELOG `0.3.0`; tag `v0.3` created and pushed on 1b8cef2 on 2026-12-16 | 2026-12-16 | 785e92c | v0.3 |
 
 ## Next task
 
@@ -92,7 +92,6 @@ Track C: nothing further planned in Phase 3 (3.8 done). Phase 2: 2.5 dev/test sp
 - A semicolon-separated file fails with `MISSING_COLUMN` errors that never mention the separator (`docs/evaluation/intake-mvp.md`). Worth a future task?
 - PROJECT_PLAN.md section 19 (status tracker) is out of date.
 - A downloaded VCF whose `provenance.json` was deleted will not run by default (ADR 0023): give it with `--config input_vcf` and the manifest says no record was read. Acceptable, or should a missing record be a warning?
-- ADR 0009 and 0010 are "proposed": accept them, or say what to change.
 - Should one run with `--verify-parent-md5` (streams the 425 MB chr22 file, saves nothing) be recorded before Phase 3 closes? It has not been run.
 - Ensembl release drift (ADR 0022): settled for 3.7. The snapshot was taken on 2026-12-15 on release 116, read before and after (manifest). If 117 appears later, the committed snapshot and the pins both still describe 116; moving the pipeline to 117 would need a new snapshot, new pins, new `config_version` and hashes.
 - ADR 0022 is marked accepted, on Szonja's approval of the design on 2026-12-15. Say if it should read proposed. Task 3.7 added an erratum to it (BCSQ entries are not all per transcript).

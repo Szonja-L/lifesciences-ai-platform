@@ -1,6 +1,6 @@
 # ADR 0009: Variant dataset for Track C
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-03
 - Task: 3.1
 
