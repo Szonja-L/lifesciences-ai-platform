@@ -1,0 +1,6 @@
+entity_type,text,which,start,end
+organism,Fictus exemplaris,all,,
+organism,Imagina minor,,,
+gene,SYN1,all,,
+technique,PacBio HiFi sequencing,,,
+technique,Hi-C scaffolding,,,

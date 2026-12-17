@@ -7,7 +7,7 @@ What will live here (plan section 5.3):
 | Subfolder (planned) | Contents | First used |
 |---|---|---|
 | `manifests/` | Synthetic batch of about 200 Track A submissions with planted, labelled errors, plus the label file saying which error sits in which cell | Month 5 (simulated baseline, plan section 8.5) |
-| `papers/` | Hand-labelled Track B papers (`labels.jsonl`) | Weeks 6-7 |
+| `papers/` | The dev/test split, the labelling guide and the hand labels of the 30 test papers (`labels.jsonl`, `entity_labels.jsonl`); [README](papers/README.md) | Task 2.5; labels weeks 6-7 |
 | `qa/` | Question and answer pairs with reference evidence for Track B | Track B evaluation |
 | `variant_pipeline/` | The Ensembl VEP snapshot and results of the Track C reference comparison ([README](variant_pipeline/README.md)) | Task 3.7 |
 

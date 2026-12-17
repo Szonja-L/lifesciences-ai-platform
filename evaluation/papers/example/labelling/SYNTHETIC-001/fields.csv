@@ -1,0 +1,13 @@
+field,status,value,page,quote
+title,found,Genome assembly of the imaginary grass Fictus exemplaris and its light-harvesting gene SYN1,1,Genome assembly of the imaginary grass Fictus exemplaris and its light-harvesting gene SYN1
+authors,found,Ada Example,1,
+authors,found,Ben Sample,1,
+authors,found,Cleo Specimen,1,
+year,found,2022,1,Published: 12 March 2022
+organisms,found,Fictus exemplaris,1,We assembled the genome of Fictus exemplaris
+techniques,found,PacBio HiFi sequencing,2,generated with PacBio HiFi sequencing
+techniques,found,Hi-C scaffolding,2,Hi-C scaffolding was done with 3D-DNA
+data_accessions,found,PRJNA000000,3,deposited under BioProject PRJNA000000
+data_accessions,found,SRR0000001-SRR0000004,2,submitted to SRA as SRR0000001-SRR0000004
+key_findings,found,SYN1 raised photosynthetic rate by 12% in transgenic lines.,1,SYN1 raised photosynthetic rate by 12% in transgenic lines.
+key_findings,found,The assembly had a contig N50 of 25 Mb.,3,The assembly had a contig N50 of 25 Mb.
