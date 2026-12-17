@@ -231,3 +231,11 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 - Trade-off: training means are held fixed in the bootstrap, so the interval shows test-sampling spread only; with 390 to 719 training samples per group I accepted that and said so.
 - Would break otherwise: a split by sample would put parents and children on both sides and leak shared variants; the split is by family, made from metadata before any count, and a test fails if a family is on both sides.
 - Interviewer question: "Why keep the all-sites result you computed under the earlier brief?" It was defined before I saw it and run once; dropping it after seeing it would be a selection, so it is reported and labelled.
+
+### 2.5 Dev/test split and label tooling (2026-12-17)
+
+- Built: a seeded split of 45 papers (30 test, 15 development, three forced), a labelling guide, CSV templates, and validators that turn hand labels into JSONL in the same shape as the model's record.
+- Why: a headline accuracy only means something if the answer key is independent of the model, checked by code, and made under written rules. The guide settles five questions the first model run raised (which year, ranges, reused accessions, comparison species, what a quote must support) before any test paper is read.
+- Trade-off: the labels reuse `PaperRecord`, so comparison needs no translation; the price is that two guide rules disagree with the v1 prompt wording, which I report as a measured wording gap rather than bending the labels.
+- Would break otherwise: ordering the split with Python's `random` could change with a Python version; ordering by `sha256(seed:pmcid)` can be redone by hand. Typed character offsets would be wrong all the time; the tool finds them from the text and only checks typed ones.
+- Q: Why force three papers into development? A: Their records were seen during prompt work, so scoring on them would reward tuning. Forcing keeps the topic counts but shrinks the random draw (12 of 45 instead of 15) and removes the longest paper from test; the README says so.
