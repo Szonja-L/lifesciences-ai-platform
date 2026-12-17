@@ -1,0 +1,41 @@
+{
+  "annotation": {
+    "annotated_vcf_decompressed_sha256": "20e6b9de1e7ceed9da23d53f5aee355b1cc3604c6db373ae51e7107be04691ef",
+    "annotation_report_sha256": "40d88b73b4848e0a2de49b58d9784f977757578bed99f593f28389009be29c3d",
+    "ensembl_release": 116,
+    "mode": "local: one record at a time, genotypes ignored",
+    "records_with_consequence": 9166,
+    "reference": {
+      "fasta": {
+        "file_name": "Homo_sapiens.GRCh38.dna.chromosome.22.fa.gz",
+        "sha256": "974f97ac8ef7ffae971b63b47608feda327403be40c27e391ee4a1a78b800df5"
+      },
+      "gff3": {
+        "file_name": "Homo_sapiens.GRCh38.116.chromosome.22.gff3.gz",
+        "sha256": "5f7d3b2dc44a4fa77c0f395be359510a00490932fbcdda667f8da26a2d42a857"
+      }
+    },
+    "tool": "bcftools csq"
+  },
+  "check": "nonref_sites from genotypes equals PSC nNonRefHom + nHets + nIndels for all 3202 samples",
+  "downloaded_vcf_sha256": "44b7d9b0fe6a71c169281c5f74bff6c0731a59b316618818fbfd7f660274f747",
+  "filtered_records": 10773,
+  "filtered_stats_sha256": "68aa6d6f3da5ab2f787fe146c50355b7588d7d1269a220166369ccdc319ed8df",
+  "filtered_vcf_decompressed_sha256": "dabeddf909f2afceadea8d2f70a2f061ee41e61a79a7e0732aca5cec4e1318db",
+  "per_sample_counts_sha256": "21a9ba9f8b4107dbb8f212f75409731083c88229db130a5f8b4f4e5dfd6151a8",
+  "pipeline_config_version": "3.0.0",
+  "protein_altering_terms": [
+    "frameshift",
+    "inframe_altering",
+    "inframe_deletion",
+    "inframe_insertion",
+    "missense",
+    "start_lost",
+    "stop_gained",
+    "stop_lost"
+  ],
+  "region": "chr22_30000000_30500000",
+  "sample_table_sha256": "4e164b717433fc9bfc16e29b20e5b4659b4216185b3275322d421fe3d323c132",
+  "split_sha256": "4f8ffa1e5c00968742bf6f36c9cc54abeaabf5121f63cd8c0239d49223f3409b",
+  "structural_records_set_aside": 16
+}
