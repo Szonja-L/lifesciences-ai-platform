@@ -39,3 +39,7 @@ Thumbs.db
 # The one committed VCF: a tiny cut of public 1000 Genomes data (ADR 0011).
 # Kept last so it overrides the *.vcf rule above.
 !tests/fixtures/variants/*.vcf
+
+# Page 1 text written next to the label templates (task 2.5): CC BY paper text, regenerated
+# from the database by the template command, so it is not committed.
+evaluation/papers/labelling/*/abstract_page.txt

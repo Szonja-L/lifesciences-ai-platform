@@ -1,0 +1,7 @@
+{
+  "SYNTHETIC-001": [
+    "SYNTHETIC EXAMPLE - not a real paper. Invented for the label tooling tests (task 2.5).\nGenome assembly of the imaginary grass Fictus exemplaris and\nits light-harvesting gene SYN1\nAda Example, Ben Sample and Cleo Specimen\nPublished: 12 March 2022\nAbstract\nWe assembled the genome of Fictus exemplaris using PacBio HiFi sequencing and Hi-C\nscaffolding. The gene SYN1 was expressed in Fictus exemplaris leaves and compared with\nits ortholog in Imagina minor. SYN1 raised photosynthetic rate by 12% in transgenic lines.\nThe reads are available under BioProject PRJNA000000.\nKeywords: genome assembly; photosynthesis\n",
+    "Methods\nPlant material. Fictus exemplaris seedlings were grown under 16 h light.\nSequencing. HiFi reads were generated with PacBio HiFi sequencing and assembled with hifiasm.\nHi-C scaffolding was done with 3D-DNA. Reads for the reference line were submitted to SRA as\nSRR0000001-SRR0000004 under BioProject PRJNA000000.\nThe Imagina minor genome (GenBank GCA_000000000) was used for synteny.\n",
+    "Results\nThe assembly had a contig N50 of 25 Mb. SYN1 expression was higher in leaves than in roots.\nData availability: sequencing reads are deposited under BioProject PRJNA000000.\n"
+  ]
+}

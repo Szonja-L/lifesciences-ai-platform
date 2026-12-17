@@ -12,5 +12,7 @@ evaluation/classification/** text eol=lf
 # Reference comparison results and the VEP snapshot are compared and hashed byte for byte (ADR 0026).
 evaluation/variant_pipeline/** text eol=lf
 evaluation/variant_pipeline/**/*.gz binary
+# Labels, the split and their JSONL are hashed and compared byte for byte (ADR 0028): keep LF.
+evaluation/papers/** text eol=lf
 # Analysis inputs and results are hashed (ADR 0027): same bytes everywhere.
 evaluation/variant_burden/** text eol=lf
