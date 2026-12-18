@@ -239,3 +239,11 @@ One block per task, appended by Claude at the end of each session (prompts/sessi
 - Trade-off: the labels reuse `PaperRecord`, so comparison needs no translation; the price is that two guide rules disagree with the v1 prompt wording, which I report as a measured wording gap rather than bending the labels.
 - Would break otherwise: ordering the split with Python's `random` could change with a Python version; ordering by `sha256(seed:pmcid)` can be redone by hand. Typed character offsets would be wrong all the time; the tool finds them from the text and only checks typed ones.
 - Q: Why force three papers into development? A: Their records were seen during prompt work, so scoring on them would reward tuning. Forcing keeps the topic counts but shrinks the random draw (12 of 45 instead of 15) and removes the longest paper from test; the README says so.
+
+### 2.5 follow-up: fields-only labels build (2026-12-18)
+
+- Built: a `--fields-only` mode for the label build, so the field labels that task 2.7 needs exist without the entity spans that only task 2.8 needs, and a command that writes the corpus manifest's author names to a separate unverified file.
+- Why: the answer key had a hard dependency between two files, so about half the labelling work blocked a task that never reads it. The change was made before any real label existed, so no result could have influenced it.
+- Trade-off: a fields-only build breaks the rule that both files cover the same papers. It refuses to run while `entity_labels.jsonl` exists, and a test checks that its output is byte for byte what a full build writes.
+- Would break otherwise: writing the suggested names straight into `fields.csv` would turn an unchecked listing into a label, and a wrong page on an author row passes the validator.
+- Q: How do you keep a human answer key independent of the models you score? A: The labeller never sees model output, the labelling code imports no model or cost-log module (a test enforces it), and a typing aid is a separate file that only becomes a label when the person pastes it after checking.
