@@ -8,7 +8,7 @@ Read it once before the first paper, then use sections 3 to 5 as a reference.
 
 ## 1. Ground rules
 
-1. **Label from the paper only.** Use what the PDF says. Never fill a field from your own knowledge, from the journal's website or from a database.
+1. **Label from the paper only.** Use what the PDF says. Never fill a field from your own knowledge, from the journal's website or from a database. One exception (ADR 0028, amendment 1): `suggest-authors` writes the corpus manifest's author names to a separate file `authors_from_manifest_UNVERIFIED.csv`, which you may paste into `fields.csv` only after checking each name against the PDF as printed.
 2. **Do not look at model output** for any test paper: not `paper_records`, not `docs/evaluation/extraction-*.md`, not a Streamlit record view. The bulk run (task 2.6) will extract all 45 papers; do not open its results until your labels are built. A label that has seen the model's answer is not an independent answer key.
 3. **Only the 30 test papers are labelled.** The 15 development papers were used for prompt work and are never scored.
 4. **`unknown` is a real answer.** Write it when the paper does not state the value. Never leave a field out, and never write `n/a`, `none`, `-` or a guess; the validator refuses them.
@@ -48,6 +48,23 @@ python -m lifesciences_platform.documents.labelling build --require-all
 ```
 
 writes `evaluation/papers/labels.jsonl` and `evaluation/papers/entity_labels.jsonl` and fails unless all 30 papers are valid. Commit the filled CSVs together with the two JSONL files.
+
+**Fields first, entities later (ADR 0028, amendment 1).** Task 2.7 reads only `labels.jsonl`; only task 2.8 reads the entity spans. You can label all 30 `fields.csv` files first and leave `entities.csv` for later:
+
+```
+python -m lifesciences_platform.documents.labelling validate --fields-only
+python -m lifesciences_platform.documents.labelling build --fields-only --require-all
+```
+
+`--fields-only` ignores `entities.csv` completely and writes `labels.jsonl` alone. When the entities are labelled, run the full `build --require-all` once: it writes `entity_labels.jsonl` and leaves `labels.jsonl` unchanged. A fields-only build refuses to run while `entity_labels.jsonl` exists.
+
+**Author names.** The 30 test papers have 256 authors, one row each. To save typing:
+
+```
+python -m lifesciences_platform.documents.labelling suggest-authors --all
+```
+
+writes `authors_from_manifest_UNVERIFIED.csv` into each paper's folder (it reads only `data/corpus/manifest.json`, no database). The rows are in `fields.csv` layout without a header, with page 1. Paste them into `fields.csv`, then check every name against the PDF: the manifest may use other initials, drop diacritics or order the names differently, and the validator does not check the page of an author row. The file is never read by `validate` or `build`, and it is not committed.
 
 A worked example (one invented paper, marked SYNTHETIC) is in [`example/`](example/): the pages, the filled CSVs and the JSONL the tool wrote from them.
 

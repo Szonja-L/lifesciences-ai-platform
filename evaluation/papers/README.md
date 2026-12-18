@@ -6,12 +6,12 @@ The hand-labelled Track B papers (plan section 6.4) and the split they come from
 |---|---|---|
 | `split.csv` | The 45 corpus papers: 30 `test`, 15 `development`, with `forced` marking the three papers placed by hand | `python -m lifesciences_platform.documents.labelling split` |
 | `GUIDE.md` | How to label every field and entity span; the five guide decisions | By hand |
-| `labelling/<PMCID>/` | `fields.csv` and `entities.csv` (filled by hand, committed) and `abstract_page.txt` (generated, not committed) | `... labelling template --all` |
-| `labels.jsonl` | One line per test paper: the field labels, in the `PaperRecord` shape | `... labelling build` (after labelling) |
+| `labelling/<PMCID>/` | `fields.csv` and `entities.csv` (filled by hand, committed), `abstract_page.txt` (generated, not committed) and `authors_from_manifest_UNVERIFIED.csv` (optional typing aid, not committed) | `... labelling template --all`, `... labelling suggest-authors --all` |
+| `labels.jsonl` | One line per test paper: the field labels, in the `PaperRecord` shape | `... labelling build` (after labelling; `--fields-only` writes this file alone) |
 | `entity_labels.jsonl` | One line per test paper: entity spans on PDF page 1, as character offsets | `... labelling build` (after labelling) |
 | `example/` | One invented paper (SYNTHETIC-001) taken through the whole route, with its own split file and page text | By hand, then `build` |
 
-`labels.jsonl` and `entity_labels.jsonl` do not exist until the 30 test papers are labelled. The files in `example/` are synthetic and are never read by an evaluation.
+`labels.jsonl` and `entity_labels.jsonl` do not exist until the 30 test papers are labelled. `labels.jsonl` can be built first with `build --fields-only`, because only task 2.7 needs it; `entity_labels.jsonl` follows from a full `build` once the entities are labelled (ADR 0028, amendment 1). The files in `example/` are synthetic and are never read by an evaluation.
 
 ## The split
 

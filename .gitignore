@@ -43,3 +43,4 @@ Thumbs.db
 # Page 1 text written next to the label templates (task 2.5): CC BY paper text, regenerated
 # from the database by the template command, so it is not committed.
 evaluation/papers/labelling/*/abstract_page.txt
+evaluation/papers/labelling/*/authors_from_manifest_UNVERIFIED.csv
