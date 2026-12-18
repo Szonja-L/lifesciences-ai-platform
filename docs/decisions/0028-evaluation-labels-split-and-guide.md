@@ -93,3 +93,14 @@ Two of these do not agree with the extraction prompt `paper_record/v1`: its fiel
 - ADR 0016 (record format, the five questions, forced development papers), ADR 0015 (page numbers and stored text).
 - `PROJECT_PLAN.md` section 6.4.
 - Page 1 character counts and the "abstract" check: a one-off look at the 45 PDFs on 2026-12-16 (numbers only, nothing committed).
+
+## Amendment 1 (2026-12-18, before any real paper was labelled)
+
+Task 2.7 needs `labels.jsonl` and nothing from the entity labels, which only task 2.8 reads, and labelling the seven fields is the larger share of the work. The build as designed wrote a paper to both files or to neither, so 2.7 could not start until every entity span was labelled too. Two changes, both made before any real label existed and not in response to any result:
+
+1. **`--fields-only` on `validate` and `build`.** It checks `fields.csv` alone and `build` writes `labels.jsonl` alone. `entities.csv` is neither required nor read. The line written for a paper is byte for byte the line a full build writes (a test compares them), so the later full build rewrites `labels.jsonl` unchanged and adds `entity_labels.jsonl`. The rule "a paper is written to both files or to neither" holds for a full build; a fields-only build is the one stated exception. To keep the two files from drifting apart, a fields-only `build` refuses to run (exit code 2) while an `entity_labels.jsonl` exists in the output directory.
+2. **`suggest-authors`.** The 30 test papers have 256 authors in the corpus manifest (public bibliographic listing data written by task 2.1, not model output), and each needs a row. The command writes `authors_from_manifest_UNVERIFIED.csv` into each paper's labelling folder, in `fields.csv` layout without a header (`authors,found,<name>,1,`), so the rows paste straight in. It is a typing aid, not a label: no validator or build reads that file, the names only become labels when Szonja pastes them into `fields.csv`, and every name must be checked against the PDF as printed (the manifest may differ in initials, diacritics and order, and the validator does not check the page of an author row because its quote may be empty). Nothing else is suggested: the title is one row copied from the PDF, the year follows guide decision 1 and the manifest year does not (2.4 saw the two disagree), and the other fields need reading.
+
+GUIDE rule 1 ("never fill a field from a database") gets one exception for the second change, worded in the guide. Independence from the models is unchanged: the labelling package still imports no model, client, cost-log or stored-record module (a test covers `suggest.py` as well), and the template still holds no data of its own.
+
+Consequence: `labels.jsonl` can exist while `entity_labels.jsonl` does not. Task 2.8 must check that `entity_labels.jsonl` covers all 30 papers before it uses it.
