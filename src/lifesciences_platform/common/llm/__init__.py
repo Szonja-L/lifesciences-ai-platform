@@ -4,10 +4,24 @@ Use `LLMClient` with a prompt from `load_prompt`. Nothing outside this package i
 the anthropic SDK.
 """
 
-from lifesciences_platform.common.llm.client import LLMClient, LLMResult
+from lifesciences_platform.common.llm.client import (
+    BatchCollection,
+    BatchEstimate,
+    BatchItem,
+    BatchRequestOutcome,
+    BatchStatus,
+    BatchSubmission,
+    LLMClient,
+    LLMResult,
+)
 from lifesciences_platform.common.llm.errors import (
     BudgetExceededError,
     BudgetNotConfiguredError,
+    LLMBatchError,
+    LLMBatchNotFinishedError,
+    LLMBatchRequestCanceledError,
+    LLMBatchRequestExpiredError,
+    LLMBatchSubmitError,
     LLMCallError,
     LLMContextTooLongError,
     LLMError,
@@ -23,8 +37,19 @@ from lifesciences_platform.common.llm.errors import (
 from lifesciences_platform.common.llm.prompts import Prompt, load_prompt
 
 __all__ = [
+    "BatchCollection",
+    "BatchEstimate",
+    "BatchItem",
+    "BatchRequestOutcome",
+    "BatchStatus",
+    "BatchSubmission",
     "BudgetExceededError",
     "BudgetNotConfiguredError",
+    "LLMBatchError",
+    "LLMBatchNotFinishedError",
+    "LLMBatchRequestCanceledError",
+    "LLMBatchRequestExpiredError",
+    "LLMBatchSubmitError",
     "LLMCallError",
     "LLMClient",
     "LLMContextTooLongError",

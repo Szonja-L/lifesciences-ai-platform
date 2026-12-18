@@ -14,12 +14,15 @@ afterwards, once the stop_reason says there is a complete answer to validate.
 
 import json
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any
+from datetime import datetime
+from typing import Any, Literal
 
 import anthropic
 import httpx2
 from anthropic.types import Message, MessageParam, OutputConfigParam
+from anthropic.types.messages import MessageBatch
 from pydantic import BaseModel, SecretStr
 
 from lifesciences_platform.common.config import LLMEffort
@@ -49,6 +52,38 @@ class RawResponse:
     refusal_category: str | None
     text_blocks: list[str]  # the text blocks, in order (thinking blocks are left out)
     usage: TokenUsage
+
+
+@dataclass(frozen=True)
+class BatchRequest:
+    """One request of a Message Batch. `custom_id` is how its result is matched back."""
+
+    custom_id: str
+    request: StructuredRequest
+
+
+BatchProcessingStatus = Literal["in_progress", "canceling", "ended"]
+BatchResultKind = Literal["succeeded", "errored", "canceled", "expired"]
+
+
+@dataclass(frozen=True)
+class RawBatch:
+    batch_id: str
+    processing_status: BatchProcessingStatus
+    created_at: datetime
+    ended_at: datetime | None
+    request_counts: dict[str, int]  # processing, succeeded, errored, canceled, expired
+
+
+@dataclass(frozen=True)
+class RawBatchResult:
+    """One line of a batch's results. `response` is set only when `kind` is succeeded."""
+
+    custom_id: str
+    kind: BatchResultKind
+    response: RawResponse | None = None
+    api_error_type: str | None = None
+    api_error_message: str | None = None
 
 
 # Longest API error message kept in the cost log. Anthropic's messages are short and
@@ -126,11 +161,7 @@ class AnthropicTransport:
         )
 
     def send(self, request: StructuredRequest) -> RawResponse:
-        output_config: OutputConfigParam = {
-            "effort": request.effort,
-            "format": {"type": "json_schema", "schema": request.output_format["schema"]},
-        }
-        user_message: MessageParam = {"role": "user", "content": request.user_text}
+        output_config, user_message = _request_parts(request)
         try:
             message = self._client.messages.create(
                 model=request.model,
@@ -151,13 +182,112 @@ class AnthropicTransport:
             ) from None
         return _to_raw_response(message)
 
+    # ---- Message Batches (ADR 0014, amendment 1) ----
+
+    def create_batch(self, requests: Sequence[BatchRequest]) -> RawBatch:
+        """Submit a batch. Every request is a plain Messages request: no stream, no fallbacks."""
+        items = []
+        for item in requests:
+            output_config, user_message = _request_parts(item.request)
+            items.append(
+                {
+                    "custom_id": item.custom_id,
+                    "params": {
+                        "model": item.request.model,
+                        "max_tokens": item.request.max_tokens,
+                        "system": item.request.system,
+                        "messages": [user_message],
+                        "output_config": output_config,
+                    },
+                }
+            )
+        try:
+            batch = self._client.messages.batches.create(requests=items)  # type: ignore[arg-type]
+        except anthropic.APIConnectionError as error:
+            # The batch may exist on the server although no id came back.
+            raise TransportFailure(type(error).__name__, may_have_been_billed=True) from None
+        except anthropic.APIStatusError as error:
+            raise _status_failure(error) from None
+        return _to_raw_batch(batch)
+
+    def get_batch(self, batch_id: str) -> RawBatch:
+        try:
+            return _to_raw_batch(self._client.messages.batches.retrieve(batch_id))
+        except anthropic.APIConnectionError as error:
+            raise TransportFailure(type(error).__name__, may_have_been_billed=False) from None
+        except anthropic.APIStatusError as error:
+            raise _status_failure(error) from None
+
+    def batch_results(self, batch_id: str) -> list[RawBatchResult]:
+        """All result lines of an ended batch, in the order the API sent them (any order)."""
+        results: list[RawBatchResult] = []
+        try:
+            for line in self._client.messages.batches.results(batch_id):
+                result = line.result
+                if result.type == "succeeded":
+                    results.append(
+                        RawBatchResult(
+                            line.custom_id, "succeeded", _to_raw_response(result.message)
+                        )
+                    )
+                elif result.type == "errored":
+                    api_type, api_message = api_error_details(result.error.model_dump())
+                    results.append(
+                        RawBatchResult(
+                            line.custom_id,
+                            "errored",
+                            api_error_type=api_type,
+                            api_error_message=api_message,
+                        )
+                    )
+                else:  # canceled or expired
+                    results.append(RawBatchResult(line.custom_id, result.type))
+        except anthropic.APIConnectionError as error:
+            raise TransportFailure(type(error).__name__, may_have_been_billed=False) from None
+        except anthropic.APIStatusError as error:
+            raise _status_failure(error) from None
+        except anthropic.AnthropicError as error:  # no results_url yet, or a bad line
+            raise TransportFailure(type(error).__name__, may_have_been_billed=False) from None
+        return results
+
+
+def _request_parts(request: StructuredRequest) -> tuple[OutputConfigParam, MessageParam]:
+    output_config: OutputConfigParam = {
+        "effort": request.effort,
+        "format": {"type": "json_schema", "schema": request.output_format["schema"]},
+    }
+    user_message: MessageParam = {"role": "user", "content": request.user_text}
+    return output_config, user_message
+
+
+def _status_failure(error: anthropic.APIStatusError) -> TransportFailure:
+    api_type, api_message = api_error_details(error.body)
+    return TransportFailure(
+        f"{type(error).__name__} (HTTP {error.status_code})",
+        may_have_been_billed=False,
+        api_error_type=api_type,
+        api_error_message=api_message,
+    )
+
+
+def _to_raw_batch(batch: MessageBatch) -> RawBatch:
+    return RawBatch(
+        batch_id=batch.id,
+        processing_status=batch.processing_status,
+        created_at=batch.created_at,
+        ended_at=batch.ended_at,
+        request_counts=batch.request_counts.model_dump(),
+    )
+
 
 def _to_raw_response(message: Message) -> RawResponse:
     category = None
     if message.stop_details is not None:
         category = message.stop_details.category
     return RawResponse(
-        request_id=message._request_id,
+        # A message inside a batch result line has no HTTP response of its own, so the SDK
+        # never sets this private attribute on it: absent means None.
+        request_id=getattr(message, "_request_id", None),
         stop_reason=message.stop_reason,
         refusal_category=category,
         text_blocks=[block.text for block in message.content if block.type == "text"],
