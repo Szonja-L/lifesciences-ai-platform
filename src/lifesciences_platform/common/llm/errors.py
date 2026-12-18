@@ -90,3 +90,30 @@ class LLMUnexpectedStopError(LLMCallError):
 
 class LLMServiceError(LLMCallError):
     """The API could not be reached or returned an error after the SDK's own retries."""
+
+
+# ---------------------------------------------------------------- Message Batches (task 2.6)
+
+
+class LLMBatchError(LLMError):
+    """A batch-level problem. `batch_id` is the row in `llm_batches`."""
+
+    def __init__(self, message: str, *, batch_id: int):
+        self.batch_id = batch_id
+        super().__init__(f"{message} (llm_batches.id={batch_id})")
+
+
+class LLMBatchSubmitError(LLMBatchError):
+    """The batch could not be created. Whether it exists at Anthropic is in the message."""
+
+
+class LLMBatchNotFinishedError(LLMBatchError):
+    """The batch has not ended yet (still in progress, or canceling)."""
+
+
+class LLMBatchRequestExpiredError(LLMCallError):
+    """The batch reached its 24-hour limit before this request was run. Not billed."""
+
+
+class LLMBatchRequestCanceledError(LLMCallError):
+    """The batch was canceled before this request was run. Not billed."""

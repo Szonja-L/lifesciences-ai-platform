@@ -42,9 +42,23 @@ class LLMCallStatus(StrEnum):
     INVALID_OUTPUT = "invalid_output"  # end_turn, but the output failed validation
     UNEXPECTED_STOP = "unexpected_stop"  # any stop_reason this client never asks for
     FAILED = "failed"  # the API could not be reached or returned an error
+    # Batch-only outcomes (migration 0006): the request was never run, so it is not billed.
+    EXPIRED = "expired"  # the batch reached its 24-hour limit before this request was sent
+    CANCELED = "canceled"  # the batch was canceled before this request was sent
+
+
+class LLMBatchStatus(StrEnum):
+    SUBMITTING = "submitting"  # budget reserved, batch not yet created at Anthropic
+    IN_PROGRESS = "in_progress"  # Anthropic's own processing_status values
+    CANCELING = "canceling"
+    ENDED = "ended"
+    FAILED = "failed"  # the batch could not be created (HTTP error); reservations released
 
 
 _STATUS_SQL = "status IN ({})".format(", ".join(f"'{s.value}'" for s in LLMCallStatus))
+
+
+_BATCH_STATUS_SQL = "status IN ({})".format(", ".join(f"'{s.value}'" for s in LLMBatchStatus))
 
 
 class LLMCall(Base):
@@ -57,6 +71,11 @@ class LLMCall(Base):
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    # The batch this request was sent in (migration 0006); null for a synchronous call. The
+    # request's custom_id is "call-<id>", so it is not stored again.
+    batch_id: Mapped[int | None] = mapped_column(
+        ForeignKey("llm_batches.id", ondelete="RESTRICT"), index=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True
     )
@@ -97,6 +116,38 @@ class LLMCall(Base):
     cost_usd: Mapped[Decimal | None] = mapped_column(MONEY)  # real cost, once known
     eur_per_usd: Mapped[Decimal | None] = mapped_column(MONEY)  # rate used for this row
     cost_eur: Mapped[Decimal] = mapped_column(MONEY)  # counted against the budget
+
+
+class LLMBatch(Base):
+    """One Message Batch: what a later session needs to collect it (migration 0006, ADR 0014).
+
+    `llm_calls` rows with this `batch_id` are its requests. Holds no prompt or document text.
+    """
+
+    __tablename__ = "llm_batches"
+    __table_args__ = (
+        CheckConstraint(_BATCH_STATUS_SQL, name="status_allowed"),
+        CheckConstraint("request_count > 0", name="request_count_positive"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+    # Null only while status is `submitting` (or `failed`): Anthropic assigns the id.
+    anthropic_batch_id: Mapped[str | None] = mapped_column(String(64), unique=True)
+    status: Mapped[str] = mapped_column(String(16))
+    model: Mapped[str] = mapped_column(String(64))
+    prompt_name: Mapped[str] = mapped_column(String(64))
+    prompt_version: Mapped[str] = mapped_column(String(16))
+    request_count: Mapped[int] = mapped_column(Integer)
+    reserved_eur: Mapped[Decimal] = mapped_column(MONEY)  # the whole batch's worst case
+    # Anthropic's own timestamps and tallies, for the per-batch wall time.
+    api_created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    api_ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    request_counts: Mapped[dict[str, int] | None] = mapped_column(JSONB)
+    collected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class LLMCacheEntry(Base):

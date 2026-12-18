@@ -6,6 +6,8 @@ import pytest
 
 from lifesciences_platform.common.llm.errors import UnknownModelPriceError
 from lifesciences_platform.common.llm.pricing import (
+    BATCH_DISCOUNT,
+    BATCH_PRICES_CHECKED_ON,
     PRICES,
     PRICES_CHECKED_ON,
     TokenUsage,
@@ -72,3 +74,28 @@ def test_haiku_long_prompt_tier(input_tokens: int, cache_read: int, expected: De
 def test_unknown_model_is_refused() -> None:
     with pytest.raises(UnknownModelPriceError, match="claude-imaginary"):
         price_for("claude-imaginary")
+
+
+# ---- Message Batches: 50 % of standard, read from the pricing page on 2026-12-17 ----
+
+
+def test_batch_prices_match_the_official_page_as_checked() -> None:
+    """Opus 5.5 batch 2 / 10; Haiku 5.5 batch 0.05 / 0.25 and 0.25 / 1.25 above 100,000 tokens."""
+    assert str(BATCH_PRICES_CHECKED_ON) == "2026-12-17"
+    assert Decimal("0.5") == BATCH_DISCOUNT
+    million = TokenUsage(input_tokens=1_000_000, output_tokens=1_000_000)
+    assert cost_usd("claude-opus-5-5", million, batch=True) == Decimal("2") + Decimal("10")
+    small = TokenUsage(input_tokens=1_000_000 - 1, output_tokens=0)
+    assert cost_usd("claude-haiku-5-5", TokenUsage(100_000, 0), batch=True) == Decimal("0.005")
+    assert cost_usd("claude-haiku-5-5", TokenUsage(0, 1_000_000), batch=True) == Decimal("0.25")
+    long_prompt = TokenUsage(input_tokens=100_001, output_tokens=1_000_000)
+    expected = Decimal(100_001) * Decimal("0.25") / 1_000_000 + Decimal("1.25")
+    assert cost_usd("claude-haiku-5-5", long_prompt, batch=True) == expected
+    assert small.prompt_tokens > 100_000  # the tier is chosen first, then halved
+
+
+def test_batch_cost_is_exactly_half_of_the_standard_cost() -> None:
+    usage = TokenUsage(input_tokens=37_000, output_tokens=2_300, cache_read_input_tokens=500)
+    for model in ("claude-opus-5-5", "claude-haiku-5-5"):
+        assert cost_usd(model, usage, batch=True) * 2 == cost_usd(model, usage)
+        assert cost_usd(model, usage, batch=False) == cost_usd(model, usage)

@@ -11,6 +11,7 @@ its `llm_calls` id, and nothing is written to `paper_records`. Nothing is retrie
 """
 
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -18,7 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, sessionmaker
 
-from lifesciences_platform.common.llm import LLMClient, load_prompt
+from lifesciences_platform.common.llm import LLMClient, LLMResult, load_prompt
 from lifesciences_platform.common.llm.prompts import Prompt
 from lifesciences_platform.documents.extraction.evidence import (
     EVIDENCE_CHECK_VERSION,
@@ -97,7 +98,19 @@ def extract_paper_record(
     text = build_page_tagged_text(pages)  # PageTextError before any money is spent
 
     result = client.parse(prompt=prompt, document_text=text, output_model=PaperRecord, model=model)
-    record = verify_record(result.output, dict(pages))
+    return store_extraction(sessions, document_id, dict(pages), prompt, result)
+
+
+def store_extraction(
+    sessions: sessionmaker[Session],
+    document_id: uuid.UUID,
+    pages: Mapping[int, str],
+    prompt: Prompt,
+    result: LLMResult[PaperRecord],
+) -> ExtractionOutcome:
+    """Check every quote against its page and store the record. Used by the single-paper and
+    the batch route alike, so a record is the same whichever way it was asked for."""
+    record = verify_record(result.output, pages)
     summary = summarise(record)
 
     with sessions() as session:

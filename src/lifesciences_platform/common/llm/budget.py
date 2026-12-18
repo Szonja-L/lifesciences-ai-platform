@@ -20,7 +20,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 
 from lifesciences_platform.common.llm.errors import BudgetExceededError, BudgetNotConfiguredError
-from lifesciences_platform.common.llm.pricing import ONE_MILLION, price_for
+from lifesciences_platform.common.llm.pricing import BATCH_DISCOUNT, ONE_MILLION, price_for
 
 # Message framing plus the API's own structured-output system prompt. The pricing page
 # lists comparable fixed overheads (for example 286 tokens for the tool-use prompt on
@@ -33,10 +33,16 @@ def worst_case_input_tokens(*texts: str) -> int:
     return sum(len(text.encode("utf-8")) for text in texts) + FIXED_INPUT_ALLOWANCE_TOKENS
 
 
-def worst_case_cost_usd(model: str, *, input_tokens: int, max_tokens: int) -> Decimal:
-    """Most a call could cost in USD. Raises UnknownModelPriceError for an unpriced model."""
+def worst_case_cost_usd(
+    model: str, *, input_tokens: int, max_tokens: int, batch: bool = False
+) -> Decimal:
+    """Most a call could cost in USD. Raises UnknownModelPriceError for an unpriced model.
+
+    With `batch`, the same bound at batch prices (half), because that is what is billed.
+    """
     tier = price_for(model).tier_for(input_tokens)
-    return (input_tokens * tier.input + max_tokens * tier.output) / ONE_MILLION
+    cost = (input_tokens * tier.input + max_tokens * tier.output) / ONE_MILLION
+    return cost * BATCH_DISCOUNT if batch else cost
 
 
 def usd_to_eur(amount_usd: Decimal, eur_per_usd: Decimal) -> Decimal:

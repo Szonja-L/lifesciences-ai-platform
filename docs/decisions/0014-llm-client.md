@@ -1,8 +1,8 @@
 # ADR 0014: LLMClient, response cache, cost log and budget cap
 
-- Status: proposed
+- Status: proposed (amendment 1, Message Batches, task 2.6, 2026-12-17: proposed)
 - Date: 2026-12-05
-- Task: 2.3
+- Task: 2.3; amended by 2.4 (error columns) and 2.6 (Message Batches)
 
 ## Context
 
@@ -73,7 +73,8 @@ Only `end_turn` results that pass validation are cached.
 ### Cost log (migration 0002)
 
 `llm_calls` has one row per attempt. It holds:
-- the status (`reserved`, `succeeded`, `cache_hit`, `refused`, `truncated`, `context_exceeded`, `invalid_output`, `unexpected_stop`, `failed`);
+- the status (`reserved`, `succeeded`, `cache_hit`, `refused`, `truncated`, `context_exceeded`, `invalid_output`, `unexpected_stop`, `failed`, and from 0006 `expired` and `canceled`);
+- `batch_id` (migration 0006), set when the request was sent in a Message Batch;
 - provenance: model, prompt name/version/sha256, schema name, input sha256, cache key, max_tokens, effort;
 - `request_id`, `stop_reason`, `refusal_category` and `error_type`;
 - `api_error_type` and `api_error_message` (added by migration 0005, task 2.4, ADR 0016): Anthropic's own `error.type` and `error.message` from an error response, the message cut to 300 characters, so a billing refusal is told apart from a malformed request;
@@ -135,16 +136,47 @@ The API can be asked to fall back to another model on a refusal. This is off: th
 
 [R1] and [R2] word the default differently: [R2] says content "is not retained by default", except for Covered Models. This ADR relies on [R1], the more conservative statement. Only public and synthetic text is sent, so neither reading changes what may be sent.
 
-### What Message Batches (2.6) will add
+### Amendment 1: Message Batches (task 2.6, migration 0006)
 
-2.6 will add:
-- submit, poll and collect-by-`custom_id`;
-- batch prices (50 % off [A1]);
-- one budget reservation for the whole batch before submission;
-- cache hits skipped before submission;
-- one `llm_calls` row per result.
+Facts below were read from the SDK (`anthropic` 2.22.0, installed in the 2.6 worktree; the rest of this ADR was checked against 2.16.0) and from the batch-processing and pricing pages on 2026-12-17 [A3].
 
-2.6 updates this ADR; it adds a migration only if the cost log needs new columns.
+**What the API does.**
+- `client.messages.batches.create(requests=[{custom_id, params}])` takes the same parameters as one Messages request, `output_config` included. `retrieve` gives `processing_status` (`in_progress`, `canceling`, `ended`), `request_counts`, `created_at`, `ended_at` and `results_url`. `results` streams JSONL, one line per request, `{custom_id, result}`, with `result.type` `succeeded`, `errored`, `canceled` or `expired`.
+- Results can arrive in any order: they are matched on `custom_id` only.
+- Limits: 100,000 requests or 256 MB per batch; a batch that has not finished in 24 hours expires (most finish within an hour); results stay available for 29 days after creation.
+- Errored, expired and canceled requests are not billed. Succeeded ones cost 50 % of standard, tier first: Opus 5.5 at 2 / 10 USD per MTok, Haiku 5.5 at 0.05 / 0.25 (0.25 / 1.25 above 100,000 prompt tokens).
+- Not allowed in a batch: `stream`, `speed`, `fallbacks` and `max_tokens: 0`. The client sends none of them (a test checks the request).
+- **Structured outputs in a batch:** the structured-outputs page lists batch processing as supported. That line reached this ADR through a page-reading helper whose report said part of its answer came from a summary, not from verbatim text, and `effort` in a batch is not mentioned on either page. Both were therefore left to the first live batch rather than assumed. **Confirmed live:** a batch of 45 Haiku 5.5 requests and four batches of 12/12/12/9 Opus 5.5 requests, all carrying `output_config` (JSON schema format plus `effort: medium`), were accepted, and all 90 requests succeeded with `stop_reason` `end_turn` (`docs/evaluation/bulk-extraction.md`).
+
+**Interface.** On `LLMClient`:
+
+| Method | Does |
+|---|---|
+| `estimate_batch` | Cache hits, new requests and the worst-case reservation. No reservation, no call, no key. |
+| `submit_batch` | Cache hits are answered and logged at cost 0, and left out. The budget is checked for the whole batch under the same advisory lock, and every request's worst case is booked in one step. Then the batch is created and its id stored. |
+| `poll_batch`, `wait_batch` | One status check, or a loop with an injectable sleep and clock. A timeout leaves everything stored and collectable. |
+| `collect_batch` | Settles every request of an ended batch on its own. Returns one outcome per request and never raises for a model outcome, so one refusal, errored or expired request cannot lose the others. |
+| `open_batches` | Created batches not yet fully collected. |
+
+**Where the batch id lives (migration 0006).** `llm_batches` holds Anthropic's batch id, the model, prompt, request count, the whole batch's reserved EUR, Anthropic's `created_at` and `ended_at` (the batch's wall time), the tallies and `collected_at`. `llm_calls.batch_id` links each request to it. A request's `custom_id` is `call-<llm_calls.id>`: the row exists before the batch, so nothing else needs storing. A later session finds unfinished work with `open_batches()` and needs only the database and the key. No document text is stored: callers match a collected row back to its document by recomputing the input hash.
+
+**Statuses.** `llm_calls.status` gains `expired` and `canceled`. An `errored` result is `failed`, with Anthropic's `error.type` and `error.message` in the 0005 columns. `llm_batches.status` is `submitting`, `in_progress`, `canceling`, `ended` or `failed`.
+
+**Budget.**
+- The worst case of a request is the same bound as before, halved because batch prices are half.
+- Each request's worst case is rounded **up** to the 6 decimals the log keeps, so the batch total equals the sum of its rows.
+- All of it is checked against the cap and booked before the batch is sent; a refusal books nothing and sends nothing.
+- When the batch ends, each reservation is replaced by the real cost, and an errored, expired or canceled request by 0.
+- If the API refuses to create the batch (an HTTP error status), every reservation is released. If the connection drops during creation, the batch may exist, so the worst cases stay reserved and the error says to check the console.
+- A request with no result line stays reserved and is reported as missing; a result line that matches no request is ignored and reported.
+
+**Why one batch can be too big for the cap.** The bound is loose by design (one token per byte of input, `max_tokens` of output). Over the 45 corpus papers it is 14.46 USD for Opus 5.5 at batch prices, against an expected cost of about 4 USD, and more than a 10 USD console limit allows. The bulk run therefore submits Opus in sequential batches of about 12 papers, each reserved whole and replaced by its real cost before the next is submitted (`documents/extraction/bulk.py`). A caller picks the batch size; the client does not split a batch by itself.
+
+**Why a table, not a column.** One batch has facts of its own (Anthropic's id and timestamps, its tallies, whether it was collected) that would repeat on every row. A batch id column alone could not give the batch time.
+
+**Refactor.** The stop_reason handling is one function used by both `parse()` and `collect_batch()`, so a request is treated the same whichever way it was sent. The existing 2.3 tests ran unchanged.
+
+**Privacy.** The batch is stored by Anthropic for 29 days [A3, and R2 above]. Only public CC BY text is sent. Logs carry ids, statuses and counts (a test checks DEBUG logging).
 
 ## Consequences
 
@@ -169,6 +201,7 @@ The API can be asked to fall back to another model on a refusal. This is off: th
   - Batch is 50 % off.
   - Refused and truncated responses are billed for the tokens used.
 - [A2] Structured outputs, https://platform.claude.com/docs/en/build-with-claude/structured-outputs, checked 2026-12-03 (limits, schema caching).
+- [A3] Batch processing, https://platform.claude.com/docs/en/build-with-claude/batch-processing, and the Batch section of the pricing page, read 2026-12-17 (limits, 24-hour expiry, 29-day results, billing by result type, 50 % prices); SDK `anthropic` 2.22.0 `resources/messages/batches.py` and `types/messages/`, read the same day.
 - [R1] "How long do you store my organization's data?", https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data, dated 2026-07-01, checked 2026-12-05.
 - [R2] API and data retention, https://platform.claude.com/docs/en/manage-claude/api-and-data-retention, checked 2026-12-05.
 - SDK: `anthropic` 2.16.0, `anthropic/_client.py` (bearer authentication) and `lib/_parse` behaviour, read in the installed package on 2026-12-03 and 2026-12-05.

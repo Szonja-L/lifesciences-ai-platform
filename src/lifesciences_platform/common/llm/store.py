@@ -4,6 +4,7 @@ Each function opens and commits its own short transaction, because the budget
 reservation must be visible to other processes *before* the slow API call starts.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
@@ -14,8 +15,15 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, sessionmaker
 
 from lifesciences_platform.common.llm.budget import ensure_within_budget, month_start
-from lifesciences_platform.common.llm.models import LLMCacheEntry, LLMCall, LLMCallStatus
+from lifesciences_platform.common.llm.models import (
+    LLMBatch,
+    LLMBatchStatus,
+    LLMCacheEntry,
+    LLMCall,
+    LLMCallStatus,
+)
 from lifesciences_platform.common.llm.pricing import TokenUsage
+from lifesciences_platform.common.llm.transport import RawBatch
 
 # Arbitrary fixed id for the Postgres advisory lock that serialises budget checks, so
 # two processes cannot both see room for one more call and both make it.
@@ -162,6 +170,188 @@ def finish(
                 .on_conflict_do_nothing(index_elements=["cache_key"])
             )
         session.commit()
+
+
+# ---------------------------------------------------------------- Message Batches (0006)
+
+
+@dataclass(frozen=True)
+class BatchRecord:
+    id: int
+    anthropic_batch_id: str | None
+    status: str
+    model: str
+    prompt_name: str
+    prompt_version: str
+    request_count: int
+    reserved_eur: Decimal
+    collected: bool
+
+
+@dataclass(frozen=True)
+class BatchCallRecord:
+    """A request of a batch, as logged. Enough to settle it or to rebuild its result."""
+
+    call_id: int
+    status: str
+    input_sha256: str
+    cache_key: str
+    prompt_sha256: str
+    max_tokens: int
+    eur_per_usd: Decimal | None
+    stop_reason: str | None
+    error_type: str | None
+    cost_eur: Decimal
+
+
+def reserve_batch(
+    sessions: sessionmaker[Session],
+    calls: Sequence[tuple[CallDescription, Decimal]],
+    *,
+    now: datetime,
+    cap_eur: Decimal,
+    eur_per_usd: Decimal,
+) -> tuple[int, list[int]]:
+    """Check the budget for the WHOLE batch and book every request's worst case, atomically.
+
+    `calls` pairs each request with its own worst-case cost in EUR (at batch prices). Returns
+    the `llm_batches` id and the `llm_calls` ids in the same order. Raises BudgetExceededError
+    and books nothing when the sum does not fit under the cap.
+    """
+    if not calls:
+        raise ValueError("a batch needs at least one request")
+    first = calls[0][0]
+    total = sum((worst for _, worst in calls), Decimal(0))
+    with sessions() as session:
+        session.execute(select(func.pg_advisory_xact_lock(BUDGET_LOCK_ID)))
+        ensure_within_budget(
+            cap_eur=cap_eur, committed_eur=committed_spend_eur(session, now), worst_case_eur=total
+        )
+        batch = LLMBatch(
+            status=LLMBatchStatus.SUBMITTING.value,
+            model=first.model,
+            prompt_name=first.prompt_name,
+            prompt_version=first.prompt_version,
+            request_count=len(calls),
+            reserved_eur=total,
+        )
+        session.add(batch)
+        session.flush()
+        rows = [
+            LLMCall(
+                **_fields(call),
+                batch_id=batch.id,
+                created_at=now,
+                status=LLMCallStatus.RESERVED.value,
+                reserved_eur=worst,
+                eur_per_usd=eur_per_usd,
+                cost_eur=worst,
+            )
+            for call, worst in calls
+        ]
+        session.add_all(rows)
+        session.flush()
+        ids = [row.id for row in rows]
+        batch_id = batch.id
+        session.commit()
+        return batch_id, ids
+
+
+def update_batch(sessions: sessionmaker[Session], batch_row_id: int, raw: RawBatch) -> None:
+    """Record Anthropic's id, status, timestamps and tallies for the batch."""
+    with sessions() as session:
+        batch = session.get_one(LLMBatch, batch_row_id)
+        batch.anthropic_batch_id = raw.batch_id
+        batch.status = raw.processing_status
+        batch.api_created_at = raw.created_at
+        batch.api_ended_at = raw.ended_at
+        batch.request_counts = raw.request_counts
+        session.commit()
+
+
+def mark_batch_collected(sessions: sessionmaker[Session], batch_row_id: int, now: datetime) -> None:
+    with sessions() as session:
+        session.get_one(LLMBatch, batch_row_id).collected_at = now
+        session.commit()
+
+
+def fail_batch(
+    sessions: sessionmaker[Session],
+    batch_row_id: int,
+    *,
+    error_type: str,
+    api_error_type: str | None,
+    api_error_message: str | None,
+) -> None:
+    """The API refused to create the batch: nothing ran, so every reservation is released."""
+    with sessions() as session:
+        batch = session.get_one(LLMBatch, batch_row_id)
+        batch.status = LLMBatchStatus.FAILED.value
+        for row in session.scalars(select(LLMCall).where(LLMCall.batch_id == batch_row_id)):
+            row.status = LLMCallStatus.FAILED.value
+            row.cost_eur = Decimal(0)
+            row.error_type = error_type
+            row.api_error_type = api_error_type
+            row.api_error_message = api_error_message
+        session.commit()
+
+
+def get_batch_record(sessions: sessionmaker[Session], batch_row_id: int) -> BatchRecord:
+    with sessions() as session:
+        batch = session.get_one(LLMBatch, batch_row_id)
+        return BatchRecord(
+            id=batch.id,
+            anthropic_batch_id=batch.anthropic_batch_id,
+            status=batch.status,
+            model=batch.model,
+            prompt_name=batch.prompt_name,
+            prompt_version=batch.prompt_version,
+            request_count=batch.request_count,
+            reserved_eur=batch.reserved_eur,
+            collected=batch.collected_at is not None,
+        )
+
+
+def open_batch_ids(sessions: sessionmaker[Session]) -> list[int]:
+    """Batches that were created at Anthropic and not yet fully collected, oldest first."""
+    with sessions() as session:
+        return list(
+            session.scalars(
+                select(LLMBatch.id)
+                .where(
+                    LLMBatch.anthropic_batch_id.is_not(None),
+                    LLMBatch.collected_at.is_(None),
+                )
+                .order_by(LLMBatch.id)
+            )
+        )
+
+
+def batch_calls(sessions: sessionmaker[Session], batch_row_id: int) -> list[BatchCallRecord]:
+    with sessions() as session:
+        rows = session.scalars(
+            select(LLMCall).where(LLMCall.batch_id == batch_row_id).order_by(LLMCall.id)
+        )
+        return [
+            BatchCallRecord(
+                call_id=row.id,
+                status=row.status,
+                input_sha256=row.input_sha256,
+                cache_key=row.cache_key,
+                prompt_sha256=row.prompt_sha256,
+                max_tokens=row.max_tokens,
+                eur_per_usd=row.eur_per_usd,
+                stop_reason=row.stop_reason,
+                error_type=row.error_type,
+                cost_eur=row.cost_eur,
+            )
+            for row in rows
+        ]
+
+
+def get_call_status(sessions: sessionmaker[Session], call_id: int) -> str:
+    with sessions() as session:
+        return session.get_one(LLMCall, call_id).status
 
 
 def _fields(call: CallDescription) -> dict[str, Any]:

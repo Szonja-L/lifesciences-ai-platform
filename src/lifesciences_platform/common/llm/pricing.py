@@ -5,9 +5,9 @@ They are in USD per million tokens (MTok), as Anthropic bills. Re-check the page
 update this table (and the date) when a model is added or prices change; a test pins
 the values so a change is always deliberate.
 
-Only first-party Claude API standard pricing is modelled: no Batch API discount (task
-2.4 adds that), no fast mode, no `inference_geo: "us"` multiplier. The client never
-sends the parameters that turn those on.
+First-party Claude API pricing is modelled, standard and Message Batches (task 2.6): no
+fast mode, no `inference_geo: "us"` multiplier. The client never sends the parameters
+that turn those on.
 """
 
 from dataclasses import dataclass
@@ -18,6 +18,13 @@ from lifesciences_platform.common.llm.errors import UnknownModelPriceError
 
 PRICES_SOURCE_URL = "https://platform.claude.com/docs/en/about-claude/pricing"
 PRICES_CHECKED_ON = date(2026, 12, 3)
+
+# Message Batches: "All usage is charged at 50 percent of the standard API prices", input and
+# output. The tier (Haiku's long-prompt tier) is chosen first, then halved: the pricing page
+# lists Opus 5.5 at 2 / 10 and Haiku 5.5 at 0.05 / 0.25 (0.25 / 1.25 above 100,000 prompt
+# tokens) USD per MTok. Read on 2026-12-17 (batch page and pricing page); a test pins them.
+BATCH_DISCOUNT = Decimal("0.5")
+BATCH_PRICES_CHECKED_ON = date(2026, 12, 17)
 
 ONE_MILLION = Decimal(1_000_000)
 
@@ -109,8 +116,8 @@ class TokenUsage:
         )
 
 
-def cost_usd(model: str, usage: TokenUsage) -> Decimal:
-    """Exact cost of one response in USD, from the price table."""
+def cost_usd(model: str, usage: TokenUsage, *, batch: bool = False) -> Decimal:
+    """Exact cost of one response in USD, from the price table (`batch`: at batch prices)."""
     tier = price_for(model).tier_for(usage.prompt_tokens)
     total = (
         usage.input_tokens * tier.input
@@ -119,4 +126,5 @@ def cost_usd(model: str, usage: TokenUsage) -> Decimal:
         + usage.cache_write_1h_input_tokens * tier.cache_write_1h
         + usage.output_tokens * tier.output
     )
-    return total / ONE_MILLION
+    cost = total / ONE_MILLION
+    return cost * BATCH_DISCOUNT if batch else cost

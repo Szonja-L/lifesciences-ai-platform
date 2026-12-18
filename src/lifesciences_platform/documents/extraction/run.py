@@ -32,6 +32,7 @@ from lifesciences_platform.documents.extraction.extract import (
     find_corpus_document,
 )
 from lifesciences_platform.documents.extraction.page_text import PageTextError
+from lifesciences_platform.documents.schema import VerifiedPaperRecord
 
 MAX_PAPERS = 3
 
@@ -58,7 +59,15 @@ def format_outcome(pmcid: str, outcome: ExtractionOutcome) -> str:
         f"  verified {summary.verified_items}, unverified {summary.unverified_items},"
         f" unknown fields {summary.unknown_fields}",
     ]
-    for name, checked in outcome.record.fields():
+    lines.extend(format_record_items(outcome.record))
+    return "\n".join(lines)
+
+
+def format_record_items(record: VerifiedPaperRecord) -> list[str]:
+    """Every field with its items: value, page, verdict and quote. Record CONTENT: callers
+    must not use this for a test-set paper (evaluation/papers/GUIDE.md, rule 2)."""
+    lines: list[str] = []
+    for name, checked in record.fields():
         if checked.status == "unknown":
             lines.append(f"  {name}: unknown")
             continue
@@ -73,7 +82,7 @@ def format_outcome(pmcid: str, outcome: ExtractionOutcome) -> str:
                 verdict += ")"
             lines.append(f"  {name}: {item.value!s} | page {item.page} | {verdict}")
             lines.append(f'      "{item.evidence}"')
-    return "\n".join(lines)
+    return lines
 
 
 def extract_one(client: LLMClient, sessions: sessionmaker[Session], pmcid: str) -> bool:
